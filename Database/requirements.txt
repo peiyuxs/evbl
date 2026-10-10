@@ -1,0 +1,5 @@
+pymongo
+fastapi
+pytest
+pydantic
+python-dotenv
