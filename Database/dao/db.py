@@ -1,17 +1,12 @@
-from os import environ
-from pathlib import Path
 from pymongo import MongoClient
-from dotenv import load_dotenv
-
-load_dotenv(".env")
 
 db = None
 
-def ConnectMongo():
+def ConnectMongo(uri):
     try:
-        return MongoClient(environ.get("LAW_URI"))
+        return MongoClient(uri)
     except Exception as e:
-        print(f"Error connection to {environ.get("LAW_URI")}:\n{e}")
+        print(f"Error connection to {uri}:\n{e}")
         return None
 
 def GetDB():
