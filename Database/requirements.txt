@@ -3,3 +3,4 @@ fastapi
 pytest
 pydantic
 python-dotenv
+uv
