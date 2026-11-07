@@ -1,8 +1,10 @@
 import pymongo
+from Database.dao.db import ConnectMongo, GetDB
 
 class PolicyDAO:
-    def __init__(self, db):
-        self.collection = db['policies']
+    def __init__(self, connection_uri):
+        ConnectMongo(connection_uri)
+        self.collection = GetDB('law')['policies']
 
     def insert_policy(self, policy_data):
         """Insert a new policy into the collection."""
