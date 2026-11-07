@@ -1,5 +1,6 @@
 import requests
 import os
+import sys
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -90,14 +91,25 @@ def legiscanGetDoc(doc_id: int):
     return { "mime": result["text"]["mime"], "b64_text": result["text"]["doc"] }
 
 
-def main():
-    nj_ev_bills = legiscanGetSearch("NJ", "Electric Vehicle Battery")
+def docsFromQuery(state, query):
+    nj_ev_bills = legiscanGetSearch(sys.argv[1], query)
     bill_texts_metadatas = []
     for bill in nj_ev_bills:
         bill_texts_metadatas.append(legiscanGetBill(bill['bill_id']))
+    docs = []
     for bill_texts_metadata in bill_texts_metadatas:
         for bill_text_metadata in bill_texts_metadata:
-            print(legiscanGetDoc(bill_text_metadata['doc_id']))
+            docs.append(legiscanGetDoc(bill_text_metadata['doc_id']))
+    return docs
+
+
+def main():
+    if (len(sys.argv) < 3):
+        return "Please provide a state code and your query"
+    query = ""
+    for component in sys.argv[2:]: query += component + " "
+    return docsFromQuery(sys.argv[1], query)
+
 
 if __name__ == "__main__":
-    main()
+    print(main())
