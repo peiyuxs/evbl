@@ -26,4 +26,8 @@ nav, footer {
   background-color: white;
   padding: 5vh 2.5vw 5vh 2.5vw;
   box-shadow: 0 0 10px var(--color-lightest-green);
+  display: flex;
+  flex: auto;
+  flex-direction: row;
+  align-items: center;
 }
