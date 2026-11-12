@@ -1,9 +1,12 @@
 import base64
 from google import genai
+from dotenv import load_dotenv
+load_dotenv()
+import os
 
 # Initialize the client (automatically picks up GEMINI_API_KEY from environment)
-client = genai.Client()
-model = "gemini-2.5-flash"
+client = genai.Client(api_key=os.getenv("GEMINI_KEY"))
+model = "gemini-flash-latest"
 
 def _prompt(use_case: str) -> str:
     return (
