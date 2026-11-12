@@ -1,12 +1,35 @@
+import base64
 from google import genai
 
 # Initialize the client (automatically picks up GEMINI_API_KEY from environment)
 client = genai.Client()
+model = "gemini-2.5-flash"
 
-# Generate content using a Gemini model
-response = client.models.generate_content(
-    model="gemini-2.5-flash",
-    contents="Explain how black holes work in one short paragraph.",
-)
+def _prompt(use_case: str) -> str:
+    return (
+        f"Please summarize the follow document specifically for this use case: {use_case}."
+        "Focus on extracting key points, revelant policies, regulations, and timelines."
+        "Structure the response with clear sections."
+    )
 
-print(response.text)
+def summary_b64(mime: str, enc_content: str, use_case: str):
+    content = base64.b64decode(enc_content)
+    return client.models.generate_content(
+        model=model,
+        contents=[content, _prompt(use_case)],
+        config={
+            "mime_type": mime,
+            "generation_config": {"response_mime_type": "text/plain"}
+        }
+    )
+
+
+def summary_raw(mime: str, content: str, use_case: str):
+    return client.models.generate_content(
+        model=model,
+        contents=[content, _prompt(use_case)],
+        config={
+            "mime_type": mime,
+            "generation_config": {"response_mime_type": "text/plain"}
+        }
+    )
