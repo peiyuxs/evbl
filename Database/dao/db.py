@@ -9,8 +9,8 @@ def ConnectMongo(uri):
         print(f"Error connection to {uri}:\n{e}")
         return None
 
-def GetDB():
+def GetDB(database):
     if db == None:
         raise Exception("No db connection :c")
     else:
-        return db
+        return db[database]
