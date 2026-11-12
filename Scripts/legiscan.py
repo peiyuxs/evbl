@@ -11,6 +11,17 @@ def legiscanGetSearch(state: str, query: str, year=None, page=None):
     """
     Returns various bill information from a simple search query
     Result includes BillID
+    Data Returned:
+    [
+        {
+            "title"
+            "relevance"
+            "bill_number"
+            "bill_id"
+            "text_url"
+            "last_action_date"
+        }
+    ]
     """
     params = {
         "key": APIKEY,
@@ -51,7 +62,8 @@ def legiscanGetSearch(state: str, query: str, year=None, page=None):
 
 def legiscanGetBill(bill_id: int):
     """
-    Returns the DocID from a BillID
+    Returns Listed Document Info From BillID
+    
     """
     params = {
         "key": APIKEY,
@@ -93,14 +105,12 @@ def legiscanGetDoc(doc_id: int):
 
 def docsFromQuery(state, query):
     nj_ev_bills = legiscanGetSearch(sys.argv[1], query)
-    bill_texts_metadatas = []
     for bill in nj_ev_bills:
-        bill_texts_metadatas.append(legiscanGetBill(bill['bill_id']))
-    docs = []
-    for bill_texts_metadata in bill_texts_metadatas:
-        for bill_text_metadata in bill_texts_metadata:
-            docs.append(legiscanGetDoc(bill_text_metadata['doc_id']))
-    return docs
+        bill["texts"] = legiscanGetBill(bill['bill_id'])
+    for bill in nj_ev_bills:
+        for bill_text in bill["texts"]:
+            bill_text["doc"] = legiscanGetDoc(bill_text['doc_id'])
+    return nj_ev_bills
 
 
 def main():
@@ -112,4 +122,6 @@ def main():
 
 
 if __name__ == "__main__":
-    print(main())
+    output_file = open("output", "w")
+    output_file.write(str(main()))
+    output_file.close()
