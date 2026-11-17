@@ -49,6 +49,24 @@ async def create_summary(summary: dict[str, Any]):
     return serialize_summary(created)
 
 
+@summary_router.get("/summaries/by-policy/{policy_id}")
+async def get_summaries_by_policy(
+    policy_id: str,
+    quantity: int = Query(default=10, ge=1),
+    page: int = Query(default=1, ge=1),
+):
+    """Get summaries related to a policy ID."""
+    try:
+        summaries = summary_dao.get_summaries_by_policy_id(
+            policy_id,
+            quantity=quantity,
+            page=page,
+        )
+    except (InvalidId, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid policy ID")
+    return [serialize_summary(summary) for summary in summaries]
+
+
 @summary_router.get("/summaries/{summary_id}")
 async def get_summary(summary_id: str):
     """Get a summary by its ID."""

@@ -36,3 +36,12 @@ class SummaryDAO:
         """List all summaries in the collection."""
         skip = (page - 1) * quantity
         return list(self.collection.find().skip(skip).limit(quantity))
+
+    def get_summaries_by_policy_id(self, policy_id, quantity=10, page=1):
+        """Retrieve summaries related to a policy."""
+        skip = (page - 1) * quantity
+        policy_object_id = ObjectId(policy_id)
+        criteria = {"policy_id": {"$in": [policy_object_id, policy_id]}}
+        return list(
+            self.collection.find(criteria).skip(skip).limit(quantity)
+        )
