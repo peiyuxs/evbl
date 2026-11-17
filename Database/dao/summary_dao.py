@@ -1,9 +1,7 @@
 from bson.objectid import ObjectId
 
-try:
-    from .db import ConnectMongo, GetDB
-except ImportError:
-    from dao.db import ConnectMongo, GetDB
+from dao.db import ConnectMongo, GetDB
+from schema.database_models import Summary
 
 class SummaryDAO:
     def __init__(self, connection_uri):
@@ -12,7 +10,12 @@ class SummaryDAO:
 
     def insert_summary(self, summary_data):
         """Insert a new summary into the collection."""
-        result = self.collection.insert_one(summary_data)
+        summary = Summary.model_validate(summary_data)
+        data = summary.model_dump(mode="python", exclude_none=True)
+        summary_id = data.get("summary_id") or ObjectId()
+        data["summary_id"] = summary_id
+        data["_id"] = summary_id
+        result = self.collection.insert_one(data)
         return result.inserted_id
 
     def get_summary_by_id(self, summary_id):
@@ -21,9 +24,18 @@ class SummaryDAO:
 
     def update_summary(self, summary_id, update_data):
         """Update an existing summary."""
+        existing = self.collection.find_one({"_id": ObjectId(summary_id)})
+        if existing is None:
+            return 0
+        merged = dict(existing)
+        merged.update(update_data)
+        merged.pop("_id", None)
+        summary = Summary.model_validate(merged)
+        data = summary.model_dump(mode="python", exclude_none=True)
+        data.pop("summary_id", None)
         result = self.collection.update_one(
             {"_id": ObjectId(summary_id)},
-            {"$set": update_data},
+            {"$set": data},
         )
         return result.modified_count
 

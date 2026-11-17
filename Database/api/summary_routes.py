@@ -6,6 +6,7 @@ from bson.objectid import ObjectId
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Query
 from dao.summary_dao import SummaryDAO
+from pydantic import ValidationError
 
 load_dotenv(".env")
 
@@ -42,7 +43,10 @@ async def list_summaries(
 @summary_router.post("/summaries")
 async def create_summary(summary: dict[str, Any]):
     """Create a summary."""
-    summary_id = summary_dao.insert_summary(summary)
+    try:
+        summary_id = summary_dao.insert_summary(summary)
+    except (ValidationError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
     created = summary_dao.get_summary_by_id(str(summary_id))
     if created is None:
         return {"_id": str(summary_id)}
@@ -89,7 +93,10 @@ async def update_summary(summary_id: str, update_data: dict[str, Any]):
     if existing is None:
         raise HTTPException(status_code=404, detail="Summary not found")
     update_data.pop("_id", None)
-    summary_dao.update_summary(summary_id, update_data)
+    try:
+        summary_dao.update_summary(summary_id, update_data)
+    except (ValidationError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
     summary = summary_dao.get_summary_by_id(summary_id)
     return serialize_summary(summary)
 

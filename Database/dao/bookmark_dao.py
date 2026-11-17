@@ -1,9 +1,6 @@
 from bson.objectid import ObjectId
-
-try:
-    from .db import ConnectMongo, GetDB
-except ImportError:
-    from dao.db import ConnectMongo, GetDB
+from dao.db import ConnectMongo, GetDB
+from schema.database_models import Bookmark
 
 class BookmarkDAO:
     def __init__(self, connection_uri):
@@ -12,7 +9,12 @@ class BookmarkDAO:
 
     def insert_bookmark(self, bookmark_data):
         """Insert a new bookmark into the collection."""
-        result = self.collection.insert_one(bookmark_data)
+        bookmark = Bookmark.model_validate(bookmark_data)
+        data = bookmark.model_dump(mode="python", exclude_none=True)
+        bookmark_id = data.get("bookmark_id") or ObjectId()
+        data["bookmark_id"] = bookmark_id
+        data["_id"] = bookmark_id
+        result = self.collection.insert_one(data)
         return result.inserted_id
 
     def get_bookmark_by_id(self, bookmark_id):
@@ -21,9 +23,18 @@ class BookmarkDAO:
 
     def update_bookmark(self, bookmark_id, update_data):
         """Update an existing bookmark."""
+        existing = self.collection.find_one({"_id": ObjectId(bookmark_id)})
+        if existing is None:
+            return 0
+        merged = dict(existing)
+        merged.update(update_data)
+        merged.pop("_id", None)
+        bookmark = Bookmark.model_validate(merged)
+        data = bookmark.model_dump(mode="python", exclude_none=True)
+        data.pop("bookmark_id", None)
         result = self.collection.update_one(
             {"_id": ObjectId(bookmark_id)},
-            {"$set": update_data},
+            {"$set": data},
         )
         return result.modified_count
 

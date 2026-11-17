@@ -1,8 +1,6 @@
 from bson.objectid import ObjectId
-try:
-    from .db import ConnectMongo, GetDB
-except ImportError:
-    from dao.db import ConnectMongo, GetDB
+from dao.db import ConnectMongo, GetDB
+from schema.database_models import Policy
 
 class PolicyDAO:
     def __init__(self, connection_uri):
@@ -11,7 +9,12 @@ class PolicyDAO:
 
     def insert_policy(self, policy_data):
         """Insert a new policy into the collection."""
-        result = self.collection.insert_one(policy_data)
+        policy = Policy.model_validate(policy_data)
+        data = policy.model_dump(mode="python", exclude_none=True)
+        policy_id = data.get("policy_id") or ObjectId()
+        data["policy_id"] = policy_id
+        data["_id"] = policy_id
+        result = self.collection.insert_one(data)
         return result.inserted_id
 
     def get_policy_by_id(self, policy_id):
@@ -25,7 +28,19 @@ class PolicyDAO:
 
     def update_policy(self, policy_id, update_data):
         """Update an existing policy."""
-        result = self.collection.update_one({"_id": ObjectId(policy_id)}, {"$set": update_data})
+        existing = self.collection.find_one({"_id": ObjectId(policy_id)})
+        if existing is None:
+            return 0
+        merged = dict(existing)
+        merged.update(update_data)
+        merged.pop("_id", None)
+        policy = Policy.model_validate(merged)
+        data = policy.model_dump(mode="python", exclude_none=True)
+        data.pop("policy_id", None)
+        result = self.collection.update_one(
+            {"_id": ObjectId(policy_id)},
+            {"$set": data},
+        )
         return result.modified_count
 
     def delete_policy(self, policy_id):

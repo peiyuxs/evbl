@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query
 from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from dao.policy_dao import PolicyDAO
+from pydantic import ValidationError
 
 load_dotenv(".env")
 
@@ -43,7 +44,10 @@ async def list_policies(
 @policy_router.post("/policies")
 async def create_policy(policy: dict[str, Any]):
     """Create a policy."""
-    policy_id = policy_dao.insert_policy(policy)
+    try:
+        policy_id = policy_dao.insert_policy(policy)
+    except (ValidationError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
     created = policy_dao.get_policy_by_id(str(policy_id))
     if created is None:
         return {"_id": str(policy_id)}
@@ -87,7 +91,10 @@ async def update_policy(policy_id: str, update_data: dict[str, Any]):
     if existing is None:
         raise HTTPException(status_code=404, detail="Policy not found")
     update_data.pop("_id", None)
-    policy_dao.update_policy(policy_id, update_data)
+    try:
+        policy_dao.update_policy(policy_id, update_data)
+    except (ValidationError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
     policy = policy_dao.get_policy_by_id(policy_id)
     return serialize_policy(policy)
 
