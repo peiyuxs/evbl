@@ -1,5 +1,9 @@
-import pymongo
-from Database.dao.db import ConnectMongo, GetDB
+from bson.objectid import ObjectId
+
+try:
+    from .db import ConnectMongo, GetDB
+except ImportError:
+    from dao.db import ConnectMongo, GetDB
 
 class SummaryDAO:
     def __init__(self, connection_uri):
@@ -13,16 +17,19 @@ class SummaryDAO:
 
     def get_summary_by_id(self, summary_id):
         """Retrieve a summary by its ID."""
-        return self.collection.find_one({"_id": summary_id})
+        return self.collection.find_one({"_id": ObjectId(summary_id)})
 
     def update_summary(self, summary_id, update_data):
         """Update an existing summary."""
-        result = self.collection.update_one({"_id": summary_id}, {"$set": update_data})
+        result = self.collection.update_one(
+            {"_id": ObjectId(summary_id)},
+            {"$set": update_data},
+        )
         return result.modified_count
 
     def delete_summary(self, summary_id):
         """Delete a summary by its ID."""
-        result = self.collection.delete_one({"_id": summary_id})
+        result = self.collection.delete_one({"_id": ObjectId(summary_id)})
         return result.deleted_count
 
     def list_summaries(self, quantity=10, page=1):
