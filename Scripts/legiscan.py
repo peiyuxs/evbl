@@ -1,3 +1,5 @@
+from urllib import response
+
 import requests
 import os
 import sys
@@ -153,17 +155,38 @@ def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
     return policies
 
 
+def sendPoliciesToEVBL(policies):
+    """
+    Sends the policies to the EVBL API.
+    """
+    evbl_url = os.getenv("EVBL_URL")
+    if not evbl_url:
+        raise ValueError("EVBL_URL environment variable is not set.")
+
+    endpoint = f"{evbl_url}/policies"
+    headers = {"Content-Type": "application/json"}
+    responses = []
+    for policy in policies:
+        print(f"Sending policy: {policy['title']} to EVBL API at {endpoint}")
+        response = requests.post(endpoint, json=policy, headers=headers)
+        responses.append(response)
+        if response.status_code != 200:
+            raise Exception(f"Failed to send policies to EVBL. Status code: {response.status_code}, Response: {response.text}")
+
+    return [response.json() for response in responses]
+
+
 def main():
     if (len(sys.argv) < 3):
         return "Please provide a state code and your query"
     query = ""
     for component in sys.argv[2:]: query += component + " "
+    print(f"Searching for policies in {sys.argv[1]} with query: {query.strip()}")
     docs = docsFromQuery(sys.argv[1], query)
+    print(f"Found {len(docs)} documents matching the query. Conforming.")
     policies = conformLegiscanDocsToPolicyFormat(docs, state=sys.argv[1])
     return policies
 
 
 if __name__ == "__main__":
-    output_file = open("output", "w")
-    output_file.write(str(main()))
-    output_file.close()
+    print(sendPoliciesToEVBL(main()))
