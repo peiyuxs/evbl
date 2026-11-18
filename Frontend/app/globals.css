@@ -16,6 +16,11 @@
   --color-button-light: var(--color-lightest-green);
 }
 
+@layer base {
+  h1 { @apply text-6xl; }
+  h2 { @apply text-5xl; }
+}
+
 body {
   background: var(--background);
   color: black;
@@ -23,6 +28,7 @@ body {
 }
 
 nav, footer {
+  z-index: 10;
   background-color: white;
   padding: 5vh 2.5vw 5vh 2.5vw;
   box-shadow: 0 0 10px var(--color-lightest-green);

@@ -5,18 +5,17 @@ export default function NavBar() {
                 <img src="/evbl_logo.png" width="80px" height="auto" />
             </div>
 
-            <div className="flex flex-auto flex-col w-3/5 items-end-safe ">
-                <div className="flex flex-auto flex-row gap-10">
-                    <a>Home</a>
-                    <a>Search</a>
-                    <a>Objectives</a>
-                    <a>Partners</a>
-                    <a>About</a>
-                    <a>Updates</a>
-                </div>
+            <div className="flex flex-auto flex-row w-3/5 gap-10 justify-end-safe">
+                <a>Home</a>
+                <a>Search</a>
+                <a>Objectives</a>
+                <a>Partners</a>
+                <a>About</a>
+                <a>Updates</a>
             </div>
-            <div className="flex flex-auto flex-col w-1/5 text-right">
-                meow
+            <div className="flex flex-auto flex-row w-1/5 gap-10 justify-end-safe">
+                <a>Sign In</a>
+                <a>Register</a>
             </div>
         </nav>
     );
