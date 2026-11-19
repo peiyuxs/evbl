@@ -30,6 +30,15 @@ def serialize_policy(policy: dict[str, Any] | None) -> dict[str, Any] | None:
     serialized = serialize_value(dict(policy))
     return serialized
 
+@policy_router.get("/policies/sorted_by_last_action_date")
+async def list_policies_sorted_by_last_action_date(
+    quantity: int = Query(default=10, ge=1),
+    page: int = Query(default=1, ge=1),
+):
+    """List all policies sorted by last_action_date in descending order."""
+    policies = policy_dao.get_policy_sorted_by_last_action_date(quantity=quantity, page=page)
+    return [serialize_policy(policy) for policy in policies]
+
 
 @policy_router.get("/policies")
 async def list_policies(
