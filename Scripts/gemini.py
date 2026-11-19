@@ -8,7 +8,7 @@ import os
 
 # Initialize the client (automatically picks up GEMINI_API_KEY from environment)
 client = genai.Client(api_key=os.getenv("GEMINI_KEY"))
-model = "gemini-3.8-flash"
+model = "gemini-3.5-flash-lite"
 
 def _prompt(use_case: str) -> str:
     return (
