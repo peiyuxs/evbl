@@ -10,6 +10,7 @@ class SummaryDAO:
 
     def insert_summary(self, summary_data):
         """Insert a new summary into the collection."""
+        summary_data["policy_id"] = ObjectId(summary_data["policy_id"])
         summary = Summary.model_validate(summary_data)
         data = summary.model_dump(mode="python", exclude_none=True)
         summary_id = data.get("summary_id") or ObjectId()
@@ -71,4 +72,9 @@ class SummaryDAO:
 
     def find_usecase_in_db(self, usecase):
         criteria = {"usecase": usecase}
+        return self.collection.find_one(criteria)
+
+    def find_summaries_by_usecase_and_policy_id(self, usecase, policy_id):
+        """Find all summaries to a specific usecase"""
+        criteria = {"usecase": usecase, "policy_id": ObjectId(policy_id)}
         return self.collection.find_one(criteria)

@@ -39,6 +39,14 @@ async def list_summaries(
     summaries = summary_dao.list_summaries(quantity=quantity, page=page)
     return [serialize_summary(summary) for summary in summaries]
 
+@summary_router.get("/summaries/usecase/{usecase}/policy_id/{policy_id}")
+async def find_summary_by_usecase_and_policy_id(usecase: str, policy_id: str):
+    """Create a summary."""
+    try:
+        summary = summary_dao.find_summaries_by_usecase_and_policy_id(usecase, policy_id)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return summary
 
 @summary_router.post("/summaries")
 async def create_summary(summary: dict[str, Any]):
