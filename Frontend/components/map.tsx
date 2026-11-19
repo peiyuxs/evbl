@@ -1,4 +1,4 @@
-export default function Map() {
+export function Map() {
     return (
         <section className="h-100 w-full bg-white content-center text-center">
             <h1 className="font-bold text-title">

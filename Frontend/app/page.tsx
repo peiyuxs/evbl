@@ -1,17 +1,15 @@
-import Map from "../components/map"
+import { Map } from "@/components/map"
 import Image from "next/image";
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center">
-      <main className="flex flex-1 w-full flex-col items-center justify-between sm:items-start">
-        <section className="h-auto w-full content-center text-center">
-            <h1 className="font-bold text-title">
-                Electric Vehicle Battery Lifecycle Index
-            </h1>
-            <h2 className="text-title m-5">
-                Subtitle
-            </h2>
+    <div className="flex flex-1 flex-col w-full">
+      <main className="flex flex-1 w-full flex-col items-center">
+        <section className="flex flex-1 flex-col items-center justify-center text-center">
+          <h1 className="font-bold text-title">
+            Electric Vehicle Battery Lifecycle Index
+          </h1>
+          <h2 className="text-title m-5">Subtitle</h2>
         </section>
         <Map />
         <div className="flex flex-col gap-4 text-base sm:flex-row">
@@ -29,7 +27,7 @@ export default function Home() {
               height={14}
             />
             Deploy Now
-          </a>  
+          </a>
           <a
             className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
             href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"

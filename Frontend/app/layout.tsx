@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { NavBar, Footer, Map } from "../components";
+import { NavBar, Footer } from "@/components";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -19,9 +19,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-screen flex flex-col">
         <NavBar />
-        {children}
+        <main className="flex flex-1 flex-col">
+          {children}
+        </main>
         <Footer />
       </body>
     </html>
