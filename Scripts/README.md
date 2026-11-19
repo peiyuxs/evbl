@@ -2,7 +2,7 @@
 ## Instructions
 
 1. Setup and activate a virtual environment
-2. Install dependencies
+2. From the repository root, install dependencies with `pip install -r Scripts/requirements.txt`
 3. Setup a .env with these variables:
     - LEGISCAN_KEY
         - Your key to access the Legiscan API

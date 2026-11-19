@@ -56,6 +56,7 @@ class Policy(BaseModel):
     title: str
     description: str
     status: str
+    last_action_date: str
     effective_date: str
     enacted_date: str
     jurisdiction: jurisdiction
