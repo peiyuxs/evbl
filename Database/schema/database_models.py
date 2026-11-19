@@ -1,5 +1,6 @@
 from typing import Annotated
 
+from bson.errors import InvalidId
 from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer, WithJsonSchema
 from bson import ObjectId
 
@@ -7,7 +8,10 @@ from bson import ObjectId
 def _validate_object_id(value):
     if isinstance(value, ObjectId):
         return value
-    return ObjectId(str(value))
+    try:
+        return ObjectId(str(value))
+    except InvalidId as exc:
+        raise ValueError("Invalid ObjectId") from exc
 
 
 PyObjectId = Annotated[
