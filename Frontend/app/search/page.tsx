@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import NavBar from '../../components/navbar';
+import { NavBar } from '@/components';
 
 // Mock Data
 const mockKeywords = ['New Jersey', 'Bergen County'];

@@ -3,11 +3,17 @@
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 
-// --- PLACEHOLDER (delete me) ---
 type Legislation = {
-    id: string | number;
+    _id?: string;
+    policy_id?: string;
     title: string;
+    description?: string;
+    status?: string;
+    effective_date?: string;
+    last_action_date?: string;
 };
+
+const LATEST_LEGISLATION_URL = "/api/legislation/latest";
 
 function LegislationCard({ legislation }: { legislation: Legislation }) {
     return (
@@ -16,7 +22,6 @@ function LegislationCard({ legislation }: { legislation: Legislation }) {
         </article>
     );
 }
-// -------------------------------
 
 export function LatestLegislation() {
     const [legislation, setLegislation] = useState<Legislation[]>([]);
@@ -32,21 +37,11 @@ export function LatestLegislation() {
             currentRequest?.abort();
             const controller = new AbortController();
             currentRequest = controller;
-
-            // --- PLACEHOLDER MOCK (delete me) ---
-            setLegislation([
-                { id: 1, title: "Clean Air Amendment Act" },
-                { id: 2, title: "Urban Green Spaces Bill" },
-                { id: 3, title: "Renewable Energy Incentives Act" },
-                { id: 4, title: "Water Conservation Standards Act" },
-            ]);
+            setLoading(true);
             setError("");
-            setLoading(false);
-            return;
-            // ------------------------------------
 
             try {
-                const response = await fetch("/api/legislation/latest", {
+                const response = await fetch(LATEST_LEGISLATION_URL, {
                     cache: "no-store",
                     signal: controller.signal,
                 });
@@ -56,9 +51,12 @@ export function LatestLegislation() {
                     );
                 }
 
-                const result: Legislation[] = await response.json();
+                const result: unknown = await response.json();
+                if (!Array.isArray(result)) {
+                    throw new Error("Latest legislation response was not a list.");
+                }
                 if (active) {
-                    setLegislation(result);
+                    setLegislation(result as Legislation[]);
                     setError("");
                 }
             } catch (cause) {
@@ -128,7 +126,7 @@ export function LatestLegislation() {
                     >
                         <div className="flex touch-pan-y">
                             {legislation.map((item) => (
-                                <div key={item.id} className="shrink-0">
+                                <div key={item.policy_id ?? item._id ?? item.title} className="shrink-0">
                                     <LegislationCard legislation={item} />
                                 </div>
                             ))}
