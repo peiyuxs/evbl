@@ -76,5 +76,5 @@ class SummaryDAO:
 
     def find_summaries_by_usecase_and_policy_id(self, usecase, policy_id):
         """Find all summaries to a specific usecase"""
-        criteria = {"usecase": usecase, "policy_id": ObjectId(policy_id)}
+        criteria = {"usecase": usecase, "policy_id": policy_id}
         return self.collection.find_one(criteria)
