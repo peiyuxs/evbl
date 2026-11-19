@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import NavBar from "./../components/navbar";
+import { NavBar, Footer } from "@/components";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -13,18 +13,14 @@ export const metadata: Metadata = {
   description: "By the New Jersey Institute of Technology Department of Chemistry, Sustainability, and the Circular Economy",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
+    <html lang="en">
+      <body className="flex flex-col h-screen overflow-hidden">
         <NavBar />
-        {children}
-        <footer>
-          Footer here
-        </footer>
+        <main className="flex-1 overflow-y-auto flex flex-col">
+          {children}
+        </main>
       </body>
     </html>
   );

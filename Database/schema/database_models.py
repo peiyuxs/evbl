@@ -1,0 +1,81 @@
+from typing import Annotated
+
+from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer
+from bson import ObjectId
+
+
+def _validate_object_id(value):
+    if isinstance(value, ObjectId):
+        return value
+    return ObjectId(str(value))
+
+
+PyObjectId = Annotated[
+    ObjectId,
+    BeforeValidator(_validate_object_id),
+    PlainSerializer(lambda value: str(value), return_type=str),
+]
+
+
+class jurisdiction(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    level: str
+    state: str
+    county: str
+    municipality: str
+
+
+class identifiers(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    official_num: str
+    bill_num: str
+    regulation_num: str
+
+
+class source(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    source_name: str
+    source_type: str
+    source_url: str
+
+class Data(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    text: str | None = None
+    mime: str
+
+
+class Policy(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    policy_id: PyObjectId | None = None
+    doc_type: str
+    title: str
+    description: str
+    status: str
+    effective_date: str
+    enacted_date: str
+    jurisdiction: jurisdiction
+    identifiers: identifiers
+    source: source
+    data: Data | None = None
+
+
+class Summary(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    summary_id: PyObjectId | None = None
+    policy_id: PyObjectId
+    usecase: str
+    summary: str
+
+
+class Bookmark(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    bookmark_id: PyObjectId | None = None
+    policy_id: PyObjectId
+    user_id: PyObjectId

@@ -2,18 +2,24 @@
 
 :root {
   --background: #f4f7f5;
+};
+
+@theme inline {
   --color-darkest-green: #02542D;
   --color-darker-green: #238b45;
   --color-logo-green: #00bf63;
   --color-lightest-green: #e7f2ea;
-};
-
-@theme inline {
   --color-background: var(--background);
   --color-title: var(--color-darkest-green);
   --color-button-dark: var(--color-darker-green);
   --color-link: var(--color-logo-green);
   --color-button-light: var(--color-lightest-green);
+}
+
+@layer base {
+  h1 { @apply text-6xl; }
+  h2 { @apply text-5xl; }
+  h3 { @apply text-3xl; }
 }
 
 body {
@@ -23,11 +29,43 @@ body {
 }
 
 nav, footer {
+  z-index: 10;
   background-color: white;
   padding: 5vh 2.5vw 5vh 2.5vw;
   box-shadow: 0 0 10px var(--color-lightest-green);
   display: flex;
-  flex: auto;
   flex-direction: row;
-  align-items: center;
+}
+
+a {
+  transition: ease 0.2s;
+}
+
+a:hover {
+  color: var(--color-button-dark);
+}
+
+button {
+  padding: 0.25rem 0.75rem 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  transition: ease 0.2s;
+}
+
+button.button-light {
+  background-color: var(--color-button-light);
+}
+
+button.button-light:hover {
+  background-color: var(--color-button-dark);
+  color: white;
+}
+
+button.button-dark {
+  background-color: var(--color-button-dark);
+  color: white;
+}
+
+button.button-dark:hover {
+  background-color: var(--color-button-light);
+  color: black;
 }
