@@ -1,14 +1,15 @@
 'use client';
-import { usePathname } from 'next/navigation';
+import Image from "next/image";
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { navItems } from '@/lib/navItems';
 
 export function Footer() {
     const pathname = usePathname();
     return (
-        <footer className="flex flex-row gap-20 items-start">
+        <footer className="flex shrink-0 flex-row items-start gap-20">
             <div className="flex flex-col w-fit">
-                <img src="/evbl_logo.png" className="w-20 h-auto" />
+                <Image src="/evbl_logo.png" alt="EVBL Index Logo" width={80} height={80} className="w-20 h-auto" />
             </div>
             <div className="flex flex-col w-auto gap-1">
                 {navItems.map(({ label, href }) => {

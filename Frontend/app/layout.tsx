@@ -19,11 +19,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-screen flex flex-col">
+      <body className="flex min-h-dvh flex-col">
         <NavBar />
-        <main className="flex flex-1 flex-col">
-          {children}
-        </main>
+        {children}
         <Footer />
       </body>
     </html>

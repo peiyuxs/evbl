@@ -1,14 +1,15 @@
 'use client';
-import { usePathname } from 'next/navigation';
+import Image from "next/image";
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { navItems } from '@/lib/navItems';
 
 export function NavBar() {
     const pathname = usePathname();
     return (
-        <nav className="items-center">
+        <nav className="fixed inset-x-0 top-0 z-50 flex flex-row items-center">
             <div className="flex flex-auto flex-col w-1/5">
-                <img src="/evbl_logo.png" width="80px" height="auto" />
+                <Image src="/evbl_logo.png" alt="EVBL Index Logo" width={80} height={80} className="w-20 h-auto" />
             </div>
 
             <div className="flex flex-auto flex-row w-3/5 gap-4 justify-end-safe items-center">

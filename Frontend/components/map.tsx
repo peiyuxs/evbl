@@ -2,7 +2,7 @@ export function Map() {
     return (
         <section className="h-100 w-full bg-white content-center text-center">
             <h1 className="font-bold text-title">
-                Electric Vehicle Battery Lifecycle Index
+                Map feature here...?
             </h1>
             <h2 className="text-title m-5">
                 Subtitle
