@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Query
 from dao.summary_dao import SummaryDAO
 from pydantic import ValidationError
+from schema import database_models
 
 load_dotenv(".env")
 
@@ -49,7 +50,7 @@ async def find_summary_by_usecase_and_policy_id(usecase: str, policy_id: str):
     return serialize_summary(summary)
 
 @summary_router.post("/summaries")
-async def create_summary(summary: dict[str, Any]):
+async def create_summary(summary: database_models.Summary):
     """Create a summary."""
     try:
         summary_id = summary_dao.insert_summary(summary)

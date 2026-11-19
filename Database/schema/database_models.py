@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer
+from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer, WithJsonSchema
 from bson import ObjectId
 
 
@@ -14,6 +14,7 @@ PyObjectId = Annotated[
     ObjectId,
     BeforeValidator(_validate_object_id),
     PlainSerializer(lambda value: str(value), return_type=str),
+    WithJsonSchema({"type": "string"}),
 ]
 
 
