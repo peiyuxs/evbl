@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f8f4" />
+    <title>Explore by place</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <aside id="side" aria-label="Location details">
+      <header class="page-head">
+        <h1>Explore by place</h1>
+        <p>Choose a location to see its local areas.</p>
+      </header>
+
+      <div id="nav-actions" class="nav-actions">
+        <button id="back-state" type="button" hidden>← Full state map</button>
+        <button id="back-us" type="button" hidden>← All states</button>
+      </div>
+      <nav id="breadcrumbs" aria-label="Map location"></nav>
+      <section id="place-details" class="place-details" aria-live="polite"></section>
+      <section class="side-intro">
+        <h2 id="side-title">Choose a state</h2>
+        <p id="side-copy">Start with a supported state. The map will zoom to its counties.</p>
+      </section>
+      <section id="location-list" class="location-list" aria-label="Available locations"></section>
+
+      <section id="heat-legend" class="heat-legend" aria-label="Map color legend" hidden>
+        <div class="legend-heading">
+          <span class="legend-dot" aria-hidden="true"></span>
+          <h2>Law count by area</h2>
+        </div>
+        <div class="legend-ramp"></div>
+        <div class="legend-labels"><span id="legend-min">1</span><span id="legend-max">60</span></div>
+        <p>Choropleth shading uses placeholder counts.</p>
+      </section>
+
+      <footer class="side-footer">Law counts are placeholders.</footer>
+    </aside>
+
+    <main>
+      <div id="stage">
+        <svg id="map" role="img" aria-label="Interactive map of supported states and local areas"></svg>
+        <div id="map-caption" class="map-caption">Choose New Jersey or California to explore.</div>
+        <div id="zoom-controls" aria-label="Map zoom controls">
+          <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+          <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+          <button id="zoom-reset" type="button" title="Reset map view">Reset</button>
+        </div>
+        <div id="tip" role="status" hidden></div>
+      </div>
+    </main>
+
+    <dialog id="law-dialog" class="law-dialog" aria-labelledby="law-title">
+      <div class="dialog-topline">
+        <span>Law details</span>
+        <button id="law-close" type="button" aria-label="Close law details">×</button>
+      </div>
+      <h2 id="law-title"></h2>
+      <p id="law-meta" class="dialog-meta"></p>
+      <p id="law-area" class="dialog-area"></p>
+      <p id="law-summary" class="dialog-summary"></p>
+      <a id="law-search" class="dialog-action" href="search.html">Continue to Search</a>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

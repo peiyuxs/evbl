@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light;
+  --ink: #26322a;
+  --muted: #68736b;
+  --line: #dce2dd;
+  --green: #34764c;
+  --canvas: #f6f7f5;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { background: var(--canvas); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.search-page { width: min(700px, 100%); margin: 0 auto; padding: 26px 20px; }
+.back-link { display: inline-block; margin: 0 0 18px; color: var(--green); font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.search-card { padding: 25px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+h1 { margin: 0 0 4px; font-size: 24px; font-weight: 650; }
+.intro { margin: 0 0 23px; color: var(--muted); }
+label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 650; }
+input { width: 100%; height: 42px; padding: 0 11px; border: 1px solid #bcc8bf; border-radius: 4px; color: var(--ink); font: inherit; }
+input:focus { border-color: var(--green); outline: 2px solid rgba(52, 118, 76, .15); }
+.selected-law { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.notice { margin: 17px 0; padding: 11px 12px; border-left: 3px solid #8aae91; background: #f4f7f4; color: var(--muted); font-size: 12px; }
+button { min-height: 38px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 4px; background: #eef1ee; color: #778078; font: inherit; }
+:focus-visible { outline: 3px solid #72b888; outline-offset: 2px; }
+@media (max-width: 520px) { .search-page { padding: 16px 12px; } .search-card { padding: 19px 16px; } }
