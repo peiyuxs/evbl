@@ -69,6 +69,15 @@ async def search_policies(
     return [serialize_policy(policy) for policy in policies]
 
 
+@policy_router.get("/policies/policy_ids")
+async def get_policy_ids():
+    """List all policy IDs in database."""
+    ids = policy_dao.get_policy_ids()
+    if ids is None or len(ids) == 0:
+        raise HTTPException(status_code=404, detail="No policy_ids found in database. Please ensure DB is populated.")
+    return [str(id) for id in ids]
+
+
 @policy_router.get("/policies/{policy_id}")
 async def get_policy(policy_id: str):
     """Get a policy by its ID."""
@@ -108,10 +117,3 @@ async def delete_policy(policy_id: str):
         raise HTTPException(status_code=400, detail="Invalid policy ID")
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Policy not found")
-
-@policy_router.get("/policies/policy_ids")
-async def get_policy_ids():
-    ids = policy_dao.get_policy_ids()
-    if ids == None:
-        raise HTTPException(status_code=404, detail="PNo policy_ids found in database. Please ensure DB is populated.")
-    return ids
