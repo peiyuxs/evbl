@@ -1,3 +1,5 @@
+from urllib import response
+
 import requests
 import os
 import sys
@@ -75,15 +77,9 @@ def legiscanGetBill(bill_id: int):
     if result["status"] != "OK":
         return result
 
-    fixed_texts = []
-    texts = result["bill"]["texts"]
-    for text in texts:
-        fixed_text = {}
-        for key, value in text.items():
-            fixed_text[key] = value
-        fixed_texts.append(fixed_text)
-
-    return fixed_texts
+    if (result["status"] == "OK"):
+        return result["bill"]
+    return None
 
 
 def legiscanGetDoc(doc_id: int):
@@ -104,13 +100,80 @@ def legiscanGetDoc(doc_id: int):
 
 
 def docsFromQuery(state, query):
-    nj_ev_bills = legiscanGetSearch(sys.argv[1], query)
-    for bill in nj_ev_bills:
-        bill["texts"] = legiscanGetBill(bill['bill_id'])
-    for bill in nj_ev_bills:
+    ev_bills = legiscanGetSearch(state, query)
+    if isinstance(ev_bills, dict):
+        return ev_bills
+
+    for bill in ev_bills:
+        bill_details = legiscanGetBill(bill["bill_id"])
+        if "texts" not in bill_details:
+            return bill_details
+        bill.update(bill_details)
+
+    for bill in ev_bills:
         for bill_text in bill["texts"]:
-            bill_text["doc"] = legiscanGetDoc(bill_text['doc_id'])
-    return nj_ev_bills
+            document = legiscanGetDoc(bill_text["doc_id"])
+            if "b64_text" not in document:
+                return document
+            bill_text["doc"] = document
+
+    return ev_bills
+
+def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
+    """
+    Converts the Legiscan document format to the Policy format used in the database.
+    """
+    policies = []
+    for doc in legiscan_docs:
+        bill_state = doc.get("state") or state or ""
+        bill_number = str(doc.get("bill_number") or "")
+        policy = {
+            "doc_type": "bill",
+            "title": str(doc.get("title") or ""),
+            "description": str(doc.get("description") or ""),
+            "status": str(doc.get("status") or ""),
+            "effective_date": str(doc.get("effective_date") or ""),
+            "enacted_date": str(doc.get("enacted_date") or ""),
+            "jurisdiction": {
+                "level": "state",
+                "state": bill_state,
+                "county": "",
+                "municipality": ""
+            },
+            "identifiers": {
+                "official_num": bill_number,
+                "bill_num": bill_number,
+                "regulation_num": ""
+            },
+            "source": {
+                "source_name": "LegiScan",
+                "source_type": "API",
+                "source_url": f"https://legiscan.com/{bill_state}/bill/{doc.get('bill_id', '')}"
+            }
+        }
+        policies.append(policy)
+    return policies
+
+
+def sendPoliciesToEVBL(policies):
+    """
+    Sends the policies to the EVBL API.
+    """
+    evbl_url = os.getenv("EVBL_URL")
+    if not evbl_url:
+        raise ValueError("EVBL_URL environment variable is not set.")
+
+    endpoint = f"{evbl_url}/policies"
+    headers = {"Content-Type": "application/json"}
+    responses = []
+    for policy in policies:
+        print(f"Sending policy: {policy['title']} to EVBL API at {endpoint}")
+        response = requests.post(endpoint, json=policy, headers=headers)
+        responses.append(response)
+        if response.status_code != 200:
+            raise Exception(f"Failed to send policies to EVBL. Status code: {response.status_code}, Response: {response.text}")
+
+    return [response.json() for response in responses]
 
 
 def main():
@@ -118,10 +181,12 @@ def main():
         return "Please provide a state code and your query"
     query = ""
     for component in sys.argv[2:]: query += component + " "
-    return docsFromQuery(sys.argv[1], query)
+    print(f"Searching for policies in {sys.argv[1]} with query: {query.strip()}")
+    docs = docsFromQuery(sys.argv[1], query)
+    print(f"Found {len(docs)} documents matching the query. Conforming.")
+    policies = conformLegiscanDocsToPolicyFormat(docs, state=sys.argv[1])
+    return policies
 
 
 if __name__ == "__main__":
-    output_file = open("output", "w")
-    output_file.write(str(main()))
-    output_file.close()
+    print(sendPoliciesToEVBL(main()))
