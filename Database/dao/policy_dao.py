@@ -56,3 +56,8 @@ class PolicyDAO:
     def get_policy_ids(self):
         """List all policy IDs in database"""
         return list(self.collection.distinct("policy_id"))
+
+    def get_policy_sorted_by_last_action_date(self, quantity=10, page=1):
+        """List all policies sorted by last_action_date in descending order."""
+        skip = (page - 1) * quantity
+        return list(self.collection.find().sort("last_action_date", -1).skip(skip).limit(quantity))
