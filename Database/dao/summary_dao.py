@@ -57,3 +57,18 @@ class SummaryDAO:
         return list(
             self.collection.find(criteria).skip(skip).limit(quantity)
         )
+
+    def find_usecases(self, quantity=10, page=1):
+        """Retrieve all unique usecases in db"""
+        skip = (page - 1) * quantity
+        return list(self.collection.distinct("usecase"))
+
+    def find_summaries_by_usecase(self, usecase, quantity=10, page=1):
+        """Find all summaries to a specific usecase"""
+        skip = (page - 1) * quantity
+        criteria = {"usecase": usecase}
+        return list(self.collection.find(criteria).skip(skip).limit(quantity))
+
+    def find_usecase_in_db(self, usecase):
+        criteria = {"usecase": usecase}
+        return self.collection.find_one(criteria)

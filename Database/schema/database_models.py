@@ -62,7 +62,7 @@ class Summary(BaseModel):
 
     summary_id: PyObjectId | None = None
     policy_id: PyObjectId
-    case_id: PyObjectId
+    usecase: str
     summary: str
 
 
