@@ -2,13 +2,13 @@
 
 :root {
   --background: #f4f7f5;
+};
+
+@theme inline {
   --color-darkest-green: #02542D;
   --color-darker-green: #238b45;
   --color-logo-green: #00bf63;
   --color-lightest-green: #e7f2ea;
-};
-
-@theme inline {
   --color-background: var(--background);
   --color-title: var(--color-darkest-green);
   --color-button-dark: var(--color-darker-green);

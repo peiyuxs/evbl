@@ -1,4 +1,5 @@
 'use client';
+
 import Image from "next/image";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -7,7 +8,7 @@ import { navItems } from '@/lib/navItems';
 export function NavBar() {
     const pathname = usePathname();
     return (
-        <nav className="fixed inset-x-0 top-0 z-50 flex flex-row items-center">
+        <nav className="sticky top-0 z-50 flex flex-row items-center">
             <div className="flex flex-auto flex-col w-1/5">
                 <Image src="/evbl_logo.png" alt="EVBL Index Logo" width={80} height={80} className="w-20 h-auto" />
             </div>
@@ -17,9 +18,7 @@ export function NavBar() {
                     const isActive = pathname === href;
                     return (
                         <button key={href}
-                                className={`${isActive
-                                    ? 'bg-button-light'
-                                    : 'hover:bg-button-light'}`}>
+                                className={`${isActive ? 'bg-button-light' : 'hover:bg-button-light'}`}>
                             <Link href={href}>{label}</Link>
                         </button>
                     );

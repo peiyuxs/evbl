@@ -13,16 +13,14 @@ export const metadata: Metadata = {
   description: "By the New Jersey Institute of Technology Department of Chemistry, Sustainability, and the Circular Economy",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-dvh flex-col">
+    <html lang="en">
+      <body className="flex flex-col h-screen overflow-hidden">
         <NavBar />
-        {children}
-        <Footer />
+        <main className="flex-1 overflow-y-auto flex flex-col">
+          {children}
+        </main>
       </body>
     </html>
   );

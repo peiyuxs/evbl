@@ -1,12 +1,12 @@
+'use client';
+
 export function Map() {
     return (
-        <section className="h-100 w-full bg-white content-center text-center">
+        <section className="bg-white flex min-h-full flex-col items-center justify-center text-center">
             <h1 className="font-bold text-title">
-                Map feature here...?
+                Map Feature Here...?
             </h1>
-            <h2 className="text-title m-5">
-                Subtitle
-            </h2>
+            <h2 className="text-title m-5">Subtitle</h2>
         </section>
     );
 }
