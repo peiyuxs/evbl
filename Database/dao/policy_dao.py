@@ -52,3 +52,7 @@ class PolicyDAO:
         """List all policies in the collection."""
         skip = (page - 1) * quantity
         return list(self.collection.find().skip(skip).limit(quantity))
+
+    def get_policy_ids(self):
+        """List all policy IDs in database"""
+        return list(self.collection.distinct("policy_id"))

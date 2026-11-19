@@ -41,6 +41,12 @@ class source(BaseModel):
     source_type: str
     source_url: str
 
+class Data(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    text: str | None = None
+    mime: str
+
 
 class Policy(BaseModel):
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
@@ -55,6 +61,7 @@ class Policy(BaseModel):
     jurisdiction: jurisdiction
     identifiers: identifiers
     source: source
+    data: Data | None = None
 
 
 class Summary(BaseModel):
@@ -62,7 +69,7 @@ class Summary(BaseModel):
 
     summary_id: PyObjectId | None = None
     policy_id: PyObjectId
-    case_id: PyObjectId
+    usecase: str
     summary: str
 
 

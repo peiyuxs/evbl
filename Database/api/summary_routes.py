@@ -39,6 +39,14 @@ async def list_summaries(
     summaries = summary_dao.list_summaries(quantity=quantity, page=page)
     return [serialize_summary(summary) for summary in summaries]
 
+@summary_router.get("/summaries/usecase/{usecase}/policy_id/{policy_id}")
+async def find_summary_by_usecase_and_policy_id(usecase: str, policy_id: str):
+    """Create a summary."""
+    try:
+        summary = summary_dao.find_summaries_by_usecase_and_policy_id(usecase, policy_id)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return summary
 
 @summary_router.post("/summaries")
 async def create_summary(summary: dict[str, Any]):
@@ -110,3 +118,34 @@ async def delete_summary(summary_id: str):
         raise HTTPException(status_code=400, detail="Invalid summary ID")
     if deleted == 0:
         raise HTTPException(status_code=404, detail="Summary not found")
+
+@summary_router.get("/summaries/usecase")
+async def get_usecases():
+    """Get all unique usecases found in summaries"""
+    usecases = summary_dao.find_usecases()
+    if usecases is None:
+        raise HTTPException(status_code=404, detail="No usecases? Check if summaries exist")
+    return usecases
+
+@summary_router.get("/summary/valid_usecase/{usecase}")
+async def get_verification_of_usecase(usecase: str):
+    """Verify that a usecase exists in the database."""
+    try:
+        exists = summary_dao.find_usecase_in_db(usecase)
+    except TypeError:
+        raise HTTPException(status_code=400, detail="Please ensure parameters are correct.")
+    if exists is None:
+        raise HTTPException(status_code=404, detail="Usecase does not exist in db.")
+    return {"usecase": usecase, "exists": True}
+
+
+@summary_router.get("/summaries/by_usecase/{usecase}")
+async def get_summary_by_usecase(usecase: str, quantity: int = Query(default=10, ge=1), page: int = Query(default=1, ge=1)):
+    """Find all summaries of a specific usecase"""
+    try:
+        summaries = summary_dao.find_summaries_by_usecase(usecase, quantity, page)
+    except (TypeError):
+        raise HTTPException(status_code=400, detail="Please ensure parameters are correct.")
+    if summaries == None:
+        raise HTTPException(status_code=404, detail="No summaries were found to that usecase.")
+    return summaries
