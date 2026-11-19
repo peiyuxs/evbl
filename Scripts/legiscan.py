@@ -122,11 +122,22 @@ def docsFromQuery(state, query):
 def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
     """
     Converts the Legiscan document format to the Policy format used in the database.
+    Includes the first text result and its mime type in each policy.
     """
     policies = []
     for doc in legiscan_docs:
         bill_state = doc.get("state") or state or ""
         bill_number = str(doc.get("bill_number") or "")
+
+        first_text = None
+        first_mime = ""
+        if "texts" in doc and doc["texts"]:
+            for text_entry in doc["texts"]:
+                if "doc" in text_entry and text_entry["doc"] is not None:
+                    first_text = text_entry["doc"].get("b64_text")
+                    first_mime = text_entry["doc"].get("mime", "")
+                    break
+
         policy = {
             "doc_type": "bill",
             "title": str(doc.get("title") or ""),
@@ -149,7 +160,11 @@ def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
                 "source_name": "LegiScan",
                 "source_type": "API",
                 "source_url": f"https://legiscan.com/{bill_state}/bill/{doc.get('bill_id', '')}"
-            }
+            },
+            "data": {
+                "text": first_text,
+                "mime": first_mime,
+            },
         }
         policies.append(policy)
     return policies
