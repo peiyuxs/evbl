@@ -161,6 +161,7 @@ def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
             "title": policy_title,
             "description": description,
             "status": str(doc.get("status") or ""),
+            "last_action_date": str(doc.get("last_action_date") or ""),
             "effective_date": str(doc.get("effective_date") or ""),
             "enacted_date": str(doc.get("enacted_date") or ""),
             "jurisdiction": {
