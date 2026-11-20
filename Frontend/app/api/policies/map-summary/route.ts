@@ -1,7 +1,6 @@
 import { stateCodes } from "@/lib/policyMetadata";
+import { getDatabaseApiUrl } from "@/lib/databaseApi";
 
-const POLICY_SEARCH_URL =
-    "https://electric-vehicle-battery-lifecycle.onrender.com/policies/search";
 const POLICIES_PER_PAGE = 100;
 
 function getStateCode(value: unknown) {
@@ -24,15 +23,15 @@ export async function GET() {
 
     try {
         while (true) {
-            const response = await fetch(
-                `${POLICY_SEARCH_URL}?quantity=${POLICIES_PER_PAGE}&page=${page}`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: "{}",
-                    cache: "no-store",
-                },
-            );
+            const searchUrl = getDatabaseApiUrl("/policies/search");
+            searchUrl.searchParams.set("quantity", String(POLICIES_PER_PAGE));
+            searchUrl.searchParams.set("page", String(page));
+            const response = await fetch(searchUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: "{}",
+                cache: "no-store",
+            });
 
             if (!response.ok) {
                 return Response.json(

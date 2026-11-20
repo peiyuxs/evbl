@@ -1,5 +1,4 @@
-const POLICY_SEARCH_URL =
-    "https://electric-vehicle-battery-lifecycle.onrender.com/policies/search";
+import { getDatabaseApiUrl } from "@/lib/databaseApi";
 
 export async function POST(request: Request) {
     let searchCriteria: unknown;
@@ -26,7 +25,7 @@ export async function POST(request: Request) {
         100,
     );
     const page = Math.max(Number(requestUrl.searchParams.get("page")) || 1, 1);
-    const upstreamUrl = new URL(POLICY_SEARCH_URL);
+    const upstreamUrl = getDatabaseApiUrl("/policies/search");
     upstreamUrl.searchParams.set("quantity", String(quantity));
     upstreamUrl.searchParams.set("page", String(page));
 

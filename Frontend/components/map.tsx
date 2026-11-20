@@ -46,7 +46,7 @@ const styles = {
     controlGroup: "absolute right-4 top-4 z-10 flex flex-col overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md [&_button]:m-0 [&_button]:rounded-none [&_button]:font-medium [&_button]:text-darkest-green [&_button]:transition [&_button:hover]:bg-lightest-green [&_button+button]:border-t [&_button+button]:border-lightest-green",
     squareControl: "h-10 w-10 px-0 py-0 text-xl",
     resetControl: "h-10 min-w-[4.5rem] px-3 py-0 text-sm",
-    fullscreenControl: "h-10 min-w-[4.5rem] px-2 py-0 text-xs",
+    fullscreenControl: "h-10 w-10 px-0 py-0",
     mapCaption: "absolute left-4 top-4 z-10 max-w-[calc(100%-8rem)] rounded-lg border border-lightest-green bg-white/95 px-4 py-2 text-sm font-medium text-darkest-green shadow-sm",
     mapLegend: "absolute bottom-4 left-4 z-10 w-48 rounded-lg border border-lightest-green bg-white/95 p-3 text-xs text-slate-600 shadow-sm",
     legendRamp: "mt-2 h-2 rounded-full bg-gradient-to-r from-[#d9f0df] via-[#68bd83] to-[#075b31]",
@@ -190,6 +190,7 @@ export function Map() {
     const [errorMessage, setErrorMessage] = useState("");
     const [policyErrorMessage, setPolicyErrorMessage] = useState("");
     const [summaryErrorMessage, setSummaryErrorMessage] = useState("");
+    const mapAppRef = useRef<HTMLElementTagNameMap["section"] | null>(null);
     const mapStageRef = useRef<HTMLDivElement | null>(null);
     const dragStart = useRef<{
         pointerId: number;
@@ -256,7 +257,7 @@ export function Map() {
 
     useEffect(() => {
         function updateFullscreenState() {
-            setIsFullscreen(document.fullscreenElement === mapStageRef.current);
+            setIsFullscreen(document.fullscreenElement === mapAppRef.current);
         }
         document.addEventListener("fullscreenchange", updateFullscreenState);
         return () => document.removeEventListener("fullscreenchange", updateFullscreenState);
@@ -466,18 +467,27 @@ export function Map() {
     }
 
     async function toggleFullscreen() {
-        if (!mapStageRef.current) {
+        if (!mapAppRef.current) {
             return;
         }
-        if (document.fullscreenElement) {
-            await document.exitFullscreen();
-        } else {
-            await mapStageRef.current.requestFullscreen();
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else {
+                await mapAppRef.current.requestFullscreen();
+            }
+        } catch {
+            setSummaryErrorMessage("Fullscreen mode is unavailable in this browser.");
         }
     }
 
     return (
-        <section aria-label="Explore Policies by Place" className={styles.mapApp}>
+        <section
+            aria-label="Explore Policies by Place"
+            className={`${styles.mapApp} ${isFullscreen ? "gap-4 rounded-none p-4" : ""}`}
+            ref={mapAppRef}
+            style={isFullscreen ? { height: "100dvh", width: "100dvw", minHeight: 0, maxWidth: "none" } : undefined}
+        >
             <aside className={`${styles.sidebar} transition-opacity duration-200 ease-out ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}>
                 <header className={styles.sidebarHeader}>
                     <h2>Explore Policies by Place</h2>
@@ -623,7 +633,7 @@ export function Map() {
 
             <div className={styles.mapPane}>
                 <div
-                    className={`${styles.mapStage} ${isFullscreen ? "h-screen w-screen rounded-none" : ""}`}
+                    className={styles.mapStage}
                     ref={mapStageRef}
                 >
                     <svg
@@ -770,9 +780,16 @@ export function Map() {
                             aria-label={isFullscreen ? "Exit fullscreen" : "View map fullscreen"}
                             className={styles.fullscreenControl}
                             onClick={() => void toggleFullscreen()}
+                            title={isFullscreen ? "Exit fullscreen" : "View map fullscreen"}
                             type="button"
                         >
-                            {isFullscreen ? "Exit" : "Fullscreen"}
+                            <svg aria-hidden="true" className="mx-auto h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                                {isFullscreen ? (
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v6H3m18-6v6h-6M3 15h6v6m6 0v-6h6" />
+                                ) : (
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" />
+                                )}
+                            </svg>
                         </button>
                     </div>
 

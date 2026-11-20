@@ -9,7 +9,7 @@ type Legislation = PolicyCardData & {
     policy_id?: string;
 };
 
-const latestLegislationUrl = "/api/legislation/latest";
+const latestLegislationUrl = "/api/latest-legistlation";
 
 export function LatestLegislation() {
     const [legislation, setLegislation] = useState<Legislation[]>([]);
