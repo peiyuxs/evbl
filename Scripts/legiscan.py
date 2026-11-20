@@ -128,6 +128,24 @@ def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
     for doc in legiscan_docs:
         bill_state = doc.get("state") or state or ""
         bill_number = str(doc.get("bill_number") or "")
+        policy_title = str(doc.get("title") or "")
+        description = str(doc.get("description") or "")
+
+        normalized_title = " ".join(policy_title.split()).rstrip(".!?").casefold()
+        normalized_description = " ".join(description.split()).rstrip(".!?").casefold()
+        if bill_number and normalized_title and normalized_title == normalized_description:
+            state_names = {"CA": "California", "NJ": "New Jersey"}
+            bill_prefix = bill_number.upper()
+            if bill_prefix.startswith(("AB", "A")):
+                bill_type = "Assembly Bill"
+            elif bill_prefix.startswith(("SB", "S")):
+                bill_type = "Senate Bill"
+            else:
+                bill_type = "Bill"
+            policy_title = " ".join(
+                part for part in [state_names.get(bill_state.upper(), bill_state), bill_type, bill_number]
+                if part
+            )
 
         first_text = None
         first_mime = ""
@@ -140,8 +158,8 @@ def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
 
         policy = {
             "doc_type": "bill",
-            "title": str(doc.get("title") or ""),
-            "description": str(doc.get("description") or ""),
+            "title": policy_title,
+            "description": description,
             "status": str(doc.get("status") or ""),
             "last_action_date": str(doc.get("last_action_date") or ""),
             "effective_date": str(doc.get("effective_date") or ""),
@@ -160,7 +178,7 @@ def conformLegiscanDocsToPolicyFormat(legiscan_docs, state=None):
             "source": {
                 "source_name": "LegiScan",
                 "source_type": "API",
-                "source_url": f"https://legiscan.com/{bill_state}/bill/{doc.get('bill_id', '')}"
+                "source_url": doc.get("url") or ""
             },
             "data": {
                 "text": first_text,
