@@ -1,5 +1,4 @@
 import { Map, LatestLegislation, PartnersMarquee, Objectives, } from "@/components"
-import Marquee from "react-fast-marquee";
 
 export default function Home() {
   return (
@@ -14,19 +13,20 @@ export default function Home() {
       <section className="flex min-h-full flex-col items-center justify-center text-center">
         <LatestLegislation />
       </section>
-      <section className="bg-white flex min-h-full flex-col items-center justify-center text-center">
+      <section className="bg-white flex min-h-full flex-col items-center justify-center text-center" id="objectives">
         <h1 className="font-bold text-title">
           Our Objectives
           <Objectives />
         </h1>
       </section>
-      <section className="flex min-h-full flex-col items-center justify-center text-center">
+      <section className="flex min-h-full flex-col items-center justify-center text-center" id="partners">
         <h1 className="font-bold text-title">
           Partners
         </h1>
         {/* Marquee below Partners */}
-        <div className="overflow-hidden w-full py-8">
-          <div className="flex animate-marquee gap-16" style={{ width: 'max-content' }}>
+        <div className="w-full overflow-hidden py-8">
+          <div className="flex w-max animate-marquee">
+            <PartnersMarquee />
             <PartnersMarquee />
           </div>
         </div>

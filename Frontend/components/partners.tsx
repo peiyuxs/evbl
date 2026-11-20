@@ -1,4 +1,3 @@
-// Frontend/components/partners.tsx
 export function PartnersMarquee() {
   const partners = [
     { name: "NJIT Department of Chemistry", logo: "/New_Jersey_IT_logo.svg.webp" },
@@ -6,18 +5,16 @@ export function PartnersMarquee() {
     { name: "New Jersey Department of Environmental Protection", logo: "/Seal_of_the_New_Jersey_Department_of_Environmental_Protection.png" },
   ];
   return (
-    <div className="overflow-hidden w-full py-8">
-      <div className="inline-flex animate-marquee gap-16" style={{ minWidth: '200vw' }}>
-        {[...partners, ...partners, ...partners, ...partners].map(({name, logo}, idx) => (
+    <div className="flex w-max gap-8 px-4">
+        {partners.map(({ name, logo }) => (
           <div
-            key={name + idx}
-            className="flex flex-col items-center justify-center px-14 py-8 rounded-2xl border border-[var(--color-lightest-green)] bg-[var(--color-lightest-green)] text-[var(--color-title)] font-semibold shadow-lg mx-8 text-center min-w-[22rem] max-w-md w-full"
+            key={name}
+            className="flex w-72 shrink-0 flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg"
           >
             <img src={logo} alt={name} className="max-h-32 w-auto mb-6" />
             <span className="text-lg font-semibold leading-tight break-words">{name}</span>
           </div>
         ))}
-      </div>
     </div>
   );
 }
