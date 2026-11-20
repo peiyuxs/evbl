@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import type { PolicyCardData } from "@/components/policyCard";
+import { PolicyCard, type PolicyCardData } from "@/components/policyCard";
+import { getPolicySourceUrl } from "@/lib/policySource";
+import { getPolicyDisplayTitle } from "@/lib/policyTitle";
 import {
     getPolicyStatusLabel,
     getPolicyStatusSearchCriteria,
@@ -112,6 +114,8 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
             .join(", ") || jurisdiction.level
         : "";
     const status = getPolicyStatusLabel(policy.status);
+    const sourceUrl = getPolicySourceUrl(policy);
+    const displayTitle = getPolicyDisplayTitle(policy);
 
     return (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/20 p-4">
@@ -131,7 +135,7 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
                 </button>
 
                 <h2 className="mb-3 pr-8 text-xl font-semibold text-title" id="policy-details-title">
-                    {policy.title}
+                    {displayTitle}
                 </h2>
                 {policy.description && <p className="mb-4 text-sm text-gray-700">{policy.description}</p>}
 
@@ -142,10 +146,10 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
                     {policy.enacted_date && <span>Enacted: {policy.enacted_date}</span>}
                 </div>
 
-                {policy.source?.source_url && (
+                {sourceUrl && (
                     <a
                         className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
-                        href={policy.source.source_url}
+                        href={sourceUrl}
                         rel="noreferrer"
                         target="_blank"
                     >
@@ -380,75 +384,18 @@ export default function SearchPage() {
                         {!isLoading && !errorMessage && policies.length > 0 && (
                             <ul className="flex flex-col gap-4">
                                 {policies.map((policy) => {
-                                const policyId = getPolicyId(policy);
-                                const policyStatus = getPolicyStatusLabel(policy.status);
-                                const jurisdictionName = policy.jurisdiction
-                                    ? [
-                                        policy.jurisdiction.municipality,
-                                        policy.jurisdiction.county,
-                                        policy.jurisdiction.state,
-                                    ].filter(Boolean).join(", ") || policy.jurisdiction.level
-                                    : "";
+                                    const policyId = getPolicyId(policy);
 
-                                return (
-                                    <li
-                                        className="relative flex min-h-28 gap-4 rounded-xl border border-lightest-green bg-background p-4 shadow-sm"
-                                        key={policyId}
-                                    >
-                                        <div
-                                            aria-hidden="true"
-                                            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-lightest-green text-2xl text-darker-green"
-                                        >
-                                            <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M7 3.75h7l4.25 4.5v12H7a2 2 0 0 1-2-2v-12a2.5 2.5 0 0 1 2-2.5Z" />
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M14 4v5h4M8.5 13h6M8.5 16.5h6" />
-                                            </svg>
-                                        </div>
-
-                                        <div className="flex min-w-0 flex-1 flex-col items-start gap-2 pr-8">
-                                            <h2 className="text-left text-base font-bold text-title">{policy.title}</h2>
-                                            {policyStatus && (
-                                                <span className="rounded-full border border-lightest-green bg-lightest-green px-2 py-1 text-xs font-medium text-darkest-green">
-                                                    {policyStatus}
-                                                </span>
-                                            )}
-                                            {policy.description && (
-                                                <p className="text-left text-sm text-gray-700">{policy.description}</p>
-                                            )}
-                                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600">
-                                                {jurisdictionName && <span>Jurisdiction: {jurisdictionName}</span>}
-                                                {policy.effective_date && <span>Effective: {policy.effective_date}</span>}
-                                                {policy.enacted_date && <span>Enacted: {policy.enacted_date}</span>}
-                                                {policy.source?.source_name && <span>Source: {policy.source.source_name}</span>}
-                                            </div>
-                                            <button
-                                                className="button-dark mt-1 text-xs"
-                                                onClick={() => setSelectedPolicy(policy)}
-                                                type="button"
-                                            >
-                                                Details
-                                            </button>
-                                        </div>
-
-                                        <button
-                                            aria-label={
-                                                bookmarkedIds.includes(policyId)
-                                                    ? `Remove bookmark for ${policy.title}`
-                                                    : `Bookmark ${policy.title}`
-                                            }
-                                            aria-pressed={bookmarkedIds.includes(policyId)}
-                                            className={`absolute right-3 top-3 text-lg ${
-                                                bookmarkedIds.includes(policyId)
-                                                    ? "text-logo-green"
-                                                    : "text-gray-400"
-                                            }`}
-                                            onClick={() => toggleBookmark(policyId)}
-                                            type="button"
-                                        >
-                                            ★
-                                        </button>
-                                    </li>
-                                );
+                                    return (
+                                        <li key={policyId}>
+                                            <PolicyCard
+                                                isBookmarked={bookmarkedIds.includes(policyId)}
+                                                onBookmark={() => toggleBookmark(policyId)}
+                                                onDetails={() => setSelectedPolicy(policy)}
+                                                policy={policy}
+                                            />
+                                        </li>
+                                    );
                                 })}
                             </ul>
                         )}

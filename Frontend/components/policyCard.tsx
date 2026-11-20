@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from "react";
+import { getPolicySourceUrl } from "@/lib/policySource";
+import { getPolicyDisplayTitle } from "@/lib/policyTitle";
 
 export type PolicyCardData = {
     title: string;
@@ -18,6 +20,10 @@ export type PolicyCardData = {
         source_name?: string;
         source_url?: string;
     };
+    identifiers?: {
+        bill_num?: string;
+        official_num?: string;
+    };
     data?: {
         text?: string | null;
         mime?: string;
@@ -26,6 +32,9 @@ export type PolicyCardData = {
 
 type PolicyCardProps = {
     policy: PolicyCardData;
+    isBookmarked?: boolean;
+    onBookmark?: () => void;
+    onDetails?: () => void;
 };
 
 function getThumbnailTitleLines(title: string) {
@@ -77,8 +86,9 @@ function getStatusLabel(status?: string | number) {
     return /^\d+$/.test(statusValue) ? "" : statusValue;
 }
 
-export function PolicyCard({ policy }: PolicyCardProps) {
-    const [isBookmarked, setIsBookmarked] = useState(false);
+export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails }: PolicyCardProps) {
+    const [localBookmark, setLocalBookmark] = useState(false);
+    const isBookmarked = controlledBookmark ?? localBookmark;
     const jurisdiction = policy.jurisdiction;
     const jurisdictionName = jurisdiction
         ? [jurisdiction.municipality, jurisdiction.county, jurisdiction.state]
@@ -93,18 +103,20 @@ export function PolicyCard({ policy }: PolicyCardProps) {
     const pdfSource = documentText?.startsWith("data:")
         ? documentText
         : `data:application/pdf;base64,${documentText}`;
-    const thumbnailTitleLines = getThumbnailTitleLines(policy.title);
+    const sourceUrl = getPolicySourceUrl(policy);
+    const displayTitle = getPolicyDisplayTitle(policy);
+    const thumbnailTitleLines = getThumbnailTitleLines(displayTitle);
 
     return (
         <article className="relative flex h-full min-w-0 flex-col gap-4 rounded-xl border border-lightest-green bg-white p-4 text-left shadow-sm sm:flex-row sm:gap-5 sm:p-5">
             <div className="relative flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-lightest-green text-darker-green sm:h-auto sm:min-h-48 sm:w-36">
                 {isPdf && pdfSource ? (
                     <iframe
-                        aria-label={`First page preview of ${policy.title}`}
+                        aria-label={`First page preview of ${displayTitle}`}
                         className="pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0"
                         loading="lazy"
                         src={`${pdfSource}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-                        title={`First page preview of ${policy.title}`}
+                        title={`First page preview of ${displayTitle}`}
                     />
                 ) : (
                     <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 144 192">
@@ -138,7 +150,7 @@ export function PolicyCard({ policy }: PolicyCardProps) {
             <div className="flex min-w-0 flex-1 flex-col items-start gap-3 pr-9">
                 <div className="flex w-full min-w-0 flex-wrap items-start gap-2">
                     <h2 className="min-w-0 flex-1 break-words text-left text-xl font-bold text-title sm:text-2xl">
-                        {policy.title}
+                        {displayTitle}
                     </h2>
                 </div>
 
@@ -159,30 +171,43 @@ export function PolicyCard({ policy }: PolicyCardProps) {
                     {policy.last_action_date && <span>Last action: {policy.last_action_date}</span>}
                 </div>
 
-                {policy.source?.source_url ? (
-                    <a
-                        className="mt-auto inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
-                        href={policy.source.source_url}
-                        rel="noreferrer"
-                        target="_blank"
-                    >
-                        Read
-                        <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
-                        </svg>
-                    </a>
-                ) : (
-                    <button className="button-light mt-auto text-sm text-gray-500" disabled type="button">
-                        Source unavailable
-                    </button>
-                )}
+                <div className="mt-auto flex flex-wrap gap-2">
+                    {sourceUrl ? (
+                        <a
+                            className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
+                            href={sourceUrl}
+                            rel="noreferrer"
+                            target="_blank"
+                        >
+                            Read
+                            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                            </svg>
+                        </a>
+                    ) : (
+                        <button className="button-light text-sm text-gray-500" disabled type="button">
+                            Source unavailable
+                        </button>
+                    )}
+                    {onDetails && (
+                        <button className="button-dark text-sm" onClick={onDetails} type="button">
+                            Details
+                        </button>
+                    )}
+                </div>
             </div>
 
             <button
                 aria-label={isBookmarked ? "Remove bookmark" : "Bookmark policy"}
                 aria-pressed={isBookmarked}
                 className={`absolute right-4 top-4 p-1 ${isBookmarked ? "text-logo-green" : "text-gray-400 hover:text-darker-green"}`}
-                onClick={() => setIsBookmarked((current) => !current)}
+                onClick={() => {
+                    if (onBookmark) {
+                        onBookmark();
+                    } else {
+                        setLocalBookmark((current) => !current);
+                    }
+                }}
                 type="button"
             >
                 <svg
