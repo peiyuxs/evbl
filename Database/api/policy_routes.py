@@ -7,6 +7,7 @@ from bson.errors import InvalidId
 from bson.objectid import ObjectId
 from dao.policy_dao import PolicyDAO
 from pydantic import ValidationError
+from schema import database_models
 
 load_dotenv(".env")
 
@@ -51,7 +52,7 @@ async def list_policies(
 
 
 @policy_router.post("/policies")
-async def create_policy(policy: dict[str, Any]):
+async def create_policy(policy: database_models.Policy):
     """Create a policy."""
     try:
         policy_id = policy_dao.insert_policy(policy)
