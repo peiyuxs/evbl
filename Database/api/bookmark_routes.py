@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Query
 from dao.bookmark_dao import BookmarkDAO
 from pydantic import ValidationError
+from schema import database_models
 
 load_dotenv(".env")
 
@@ -41,7 +42,7 @@ async def list_bookmarks(
 
 
 @bookmark_router.post("/bookmarks")
-async def create_bookmark(bookmark: dict[str, Any]):
+async def create_bookmark(bookmark: database_models.Bookmark):
     """Create a bookmark."""
     try:
         bookmark_id = bookmark_dao.insert_bookmark(bookmark)

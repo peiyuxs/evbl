@@ -83,19 +83,22 @@ export function LatestLegislation() {
             return;
         }
 
+        const api = carouselApi;
+
         function updateSelectedSlide() {
-            setSelectedSlide(carouselApi.selectedScrollSnap());
+            setSelectedSlide(api.selectedScrollSnap());
         }
 
+        api.reInit();
         updateSelectedSlide();
-        carouselApi.on("select", updateSelectedSlide);
-        carouselApi.on("reInit", updateSelectedSlide);
+        api.on("select", updateSelectedSlide);
+        api.on("reInit", updateSelectedSlide);
 
         return () => {
-            carouselApi.off("select", updateSelectedSlide);
-            carouselApi.off("reInit", updateSelectedSlide);
+            api.off("select", updateSelectedSlide);
+            api.off("reInit", updateSelectedSlide);
         };
-    }, [carouselApi]);
+    }, [carouselApi, legislation.length]);
 
     return (
         <section
