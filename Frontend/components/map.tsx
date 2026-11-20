@@ -32,34 +32,34 @@ const mapSummaryUrl = "/api/policies/map-summary";
 const policiesPerPage = 100;
 
 const styles = {
-    mapApp: "box-border flex min-h-[44rem] w-full min-w-0 flex-col gap-5 overflow-hidden border border-lightest-green bg-white p-4 text-slate-800 shadow-sm md:h-[min(54rem,85svh)] md:min-h-[40rem] md:flex-row md:p-6",
-    sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto overscroll-contain rounded-xl border border-lightest-green bg-white p-5 shadow-sm md:w-80 lg:w-[22rem]",
-    sidebarHeader: "mb-4 border-b border-lightest-green pb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-darkest-green [&_p]:mt-1 [&_p]:text-sm [&_p]:leading-6 [&_p]:text-slate-600",
+    mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-hidden border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:p-6",
+    sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto overscroll-contain rounded-xl border border-lightest-green bg-white p-5 shadow-sm md:w-80 lg:w-96",
+    sidebarHeader: "mb-4 border-b border-lightest-green pb-4",
     backButton: "mb-3 inline-flex w-fit items-center gap-2 rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm font-semibold text-darker-green shadow-sm transition hover:border-logo-green hover:bg-lightest-green hover:text-darkest-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-logo-green",
-    locationIntro: "mb-3 border-b border-lightest-green pb-3 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-darkest-green [&_p]:mt-1 [&_p]:text-sm [&_p]:leading-6 [&_p]:text-slate-600",
-    locationList: "flex max-h-64 min-h-0 flex-1 flex-col gap-2 overflow-y-auto [&_h4]:mb-1 [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-slate-700 md:max-h-none",
-    municipalityList: "flex max-h-48 flex-none flex-col gap-2 overflow-y-auto [&_h4]:mb-1 [&_h4]:text-sm [&_h4]:font-semibold [&_h4]:text-slate-700",
+    locationIntro: "mb-3 border-b border-lightest-green pb-3",
+    locationList: "flex max-h-64 min-h-0 flex-1 flex-col gap-2 overflow-y-auto md:max-h-none",
+    municipalityList: "flex max-h-48 flex-none flex-col gap-2 overflow-y-auto",
     locationCard: "mb-1 flex w-full flex-col items-start gap-1 rounded-lg border border-lightest-green bg-background px-4 py-3 text-left transition hover:border-logo-green hover:bg-lightest-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-logo-green",
     activeLocation: "border-logo-green bg-lightest-green",
     locationName: "font-semibold text-darkest-green",
-    locationHint: "text-sm text-slate-600",
-    listSearch: "mb-2 w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-logo-green focus:ring-2 focus:ring-logo-green/20",
-    placeDetails: "mt-3 rounded-lg border border-lightest-green bg-background p-4 text-sm [&_h4]:font-semibold [&_h4]:text-darkest-green [&_dl]:mt-2 [&_dl]:grid [&_dl]:grid-cols-[auto_1fr] [&_dl]:gap-x-3 [&_dl]:gap-y-1 [&_dl]:text-slate-600 [&_dd]:font-medium [&_dd]:text-slate-800 [&_p]:mt-3 [&_p]:leading-5 [&_p]:text-slate-600",
-    demoNotice: "mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-950",
-    sidebarFooter: "mt-auto border-t border-lightest-green pt-3 text-xs leading-5 text-slate-500",
-    mapPane: "min-h-[24rem] min-w-0 flex-1",
-    mapStage: "relative h-full min-h-[24rem] overflow-hidden rounded-xl border border-lightest-green bg-slate-50 shadow-sm",
-    mapSvg: "block h-full min-h-[24rem] w-full touch-none",
-    availableArea: "cursor-pointer stroke-white stroke-[0.75] transition-colors hover:brightness-90 focus-visible:outline-none",
-    unavailableArea: "stroke-white stroke-[0.75]",
-    controlGroup: "absolute right-4 top-4 z-10 flex flex-col overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md [&_button]:m-0 [&_button]:rounded-none [&_button]:font-medium [&_button]:text-darkest-green [&_button]:transition [&_button:hover]:bg-lightest-green [&_button+button]:border-t [&_button+button]:border-lightest-green",
+    locationHint: "text-sm text-gray-600",
+    listSearch: "mb-2 w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 outline-none placeholder:text-gray-400 focus:border-logo-green focus:ring-2 focus:ring-logo-green/20",
+    placeDetails: "mt-3 rounded-lg border border-lightest-green bg-background p-4 text-sm",
+    demoNotice: "mb-3 rounded-lg border border-darkest-green bg-lightest-green px-3 py-3 text-xs leading-5 text-darkest-green",
+    sidebarFooter: "mt-auto border-t border-lightest-green pt-3 text-xs leading-5 text-gray-600",
+    mapPane: "min-h-96 min-w-0 flex-1",
+    mapStage: "relative h-full min-h-96 overflow-hidden rounded-xl border border-lightest-green bg-background shadow-sm",
+    mapSvg: "block h-full min-h-96 w-full touch-none",
+    availableArea: "cursor-pointer stroke-white stroke-1 transition-colors hover:brightness-90 focus-visible:outline-none",
+    controlGroup: "absolute right-4 top-4 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md",
+    controlButton: "rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green",
     squareControl: "h-10 w-10 px-0 py-0 text-xl",
-    resetControl: "h-10 min-w-[4.5rem] px-3 py-0 text-sm",
+    resetControl: "h-10 min-w-20 px-3 py-0 text-sm",
     fullscreenControl: "h-10 w-10 px-0 py-0",
-    mapCaption: "absolute left-4 top-4 z-10 max-w-[calc(100%-8rem)] rounded-lg border border-lightest-green bg-white/95 px-4 py-2 text-sm font-medium text-darkest-green shadow-sm",
-    mapLegend: "absolute bottom-4 left-4 z-10 w-48 rounded-lg border border-lightest-green bg-white/95 p-3 text-xs text-slate-600 shadow-sm",
-    legendRamp: "mt-2 h-2 rounded-full bg-gradient-to-r from-[#d9f0df] via-[#68bd83] to-[#075b31]",
-    mapMessage: "absolute inset-x-4 bottom-4 z-20 rounded-lg border border-lightest-green bg-white/95 px-4 py-3 text-sm text-darkest-green shadow-sm",
+    mapCaption: "absolute left-4 right-24 top-4 z-10 rounded-lg border border-lightest-green bg-white px-4 py-2 text-sm font-medium text-darkest-green shadow-sm",
+    mapLegend: "absolute bottom-4 left-4 z-10 w-48 rounded-lg border border-lightest-green bg-white p-3 text-xs text-gray-600 shadow-sm",
+    legendRamp: "mt-2 h-2 rounded-full bg-gradient-to-r from-lightest-green via-logo-green to-darkest-green",
+    mapMessage: "absolute inset-x-4 bottom-4 z-20 rounded-lg border border-lightest-green bg-white px-4 py-3 text-sm text-darkest-green shadow-sm",
 };
 
 type MapPolicy = {
@@ -141,13 +141,13 @@ async function getPoliciesForState(stateId: string, stateName: string): Promise<
     }
 }
 
-function getHeatColor(count: number, maximum: number) {
+function getHeatColorClass(count: number, maximum: number) {
     if (count <= 0) {
-        return "#e8edf0";
+        return "fill-background";
     }
 
-    const colors = ["#d9f0df", "#a6d9b4", "#68bd83", "#299656", "#075b31"];
-    const step = maximum > 0 ? Math.min(4, Math.floor((count / maximum) * 4)) : 0;
+    const colors = ["fill-lightest-green", "fill-logo-green", "fill-darker-green", "fill-darkest-green"];
+    const step = maximum > 0 ? Math.min(colors.length - 1, Math.floor((count / maximum) * colors.length)) : 0;
     return colors[step];
 }
 
@@ -162,6 +162,9 @@ export function Map() {
     const [selectedMunicipality, setSelectedMunicipality] = useState<MapFeature | null>(null);
     const [countySearch, setCountySearch] = useState("");
     const [municipalitySearch, setMunicipalitySearch] = useState("");
+    const [statePolicySearch, setStatePolicySearch] = useState("");
+    const [isStatePolicyAutocompleteOpen, setIsStatePolicyAutocompleteOpen] = useState(false);
+    const [activeStatePolicySuggestion, setActiveStatePolicySuggestion] = useState(-1);
     const [mapTransform, setMapTransform] = useState<MapTransform>({ scale: 1, x: 0, y: 0 });
     const [isDragging, setIsDragging] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
@@ -254,6 +257,26 @@ export function Map() {
             .sort((first, second) => first.properties.name.localeCompare(second.properties.name));
     }, [counties, countySearch]);
 
+    const filteredStatePolicies = useMemo(() => {
+        const searchTerms = statePolicySearch.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+        return statePolicies.filter((policy) => {
+            const title = getPolicyDisplayTitle(policy).toLowerCase();
+            return searchTerms.every((term) => title.includes(term));
+        });
+    }, [statePolicies, statePolicySearch]);
+
+    const statePolicySuggestions = useMemo(() => {
+        const search = statePolicySearch.trim().toLowerCase();
+        if (!search) {
+            return [];
+        }
+
+        return Array.from(new Set(filteredStatePolicies.map(getPolicyDisplayTitle)))
+            .filter((title) => title.toLowerCase() !== search)
+            .slice(0, 5);
+    }, [filteredStatePolicies, statePolicySearch]);
+
     const allCountyMunicipalities = useMemo(() => {
         if (!selectedCounty) {
             return [];
@@ -316,6 +339,7 @@ export function Map() {
         setErrorMessage("");
         setPolicyErrorMessage("");
         setStatePolicies([]);
+        setStatePolicySearch("");
         setCountySearch("");
         setMunicipalitySearch("");
 
@@ -508,14 +532,13 @@ export function Map() {
     return (
         <section
             aria-label="Explore Policies by Place"
-            className={`${styles.mapApp} ${isFullscreen ? "gap-4 rounded-none p-4" : ""}`}
+            className={`${styles.mapApp} ${isFullscreen ? "h-screen w-screen min-h-0 max-w-none gap-4 rounded-none p-4" : ""}`}
             ref={mapAppRef}
-            style={isFullscreen ? { height: "100dvh", width: "100dvw", minHeight: 0, maxWidth: "none" } : undefined}
         >
             <aside className={`${styles.sidebar} transition-opacity duration-200 ease-out ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}>
                 <header className={styles.sidebarHeader}>
-                    <h2>Explore Policies by Place</h2>
-                    <p>Browse real policy records across states, counties, and local areas.</p>
+                    <h2 className="text-xl font-bold text-darkest-green">Explore Policies by Place</h2>
+                    <p className="mt-1 text-sm leading-6 text-gray-600">Browse real policy records across states, counties, and local areas.</p>
                 </header>
 
                 {level !== "states" && (
@@ -532,8 +555,8 @@ export function Map() {
                 )}
 
                 <div className={styles.locationIntro}>
-                    <h3>{level === "states" ? "Choose a state" : level === "counties" ? stateName : selectedCounty?.properties.name}</h3>
-                    <p>
+                    <h3 className="font-semibold text-darkest-green">{level === "states" ? "Choose a state" : level === "counties" ? stateName : selectedCounty?.properties.name}</h3>
+                    <p className="mt-1 text-sm leading-5 text-gray-600">
                         {level === "states"
                             ? "The colors show how many database policies are recorded for each state."
                             : level === "counties"
@@ -553,7 +576,7 @@ export function Map() {
 
                 {level === "states" && (
                     <div className={styles.locationList}>
-                        <h4>States with detailed boundaries</h4>
+                        <h4 className="mb-2 text-sm font-semibold text-darkest-green">States with detailed boundaries</h4>
                         {supportedStateIds.map((stateId) => (
                             <button
                                 className={styles.locationCard}
@@ -570,7 +593,114 @@ export function Map() {
 
                 {level === "counties" && (
                     <div className={styles.locationList}>
-                        <h4>Counties ({counties.length}) · {policyCounts[selectedStateId ?? ""] ?? statePolicies.length} state policies</h4>
+                        <div className="relative mb-2">
+                            <label className="mb-2 block text-sm font-medium text-darkest-green" htmlFor="state-policy-search">
+                                Search state policies by title
+                            </label>
+                            <input
+                                aria-activedescendant={activeStatePolicySuggestion >= 0 ? `state-policy-suggestion-${activeStatePolicySuggestion}` : undefined}
+                                aria-autocomplete="list"
+                                aria-controls="state-policy-suggestions"
+                                aria-expanded={isStatePolicyAutocompleteOpen && statePolicySuggestions.length > 0}
+                                aria-label="Search state policies by title"
+                                autoComplete="off"
+                                className={styles.listSearch}
+                                id="state-policy-search"
+                                onBlur={() => setIsStatePolicyAutocompleteOpen(false)}
+                                onChange={(event) => {
+                                    setStatePolicySearch(event.target.value);
+                                    setActiveStatePolicySuggestion(-1);
+                                    setIsStatePolicyAutocompleteOpen(true);
+                                }}
+                                onFocus={() => setIsStatePolicyAutocompleteOpen(true)}
+                                onKeyDown={(event) => {
+                                    if (!isStatePolicyAutocompleteOpen || statePolicySuggestions.length === 0) {
+                                        return;
+                                    }
+
+                                    if (event.key === "ArrowDown") {
+                                        event.preventDefault();
+                                        setActiveStatePolicySuggestion((current) => (current + 1) % statePolicySuggestions.length);
+                                    } else if (event.key === "ArrowUp") {
+                                        event.preventDefault();
+                                        setActiveStatePolicySuggestion((current) =>
+                                            current <= 0 ? statePolicySuggestions.length - 1 : current - 1,
+                                        );
+                                    } else if (event.key === "Enter" && activeStatePolicySuggestion >= 0) {
+                                        event.preventDefault();
+                                        setStatePolicySearch(statePolicySuggestions[activeStatePolicySuggestion]);
+                                        setIsStatePolicyAutocompleteOpen(false);
+                                    } else if (event.key === "Escape") {
+                                        setIsStatePolicyAutocompleteOpen(false);
+                                    }
+                                }}
+                                placeholder="Search state policy titles"
+                                spellCheck={false}
+                                type="search"
+                                value={statePolicySearch}
+                            />
+                            {isStatePolicyAutocompleteOpen && statePolicySuggestions.length > 0 && (
+                                <ul
+                                    className="absolute left-0 top-full z-20 max-h-64 w-full overflow-y-auto rounded-lg border border-lightest-green bg-white py-1 shadow-lg"
+                                    id="state-policy-suggestions"
+                                    role="listbox"
+                                >
+                                    {statePolicySuggestions.map((title, index) => (
+                                        <li key={title} role="presentation">
+                                            <button
+                                                aria-selected={activeStatePolicySuggestion === index}
+                                                className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green ${activeStatePolicySuggestion === index ? "bg-lightest-green" : ""}`}
+                                                id={`state-policy-suggestion-${index}`}
+                                                onClick={() => {
+                                                    setStatePolicySearch(title);
+                                                    setIsStatePolicyAutocompleteOpen(false);
+                                                    setActiveStatePolicySuggestion(-1);
+                                                }}
+                                                onMouseDown={(event) => event.preventDefault()}
+                                                role="option"
+                                                type="button"
+                                            >
+                                                {title}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                        <details className="mb-3 border-b border-lightest-green pb-3" open={Boolean(statePolicySearch.trim())}>
+                            <summary className="cursor-pointer font-semibold text-darkest-green">
+                                Database policies ({statePolicySearch.trim() ? filteredStatePolicies.length : statePolicies.length})
+                            </summary>
+                            <div className="mt-2 flex max-h-64 flex-col gap-2 overflow-y-auto overscroll-contain">
+                                {filteredStatePolicies.length === 0 && !policyErrorMessage && (
+                                    <p className="text-sm text-gray-600">
+                                        {isLoading
+                                            ? "Loading state policies..."
+                                            : statePolicySearch.trim()
+                                                ? "No state policies match this title."
+                                                : "No policies in the database match this state."}
+                                    </p>
+                                )}
+                                {filteredStatePolicies.map((policy, index) => {
+                                    const sourceUrl = getPolicySourceUrl(policy);
+                                    const displayTitle = getPolicyDisplayTitle(policy);
+
+                                    return (
+                                        <a
+                                            className="rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-darkest-green transition hover:bg-lightest-green"
+                                            href={sourceUrl || undefined}
+                                            key={policy.policy_id ?? policy._id ?? `${policy.title}-${index}`}
+                                            rel="noreferrer"
+                                            target={sourceUrl ? "_blank" : undefined}
+                                        >
+                                            <span className="block font-medium">{displayTitle || "Untitled policy"}</span>
+                                            {policy.status && <span className="mt-1 block text-xs text-gray-600">{policy.status}</span>}
+                                        </a>
+                                    );
+                                })}
+                            </div>
+                        </details>
+                        <h4 className="mb-2 text-sm font-semibold text-darkest-green">Counties ({counties.length})</h4>
                         {counties.length > 0 ? (
                             <>
                                 <input
@@ -597,37 +727,16 @@ export function Map() {
                                 })}
                             </>
                         ) : (
-                            <p className="rounded-lg bg-background p-3 text-sm leading-5 text-slate-600">
+                            <p className="rounded-lg bg-background p-3 text-sm leading-5 text-gray-600">
                                 Detailed county boundaries are not available for this state. Browse its database policies below.
                             </p>
                         )}
-                        <h4 className="mt-3 border-t border-lightest-green pt-3">Database policies ({statePolicies.length})</h4>
-                        {statePolicies.length === 0 && !policyErrorMessage && (
-                            <p className="text-sm text-slate-600">No policies in the database match this state.</p>
-                        )}
-                        {statePolicies.map((policy, index) => {
-                            const sourceUrl = getPolicySourceUrl(policy);
-                            const displayTitle = getPolicyDisplayTitle(policy);
-
-                            return (
-                                <a
-                                    className="rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-darkest-green transition hover:bg-lightest-green"
-                                    href={sourceUrl || undefined}
-                                    key={policy.policy_id ?? policy._id ?? `${policy.title}-${index}`}
-                                    rel="noreferrer"
-                                    target={sourceUrl ? "_blank" : undefined}
-                                >
-                                    <span className="block font-medium">{displayTitle || "Untitled policy"}</span>
-                                    {policy.status && <span className="mt-1 block text-xs text-slate-500">{policy.status}</span>}
-                                </a>
-                            );
-                        })}
                     </div>
                 )}
 
                 {level === "municipalities" && (
                     <div className={styles.municipalityList}>
-                        <h4>Local areas ({filteredMunicipalities.length})</h4>
+                        <h4 className="mb-2 text-sm font-semibold text-darkest-green">Local areas ({filteredMunicipalities.length})</h4>
                         <input
                             aria-label="Find a local area"
                             className={styles.listSearch}
@@ -655,30 +764,30 @@ export function Map() {
 
                 {(selectedCounty || selectedMunicipality) && (
                     <section aria-live="polite" className={styles.placeDetails}>
-                        <h4>{selectedMunicipality ? "Pin details" : "County details"}</h4>
-                        <dl>
-                            <dt>State</dt><dd>{stateName}</dd>
-                            {selectedCounty && <><dt>County</dt><dd>{selectedCounty.properties.name}</dd></>}
-                            {selectedMunicipality && <><dt>Local area</dt><dd>{selectedMunicipality.properties.name}</dd></>}
-                            <dt>Boundary ID</dt><dd>{(selectedMunicipality ?? selectedCounty)?.properties.id}</dd>
-                            <dt>Demo law count</dt><dd>{selectedMunicipality ? selectedMunicipalityPolicyCount : selectedCountyPolicyCount}</dd>
+                        <h4 className="font-semibold text-darkest-green">{selectedMunicipality ? "Pin details" : "County details"}</h4>
+                        <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-gray-600">
+                            <dt>State</dt><dd className="font-medium text-gray-800">{stateName}</dd>
+                            {selectedCounty && <><dt>County</dt><dd className="font-medium text-gray-800">{selectedCounty.properties.name}</dd></>}
+                            {selectedMunicipality && <><dt>Local area</dt><dd className="font-medium text-gray-800">{selectedMunicipality.properties.name}</dd></>}
+                            <dt>Boundary ID</dt><dd className="font-medium text-gray-800">{(selectedMunicipality ?? selectedCounty)?.properties.id}</dd>
+                            <dt>Demo law count</dt><dd className="font-medium text-gray-800">{selectedMunicipality ? selectedMunicipalityPolicyCount : selectedCountyPolicyCount}</dd>
                         </dl>
                         {showCountyMunicipalityDemoData && (
                             <div className="mt-3">
                                 <h5 className="font-semibold text-darkest-green">Fictional example laws</h5>
-                                <ul className="mt-1 list-inside list-disc space-y-1 text-slate-600">
+                                <ul className="mt-1 list-inside list-disc space-y-1 text-gray-600">
                                     {getCountyMunicipalityDemoPolicies((selectedMunicipality ?? selectedCounty)?.properties.name ?? "").map((title) => (
                                         <li key={title}>{title}</li>
                                     ))}
                                 </ul>
                             </div>
                         )}
-                        <p>Fictional demo count only. This number does not come from the policy database.</p>
+                        <p className="mt-3 text-xs leading-5 text-gray-600">Fictional demo count only. This number does not come from the policy database.</p>
                     </section>
                 )}
 
                 {(policyErrorMessage || summaryErrorMessage) && (
-                    <p className="mt-3 text-sm text-amber-800" role="status">{policyErrorMessage || summaryErrorMessage}</p>
+                    <p className="mt-3 text-sm text-darkest-green" role="status">{policyErrorMessage || summaryErrorMessage}</p>
                 )}
 
                 <p className={styles.sidebarFooter}>County boundaries are available for New Jersey and California.</p>
@@ -714,7 +823,7 @@ export function Map() {
                     >
                         <g
                             transform={`translate(${mapTransform.x} ${mapTransform.y}) scale(${mapTransform.scale})`}
-                            style={{ transition: isDragging ? "none" : "transform 180ms ease-out" }}
+                            className={isDragging ? "" : "transition-transform duration-200 ease-out"}
                         >
                             {level === "states" && projectionFeatures.map((state) => {
                                 const count = policyCounts[state.properties.id] ?? 0;
@@ -722,7 +831,6 @@ export function Map() {
                                 return (
                                     <path
                                         aria-label={`${state.properties.name}: ${count} database policies`}
-                                        className={`${styles.availableArea} focus-visible:outline-none`}
                                         d={getFeaturePath(state, project)}
                                         key={state.properties.id}
                                         onClick={() => void openState(state.properties.id, stateNameForFeature)}
@@ -733,7 +841,8 @@ export function Map() {
                                             }
                                         }}
                                         role="button"
-                                        style={{ fill: getHeatColor(count, maximumPolicyCount), vectorEffect: "non-scaling-stroke" }}
+                                        className={`${styles.availableArea} ${getHeatColorClass(count, maximumPolicyCount)} focus-visible:outline-none`}
+                                        vectorEffect="non-scaling-stroke"
                                         tabIndex={0}
                                     >
                                         <title>{state.properties.name}: {count} database policies · click to explore</title>
@@ -746,7 +855,6 @@ export function Map() {
                                 return (
                                     <path
                                         aria-label={`${county.properties.name} County: ${count} demo laws`}
-                                        className={`${styles.availableArea} focus-visible:outline-none`}
                                         d={getFeaturePath(county, project)}
                                         key={county.properties.id}
                                         onClick={() => {
@@ -761,10 +869,8 @@ export function Map() {
                                             }
                                         }}
                                         role={selectedCounty ? undefined : "button"}
-                                        style={{
-                                            fill: selectedCounty ? "#edf2ef" : getHeatColor(count, maximumPolicyCount),
-                                            vectorEffect: "non-scaling-stroke",
-                                        }}
+                                        className={`${styles.availableArea} ${selectedCounty ? "fill-background" : getHeatColorClass(count, maximumPolicyCount)} focus-visible:outline-none`}
+                                        vectorEffect="non-scaling-stroke"
                                         tabIndex={selectedCounty ? -1 : 0}
                                     >
                                         <title>{county.properties.name} County: {count} demo laws</title>
@@ -790,20 +896,15 @@ export function Map() {
                                             }
                                         }}
                                         role="button"
-                                        style={{ outline: "none" }}
                                         tabIndex={0}
                                         transform={`translate(${x} ${y}) scale(${1 / mapTransform.scale})`}
                                     >
                                         <path
                                             d={`M0,${size * 1.5} C-${size / 2},${size * 0.7} -${size},-${size / 4} -${size},-${size} A${size},${size} 0 1 1 ${size},-${size} C${size},-${size / 4} ${size / 2},${size * 0.7} 0,${size * 1.5} Z`}
-                                            style={{
-                                                fill: getHeatColor(count, maximumPolicyCount),
-                                                stroke: isSelected ? "#02542d" : "#ffffff",
-                                                strokeWidth: isSelected ? 2 : 1,
-                                                vectorEffect: "non-scaling-stroke",
-                                            }}
+                                            className={`${getHeatColorClass(count, maximumPolicyCount)} ${isSelected ? "stroke-darkest-green stroke-2" : "stroke-white stroke-1"}`}
+                                            vectorEffect="non-scaling-stroke"
                                         />
-                                        <circle cx="0" cy={-size} fill="white" r={size / 3} />
+                                        <circle className="fill-white" cx="0" cy={-size} r={size / 3} />
                                         <title>{place.properties.name}: {count} demo laws</title>
                                     </g>
                                 );
@@ -811,7 +912,7 @@ export function Map() {
                         </g>
                     </svg>
 
-                    <p className={`${styles.mapCaption} ${isShowingDemoCounts ? "border-amber-400 bg-amber-50 text-amber-950" : ""}`}>
+                    <p className={styles.mapCaption}>
                         {level === "states"
                             ? "Click any state to browse its policies. New Jersey and California also have county and local boundaries."
                             : level === "counties"
@@ -822,13 +923,13 @@ export function Map() {
                     </p>
 
                     {level === "counties" && counties.length === 0 && (
-                        <p className="absolute inset-x-8 top-1/2 -translate-y-1/2 rounded-lg bg-white/95 p-5 text-center text-sm text-slate-600 shadow-sm">
+                        <p className="absolute inset-x-8 top-1/2 -translate-y-1/2 rounded-lg bg-white p-5 text-center text-sm text-gray-600 shadow-sm">
                             Detailed geographic boundaries are not available for {stateName}. Browse the state&apos;s database policies in the sidebar.
                         </p>
                     )}
 
                     {selectedCounty && pins.length === 0 && !showCountyMunicipalityDemoData && (
-                        <p className="absolute inset-x-8 top-1/2 -translate-y-1/2 rounded-lg bg-white/95 p-5 text-center text-sm text-slate-600 shadow-sm">
+                        <p className="absolute inset-x-8 top-1/2 -translate-y-1/2 rounded-lg bg-white p-5 text-center text-sm text-gray-600 shadow-sm">
                             No county or local policies are recorded in the database, so there are no policy pins to show here.
                         </p>
                     )}
@@ -849,12 +950,12 @@ export function Map() {
                     </div>
 
                     <div aria-label="Map controls" className={styles.controlGroup}>
-                        <button aria-label="Zoom in" className={styles.squareControl} onClick={() => zoomMap(1.4)} title="Zoom in" type="button">+</button>
-                        <button aria-label="Zoom out" className={styles.squareControl} onClick={() => zoomMap(1 / 1.4)} title="Zoom out" type="button">−</button>
-                        <button className={styles.resetControl} onClick={() => setMapTransform({ scale: 1, x: 0, y: 0 })} title="Reset map position and zoom" type="button">Reset</button>
+                        <button aria-label="Zoom in" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1.4)} title="Zoom in" type="button">+</button>
+                        <button aria-label="Zoom out" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1 / 1.4)} title="Zoom out" type="button">−</button>
+                        <button className={`${styles.controlButton} ${styles.resetControl}`} onClick={() => setMapTransform({ scale: 1, x: 0, y: 0 })} title="Reset map position and zoom" type="button">Reset</button>
                         <button
                             aria-label={isFullscreen ? "Exit fullscreen" : "View map fullscreen"}
-                            className={styles.fullscreenControl}
+                            className={`${styles.controlButton} ${styles.fullscreenControl}`}
                             onClick={() => void toggleFullscreen()}
                             title={isFullscreen ? "Exit fullscreen" : "View map fullscreen"}
                             type="button"

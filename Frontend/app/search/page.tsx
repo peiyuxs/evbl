@@ -8,6 +8,7 @@ import {
     getPolicyStatusLabel,
     getPolicyStatusSearchCriteria,
     getStateSearchAliases,
+    stateCodes,
 } from "@/lib/policyMetadata";
 
 type PolicyResult = PolicyCardData & {
@@ -38,6 +39,9 @@ const searchableFields = [
     "jurisdiction.county",
     "jurisdiction.municipality",
     "source.source_name",
+    "doc_type",
+    "identifiers.bill_num",
+    "identifiers.official_num",
 ];
 
 function escapeRegularExpression(value: string) {
@@ -51,22 +55,67 @@ function textSearch(value: string) {
     };
 }
 
+function getPartialStateAliases(searchTerm: string) {
+    const normalizedTerm = searchTerm.toLowerCase();
+
+    return Object.entries(stateCodes)
+        .filter(([stateName, stateCode]) =>
+            stateName.split(" ").some((word) => word.startsWith(normalizedTerm))
+            || stateCode.toLowerCase().startsWith(normalizedTerm),
+        )
+        .flatMap(([stateName, stateCode]) => [stateName, stateCode]);
+}
+
 function createSearchCriteria(filters: SearchFilters) {
     const conditions: Record<string, unknown>[] = [];
     const searchQuery = filters.searchQuery.trim();
 
     if (searchQuery) {
-        const searchOptions = searchableFields.map((field) => ({
-            [field]: textSearch(searchQuery),
-        }));
+        const searchTerms = searchQuery.split(/\s+/).filter(Boolean);
+        const termConditions = searchTerms.map((term) => {
+            const searchOptions: Record<string, unknown>[] = searchableFields.map((field) => ({
+                [field]: textSearch(term),
+            }));
 
-        for (const stateAlias of getStateSearchAliases(searchQuery)) {
-            searchOptions.push({ "jurisdiction.state": textSearch(stateAlias) });
+            if (/^as/i.test(term)) {
+                searchOptions.push(
+                    { "identifiers.bill_num": { $regex: "^(?:AB|A)\\s*", $options: "i" } },
+                    { "identifiers.official_num": { $regex: "^(?:AB|A)\\s*", $options: "i" } },
+                );
+            }
+
+            if (/^se/i.test(term)) {
+                searchOptions.push(
+                    { "identifiers.bill_num": { $regex: "^(?:SB|S)\\s*", $options: "i" } },
+                    { "identifiers.official_num": { $regex: "^(?:SB|S)\\s*", $options: "i" } },
+                );
+            }
+
+            const stateAliases = new Set([
+                ...getStateSearchAliases(term),
+                ...getStateSearchAliases(searchQuery),
+                ...getPartialStateAliases(term),
+            ]);
+
+            for (const stateAlias of stateAliases) {
+                searchOptions.push({ "jurisdiction.state": textSearch(stateAlias) });
+            }
+
+            return { $or: searchOptions };
+        });
+
+        const billNumberMatches = searchQuery.match(/\b(?:AB|SB|A|S)\s*\d+[A-Z]?\b/gi) ?? [];
+        for (const billNumber of billNumberMatches) {
+            const normalizedBillNumber = billNumber.replace(/\s+/g, "").toUpperCase();
+            termConditions.push({
+                $or: [
+                    { "identifiers.bill_num": textSearch(normalizedBillNumber) },
+                    { "identifiers.official_num": textSearch(normalizedBillNumber) },
+                ],
+            });
         }
 
-        conditions.push({
-            $or: searchOptions,
-        });
+        conditions.push({ $and: termConditions });
     }
 
     if (filters.jurisdiction !== "all") {
@@ -172,6 +221,14 @@ export default function SearchPage() {
     const [selectedPolicy, setSelectedPolicy] = useState<PolicyResult | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
+    const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
+    const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
+
+    const autocompleteSuggestions = !isLoading && searchQuery.trim()
+        ? Array.from(new Set(policies.map(getPolicyDisplayTitle).filter(Boolean)))
+            .filter((title) => title.toLowerCase() !== searchQuery.trim().toLowerCase())
+            .slice(0, 5)
+        : [];
 
     useEffect(() => {
         const controller = new AbortController();
@@ -268,6 +325,15 @@ export default function SearchPage() {
     function changeSearchQuery(value: string) {
         setSearchQuery(value);
         setActivePage(1);
+        setActiveSuggestionIndex(-1);
+        setIsAutocompleteOpen(true);
+    }
+
+    function selectSuggestion(title: string) {
+        setSearchQuery(title);
+        setActivePage(1);
+        setIsAutocompleteOpen(false);
+        setActiveSuggestionIndex(-1);
     }
 
     function changeJurisdiction(value: string) {
@@ -349,17 +415,68 @@ export default function SearchPage() {
                 </aside>
 
                 <section aria-label="Policy search results" className="flex min-h-0 min-w-0 flex-1 flex-col pt-2">
-                    <label className="mb-4 block" htmlFor="policy-search">
-                        <span className="sr-only">Search policies</span>
+                    <div className="relative mb-4">
+                        <label className="sr-only" htmlFor="policy-search">Search policies</label>
                         <input
+                            aria-activedescendant={activeSuggestionIndex >= 0 ? `policy-suggestion-${activeSuggestionIndex}` : undefined}
+                            aria-autocomplete="list"
+                            aria-controls="policy-search-suggestions"
+                            aria-expanded={isAutocompleteOpen && autocompleteSuggestions.length > 0}
                             className="w-full rounded border border-lightest-green bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-logo-green md:w-2/3 xl:w-1/2"
                             id="policy-search"
+                            onBlur={() => setIsAutocompleteOpen(false)}
                             onChange={(event) => changeSearchQuery(event.target.value)}
+                            onFocus={() => setIsAutocompleteOpen(true)}
+                            onKeyDown={(event) => {
+                                if (!isAutocompleteOpen || autocompleteSuggestions.length === 0) {
+                                    return;
+                                }
+
+                                if (event.key === "ArrowDown") {
+                                    event.preventDefault();
+                                    setActiveSuggestionIndex((current) => (current + 1) % autocompleteSuggestions.length);
+                                } else if (event.key === "ArrowUp") {
+                                    event.preventDefault();
+                                    setActiveSuggestionIndex((current) =>
+                                        current <= 0 ? autocompleteSuggestions.length - 1 : current - 1,
+                                    );
+                                } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
+                                    event.preventDefault();
+                                    selectSuggestion(autocompleteSuggestions[activeSuggestionIndex]);
+                                } else if (event.key === "Escape") {
+                                    setIsAutocompleteOpen(false);
+                                }
+                            }}
+                            autoComplete="off"
                             placeholder="Search policies..."
+                            spellCheck={false}
                             type="search"
                             value={searchQuery}
                         />
-                    </label>
+                        {isAutocompleteOpen && autocompleteSuggestions.length > 0 && (
+                            <ul
+                                className="absolute left-0 top-full z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-lightest-green bg-white py-1 shadow-lg md:w-2/3 xl:w-1/2"
+                                id="policy-search-suggestions"
+                                role="listbox"
+                            >
+                                {autocompleteSuggestions.map((title, index) => (
+                                    <li key={title} role="presentation">
+                                        <button
+                                            className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green ${activeSuggestionIndex === index ? "bg-lightest-green" : ""}`}
+                                            id={`policy-suggestion-${index}`}
+                                            onMouseDown={(event) => event.preventDefault()}
+                                            onClick={() => selectSuggestion(title)}
+                                            role="option"
+                                            aria-selected={activeSuggestionIndex === index}
+                                            type="button"
+                                        >
+                                            {title}
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
 
                     <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
                         <h1 className="text-2xl font-bold text-title">Policies</h1>

@@ -155,7 +155,7 @@ export function LatestLegislation() {
                                 <div className="flex touch-pan-y">
                                     {legislation.map((policy) => (
                                         <div
-                                            className="min-w-0 flex-[0_0_100%] px-1"
+                                            className="min-w-0 shrink-0 grow-0 basis-full px-1"
                                             key={policy.policy_id ?? policy._id ?? policy.title}
                                         >
                                             <PolicyCard policy={policy} />

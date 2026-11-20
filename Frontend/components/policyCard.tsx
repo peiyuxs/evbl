@@ -113,7 +113,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                 {isPdf && pdfSource ? (
                     <iframe
                         aria-label={`First page preview of ${displayTitle}`}
-                        className="pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0"
+                        className="pointer-events-none absolute inset-0 h-full w-full border-0"
                         loading="lazy"
                         src={`${pdfSource}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
                         title={`First page preview of ${displayTitle}`}
