@@ -10,7 +10,9 @@ export function NavBar() {
     return (
         <nav className="sticky top-0 z-50 flex flex-row items-center">
             <div className="flex flex-auto flex-col w-1/5">
-                <Image src="/evbl_logo.png" alt="EVBL Index Logo" width={80} height={80} className="w-20 h-auto" />
+                <Link aria-label="EVBL Index home" href="/">
+                    <Image src="/evbl_logo.png" alt="EVBL Index Logo" width={80} height={80} className="w-20 h-auto" />
+                </Link>
             </div>
 
             <div className="flex flex-auto flex-row w-3/5 gap-4 justify-end-safe items-center">

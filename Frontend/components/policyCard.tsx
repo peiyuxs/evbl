@@ -1,21 +1,201 @@
 'use client';
-import Image from "next/image";
-import { usePathname } from 'next/navigation';
 
-export function policyCard() {
+import { useState } from "react";
+
+export type PolicyCardData = {
+    title: string;
+    description?: string;
+    status?: string | number;
+    effective_date?: string;
+    last_action_date?: string;
+    jurisdiction?: {
+        level?: string;
+        state?: string;
+        county?: string;
+        municipality?: string;
+    };
+    source?: {
+        source_name?: string;
+        source_url?: string;
+    };
+    data?: {
+        text?: string | null;
+        mime?: string;
+    };
+};
+
+type PolicyCardProps = {
+    policy: PolicyCardData;
+};
+
+function getThumbnailTitleLines(title: string) {
+    const words = title.split(/\s+/);
+    const lines: string[] = [];
+    let currentLine = "";
+
+    for (const word of words) {
+        const nextLine = currentLine ? `${currentLine} ${word}` : word;
+
+        if (nextLine.length > 18 && currentLine) {
+            lines.push(currentLine);
+            currentLine = word;
+        } else {
+            currentLine = nextLine;
+        }
+
+        if (lines.length === 3) {
+            break;
+        }
+    }
+
+    if (lines.length < 3 && currentLine) {
+        lines.push(currentLine);
+    }
+
+    return lines.slice(0, 3);
+}
+
+function getStatusLabel(status?: string | number) {
+    if (status === undefined || status === "") {
+        return "";
+    }
+
+    const statusLabels: Record<string, string> = {
+        "1": "Introduced",
+        "2": "Engrossed",
+        "3": "Enrolled",
+        "4": "Passed",
+        "5": "Vetoed",
+    };
+    const statusValue = String(status).trim();
+    const statusLabel = statusLabels[statusValue];
+
+    if (statusLabel) {
+        return statusLabel;
+    }
+
+    return /^\d+$/.test(statusValue) ? "" : statusValue;
+}
+
+export function PolicyCard({ policy }: PolicyCardProps) {
+    const [isBookmarked, setIsBookmarked] = useState(false);
+    const jurisdiction = policy.jurisdiction;
+    const jurisdictionName = jurisdiction
+        ? [jurisdiction.municipality, jurisdiction.county, jurisdiction.state]
+            .filter(Boolean)
+            .join(", ") || jurisdiction.level
+        : "";
+    const statusLabel = getStatusLabel(policy.status);
+    const thumbnailState = jurisdiction?.state || "";
+    const documentText = policy.data?.text;
+    const documentMime = policy.data?.mime?.toLowerCase() ?? "";
+    const isPdf = Boolean(documentText) && documentMime.includes("pdf");
+    const pdfSource = documentText?.startsWith("data:")
+        ? documentText
+        : `data:application/pdf;base64,${documentText}`;
+    const thumbnailTitleLines = getThumbnailTitleLines(policy.title);
+
     return (
-        <div className="flex flex-1 flex-row">
-            <div className="flex flex-col w-1/3">
-                <Image
-                    src="/evbl_logo.png"
-                    alt="EVBL Index Logo"
-                    width={80} height={80}
-                    className="w-20 h-auto"
-                />
+        <article className="relative flex h-full min-w-0 flex-col gap-4 rounded-xl border border-lightest-green bg-white p-4 text-left shadow-sm sm:flex-row sm:gap-5 sm:p-5">
+            <div className="relative flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-lightest-green text-darker-green sm:h-auto sm:min-h-48 sm:w-36">
+                {isPdf && pdfSource ? (
+                    <iframe
+                        aria-label={`First page preview of ${policy.title}`}
+                        className="pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0"
+                        loading="lazy"
+                        src={`${pdfSource}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                        title={`First page preview of ${policy.title}`}
+                    />
+                ) : (
+                    <svg aria-hidden="true" className="h-full w-full" viewBox="0 0 144 192">
+                        <rect className="fill-lightest-green" height="192" width="144" />
+                        <circle className="fill-logo-green" cx="126" cy="18" opacity="0.18" r="56" />
+                        <path className="fill-darkest-green" d="M18 23h20v2H18zm0 5h14v2H18z" />
+                        <text className="fill-darkest-green" fontSize="7" fontWeight="700" letterSpacing="1" x="18" y="20">
+                            EV POLICY INDEX
+                        </text>
+                        <path className="fill-darker-green" d="M18 43h108v1H18z" />
+                        {thumbnailTitleLines.map((line, index) => (
+                            <text
+                                className="fill-darkest-green"
+                                fontSize="14"
+                                fontWeight="700"
+                                key={`${line}-${index}`}
+                                x="18"
+                                y={67 + index * 15}
+                            >
+                                {line}
+                            </text>
+                        ))}
+                        <text className="fill-darkest-green" fontSize="14" fontWeight="700" x="18" y="158">
+                            {thumbnailState || "POLICY"}
+                        </text>
+                        <path className="fill-darker-green" d="M18 166h76v1H18zM18 171h94v1H18z" />
+                    </svg>
+                )}
             </div>
-            <div className="flex flex-1 flex-col">
-                Hello World
+
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-3 pr-9">
+                <div className="flex w-full min-w-0 flex-wrap items-start gap-2">
+                    <h2 className="min-w-0 flex-1 break-words text-left text-xl font-bold text-title sm:text-2xl">
+                        {policy.title}
+                    </h2>
+                </div>
+
+                {policy.description && (
+                    <p className="line-clamp-3 text-left text-sm leading-relaxed text-gray-700 sm:text-base">
+                        {policy.description}
+                    </p>
+                )}
+
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-600 sm:text-sm">
+                    {statusLabel && (
+                        <span className="rounded-full border border-lightest-green bg-lightest-green px-3 py-1 font-medium text-darkest-green">
+                            Legislative stage: {statusLabel}
+                        </span>
+                    )}
+                    {jurisdictionName && <span>Jurisdiction: {jurisdictionName}</span>}
+                    {policy.effective_date && <span>Effective: {policy.effective_date}</span>}
+                    {policy.last_action_date && <span>Last action: {policy.last_action_date}</span>}
+                </div>
+
+                {policy.source?.source_url ? (
+                    <a
+                        className="mt-auto inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
+                        href={policy.source.source_url}
+                        rel="noreferrer"
+                        target="_blank"
+                    >
+                        Read
+                        <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg>
+                    </a>
+                ) : (
+                    <button className="button-light mt-auto text-sm text-gray-500" disabled type="button">
+                        Source unavailable
+                    </button>
+                )}
             </div>
-        </div>
+
+            <button
+                aria-label={isBookmarked ? "Remove bookmark" : "Bookmark policy"}
+                aria-pressed={isBookmarked}
+                className={`absolute right-4 top-4 p-1 ${isBookmarked ? "text-logo-green" : "text-gray-400 hover:text-darker-green"}`}
+                onClick={() => setIsBookmarked((current) => !current)}
+                type="button"
+            >
+                <svg
+                    aria-hidden="true"
+                    className="h-5 w-5"
+                    fill={isBookmarked ? "currentColor" : "none"}
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M7 3.75h10a1.5 1.5 0 0 1 1.5 1.5v14l-6.5-3.75L5.5 19.25v-14A1.5 1.5 0 0 1 7 3.75Z" />
+                </svg>
+            </button>
+        </article>
     );
 }

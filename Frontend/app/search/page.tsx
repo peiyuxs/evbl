@@ -1,341 +1,480 @@
 'use client';
-import { useState } from 'react';
-import { NavBar } from '@/components';
 
-// Mock Data
-const mockKeywords = ['New Jersey', 'Bergen County'];
-const mockResults = [
-  {
-    id: 1,
-    title: 'Battery collection and recycling',
-    status: 'Proposed',
-    description: 'Collection and responsible handling of retired EV batteries.',
-    topic: 'Recycling',
-    source: 'Source: pending verification',
-    updated: 'Updated: pending - illustrate sample',
-    bookmarked: false,
-  },
-  {
-    id: 2,
-    title: 'Second-life battery applications',
-    status: 'In review',
-    description: 'Assessing retired batteries for stationary energy storage.',
-    topic: 'Second life',
-    source: 'Source: pending verification',
-    updated: 'Updated: pending - illustrate sample',
-    bookmarked: false,
-  },
-  {
-    id: 3,
-    title: 'Battery storage and safety',
-    status: 'Enacted',
-    description: 'Safe storage, transportation, and end-of-life handling.',
-    topic: 'Safety',
-    source: 'Source: pending verification',
-    updated: 'Updated: pending - illustrate sample',
-    bookmarked: false,
-  },
-  {
-    id: 4,
-    title: 'Policy details pending',
-    status: 'Pending',
-    description: 'Add a verified policy record here.',
-    topic: 'Not assigned',
-    source: 'Source: pending verification',
-    updated: 'Updated: pending; record not provided',
-    bookmarked: false,
-  },
-  {
-    id: 5,
-    title: 'Policy details pending',
-    status: 'Pending',
-    description: 'Add a verified policy record here.',
-    topic: 'Not assigned',
-    source: 'Source: pending verification',
-    updated: 'Updated: pending; record not provided',
-    bookmarked: false,
-  },
-  {
-    id: 6,
-    title: 'Policy details pending',
-    status: 'Pending',
-    description: 'Add a verified policy record here.',
-    topic: 'Not assigned',
-    source: 'Source: pending verification',
-    updated: 'Updated: pending; record not provided',
-    bookmarked: false,
-  },
-];
+import { useEffect, useState } from "react";
+import type { PolicyCardData } from "@/components/policyCard";
+import {
+    getPolicyStatusLabel,
+    getPolicyStatusSearchCriteria,
+    getStateSearchAliases,
+} from "@/lib/policyMetadata";
 
-const mockSummaries = [
-  {
-    id: 1,
-    title: 'Battery collection and recycling',
-    summary: 'Collection and responsible handling of retired EV batteries.',
-  },
-  {
-    id: 2,
-    title: 'Second-life battery applications',
-    summary: 'Assessing retired batteries for stationary energy storage.',
-  },
-  {
-    id: 3,
-    title: 'Battery storage and safety',
-    summary: 'Safe storage, transportation, and end-of-life handling.',
-  },
-];
-
-const statusBadgeStyles: Record<string, string> = {
-  'Proposed': 'bg-[#02542d]/10 border-[#02542d] text-[#02542d]',
-  'In review': 'bg-[#238b45]/10 border-[#238b45] text-[#238b45]',
-  'Enacted': 'bg-[#00bf63]/10 border-[#00bf63] text-[#00bf63]',
-  'Pending': 'bg-[#e7f2ea]/60 border-[#e7f2ea] text-gray-600',
+type PolicyResult = PolicyCardData & {
+    _id?: string;
+    policy_id?: string;
+    enacted_date?: string;
+    doc_type?: string;
+    identifiers?: {
+        official_num?: string;
+        bill_num?: string;
+        regulation_num?: string;
+    };
 };
 
-export default function SearchPage() {
-  // State hooks
-  const [keywords, setKeywords] = useState([...mockKeywords]);
-  const [jurisdiction, setJurisdiction] = useState('States');
-  const [policyTopic, setPolicyTopic] = useState('Value');
-  const [status, setStatus] = useState('All');
-  const [sort, setSort] = useState('New');
-  const [bookmark, setBookmark] = useState<number[]>([]);
-  const [activePage, setActivePage] = useState(1);
-  const [aiSummaries, setAiSummaries] = useState([...mockSummaries]);
-  const [results, setResults] = useState(mockResults);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [modalResult, setModalResult] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+type SearchFilters = {
+    searchQuery: string;
+    jurisdiction: string;
+    topic: string;
+    status: string;
+};
 
-  // Filtering/search logic (mock, eventually replace with real backend call)
-  let filteredResults = mockResults.filter((item) => {
-    if (searchQuery && !(item.title.toLowerCase().includes(searchQuery.toLowerCase()) || item.description.toLowerCase().includes(searchQuery.toLowerCase()))) {
-      return false;
+const searchUrl = "/api/policies/search";
+const resultsPerPage = 10;
+const searchableFields = [
+    "title",
+    "description",
+    "jurisdiction.state",
+    "jurisdiction.county",
+    "jurisdiction.municipality",
+    "source.source_name",
+];
+
+function escapeRegularExpression(value: string) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function textSearch(value: string) {
+    return {
+        $regex: escapeRegularExpression(value),
+        $options: "i",
+    };
+}
+
+function createSearchCriteria(filters: SearchFilters) {
+    const conditions: Record<string, unknown>[] = [];
+    const searchQuery = filters.searchQuery.trim();
+
+    if (searchQuery) {
+        const searchOptions = searchableFields.map((field) => ({
+            [field]: textSearch(searchQuery),
+        }));
+
+        for (const stateAlias of getStateSearchAliases(searchQuery)) {
+            searchOptions.push({ "jurisdiction.state": textSearch(stateAlias) });
+        }
+
+        conditions.push({
+            $or: searchOptions,
+        });
     }
-    if (status !== 'All' && item.status !== status) return false;
-    if (policyTopic !== 'Value' && item.topic !== policyTopic) return false;
-    if (keywords.length && !keywords.some(k => item.title.toLowerCase().includes(k.toLowerCase()) || item.description.toLowerCase().includes(k.toLowerCase()))) {
-      return false;
+
+    if (filters.jurisdiction !== "all") {
+        conditions.push({ "jurisdiction.level": filters.jurisdiction });
     }
-    return true;
-  });
-  // Sorting
-  if (sort === 'Oldest') filteredResults = [...filteredResults].reverse();
-  // Pagination
-  const resultsPerPage = 10;
-  const totalPages = Math.max(1, Math.ceil(filteredResults.length / resultsPerPage));
-  const pageResults = filteredResults.slice((activePage - 1) * resultsPerPage, activePage * resultsPerPage);
 
-  // Remove keyword
-  const handleRemoveKeyword = (kw: string) => setKeywords(keywords.filter(k => k !== kw));
+    if (filters.topic !== "all") {
+        conditions.push({
+            $or: [
+                { title: textSearch(filters.topic) },
+                { description: textSearch(filters.topic) },
+            ],
+        });
+    }
 
-  // Bookmark logic
-  const handleBookmark = (id: number) => {
-    setBookmark(prev => prev.includes(id)
-      ? prev.filter(i => i !== id)
-      : [...prev, id]
-    );
-  };
+    if (filters.status !== "all") {
+        conditions.push(getPolicyStatusSearchCriteria(filters.status));
+    }
 
-  // Remove AI summary
-  const handleRemoveSummary = (id: number) => {
-    setAiSummaries(aiSummaries.filter(s => s.id !== id));
-  };
+    if (conditions.length === 0) {
+        return {};
+    }
 
-  // Open modal for "Read" button
-  const handleOpenModal = (result) => {
-    setModalResult(result);
-    setModalOpen(true);
-  };
+    if (conditions.length === 1) {
+        return conditions[0];
+    }
 
-  const handleCloseModal = () => {
-    setModalOpen(false);
-    setModalResult(null);
-  };
+    return { $and: conditions };
+}
 
-  // Basic modal implementation
-  function Modal({ onClose, result, aiSummaries }) {
-    const summary = aiSummaries.find(s => s.title === result.title);
+function getPolicyId(policy: PolicyResult) {
+    return policy.policy_id ?? policy._id ?? `${policy.title}-${policy.source?.source_url ?? ""}`;
+}
+
+type PolicyDetailsProps = {
+    policy: PolicyResult;
+    onClose: () => void;
+};
+
+function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
+    const jurisdiction = policy.jurisdiction;
+    const jurisdictionName = jurisdiction
+        ? [jurisdiction.municipality, jurisdiction.county, jurisdiction.state]
+            .filter(Boolean)
+            .join(", ") || jurisdiction.level
+        : "";
+    const status = getPolicyStatusLabel(policy.status);
+
     return (
-      <div className="fixed inset-0 z-40 bg-black/20 flex items-center justify-center">
-        <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative border border-[var(--color-lightest-green)] z-50">
-          <button
-            className="absolute top-2 right-3 text-xl text-gray-400 hover:text-red-400"
-            aria-label="Close modal"
-            onClick={onClose}
-          >×</button>
-          <div className="mb-3">
-            <div className="text-xs text-gray-500 mb-2 flex items-center gap-1"><span>ℹ️</span> <span>AI summary</span></div>
-            <div className="font-semibold text-base text-[var(--color-title)] mb-1">{result.title}</div>
-            <div className="text-sm text-gray-700 mb-2">{summary ? summary.summary : result.description}</div>
-            <div className="text-xs text-gray-400 mb-4">Sample content — verify with the original policy.</div>
-            <button className="bg-[var(--color-logo-green)] text-white text-xs px-4 py-1 rounded-md font-medium shadow-sm self-start hover:shadow-md transition">
-              View original policy
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/20 p-4">
+            <section
+                aria-labelledby="policy-details-title"
+                aria-modal="true"
+                className="relative w-full max-w-xl rounded-xl border border-lightest-green bg-white p-6 shadow-xl"
+                role="dialog"
+            >
+                <button
+                    aria-label="Close policy details"
+                    className="absolute right-3 top-2 text-xl text-gray-500 hover:text-darkest-green"
+                    onClick={onClose}
+                    type="button"
+                >
+                    ×
+                </button>
 
-  return (
-    <div className="min-h-screen w-full bg-white font-sans">
-      {modalOpen && modalResult && (
-        <Modal onClose={handleCloseModal} result={modalResult} aiSummaries={aiSummaries} />
-      )}
+                <h2 className="mb-3 pr-8 text-xl font-semibold text-title" id="policy-details-title">
+                    {policy.title}
+                </h2>
+                {policy.description && <p className="mb-4 text-sm text-gray-700">{policy.description}</p>}
 
-          <div className="flex flex-col w-full min-h-screen">
-        {/* Main content split - Filter sidebar + Results area */}
-        <div className="flex flex-col md:flex-row gap-6 p-4">
-
-          {/* Sidebar: Filters */}
-          <aside className="w-1/4 min-w-[220px] max-w-xs pt-2">
-            <div className="bg-[var(--color-lightest-green)] rounded-xl p-4 mb-6 border border-[var(--color-lightest-green)]">
-              <div className="mb-4">
-                <span className="block text-sm font-medium mb-1 text-[var(--color-title)]">Keywords:</span>
-                <div className="flex flex-wrap gap-1">
-                  {keywords.map(kw => (
-                    <span key={kw} className="flex items-center bg-white rounded-full px-3 py-1 mr-2 mb-2 text-xs border border-[var(--color-lightest-green)]">
-                      {kw}
-                      <button aria-label="remove keyword" onClick={() => handleRemoveKeyword(kw)} className="ml-2 text-gray-600 hover:text-red-500">×</button>
-                    </span>
-                  ))}
+                <div className="mb-5 flex flex-wrap gap-3 text-sm text-gray-600">
+                    {status && <span>Legislative stage: {status}</span>}
+                    {jurisdictionName && <span>Jurisdiction: {jurisdictionName}</span>}
+                    {policy.effective_date && <span>Effective: {policy.effective_date}</span>}
+                    {policy.enacted_date && <span>Enacted: {policy.enacted_date}</span>}
                 </div>
-              </div>
 
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1" htmlFor="jurisdiction">Jurisdiction:</label>
-                <select id="jurisdiction" className="w-full py-1 px-2 rounded bg-white border border-[var(--color-lightest-green)] text-sm" value={jurisdiction} onChange={e => setJurisdiction(e.target.value)}>
-                  <option>States</option>
-                  <option>Counties</option>
-                  <option>Cities</option>
-                </select>
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-medium mb-1" htmlFor="policyTopics">Policy Topics:</label>
-                <select id="policyTopics" className="w-full py-1 px-2 rounded bg-white border border-[var(--color-lightest-green)] text-sm" value={policyTopic} onChange={e => setPolicyTopic(e.target.value)}>
-                  <option>Value</option>
-                  <option>Recycling</option>
-                  <option>Safety</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1" htmlFor="statusFilter">Status:</label>
-                <select id="statusFilter" className="w-full py-1 px-2 rounded bg-white border border-[var(--color-lightest-green)] text-sm" value={status} onChange={e => setStatus(e.target.value)}>
-                  <option>All</option>
-                  <option>Proposed</option>
-                  <option>In review</option>
-                  <option>Enacted</option>
-                  <option>Pending</option>
-                </select>
-              </div>
-            </div>
-          </aside>
-
-          {/* Main results area */}
-          <main className="flex-1 pt-2">
-            {/* Query and sorts */}
-            <div className="mb-2">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search policies..."
-                className="w-full md:w-2/3 xl:w-1/2 px-3 py-2 rounded border border-[var(--color-lightest-green)] bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-logo-green)] text-sm"
-              />
-            </div>
-
-            <div className="flex flex-row items-center gap-4 mb-4 flex-wrap">
-              {(searchQuery || keywords.length > 0 || jurisdiction !== 'States' || policyTopic !== 'Value' || status !== 'All') && (
-                <span className="bg-[var(--color-lightest-green)] px-3 py-1 rounded-full text-xs text-gray-700 flex items-center">
-                  Filters applied
-                  <button
-                    className="ml-2 text-gray-500 hover:text-red-400 text-lg focus:outline-none"
-                    aria-label="Clear query"
-                    onClick={() => {
-                      setSearchQuery('');
-                      setKeywords([]);
-                      setJurisdiction('States');
-                      setPolicyTopic('Value');
-                      setStatus('All');
-                      setActivePage(1);
-                    }}
-                  >×</button>
-                </span>
-              )}
-              <div className="flex gap-2 ml-auto">
-                {['New', 'Oldest', 'Most Read'].map(opt => (
-                  <button key={opt}
-                    onClick={() => setSort(opt)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium border ${sort === opt ? 'border-[var(--color-logo-green)] bg-white' : 'border-[var(--color-lightest-green)] bg-[var(--color-lightest-green)] text-gray-600'} hover:bg-[var(--color-logo-green)]/10 transition`}
-                  >{opt}</button>
-                ))}
-              </div>
-            </div>
-
-            {/* Result cards */}
-            <ul className="flex flex-col gap-4">
-              {pageResults.length > 0 ? pageResults.map(card => (
-                <li key={card.id} className="bg-[var(--color-background)] rounded-xl border border-[var(--color-lightest-green)] flex flex-row min-h-[112px] shadow-xs p-5 relative">
-                  {/* image placeholder */}
-                  <div className="w-28 h-20 bg-[var(--color-lightest-green)] rounded-lg mr-4 flex items-center justify-center text-gray-300 text-2xl">
-                    <span role="img" aria-label="placeholder">🖼️</span>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-0.5">
-                    <div className="flex flex-row items-start">
-                      <span className="font-bold text-[var(--color-title)] text-base mr-2">{card.title}</span>
-                      <span className={`ml-2 px-2 py-0.5 border text-[10px] rounded-full font-semibold ${statusBadgeStyles[card.status]}`}>{card.status}</span>
-                      <button
-                        className={`absolute top-3 right-3 text-lg ${bookmark.includes(card.id) ? 'text-[var(--color-logo-green)]' : 'text-gray-400'} hover:text-[var(--color-logo-green)]`}
-                        aria-label="Bookmark policy"
-                        onClick={() => handleBookmark(card.id)}
-                        tabIndex={0}
-                      >★</button>
-                    </div>
-                    <div className="text-xs text-gray-700 mb-1">{card.description}</div>
-                    <div className="flex flex-row gap-2 flex-wrap text-xs text-gray-500">
-                      <span>Topic: {card.topic}</span> <span>{card.source}</span> <span>{card.updated}</span>
-                    </div>
-                    <div className="mt-2">
-                      <button className="bg-[var(--color-logo-green)] text-white text-xs px-4 py-1 rounded-md font-medium shadow-sm hover:shadow-md transition"
-                        onClick={() => handleOpenModal(card)}
-                      >Read →</button>
-                    </div>
-                  </div>
-                </li>
-              )) : (
-                <li className="text-gray-400 px-2 py-8 text-center">No results found.</li>
-              )}
-            </ul>
-
-            {/* Pagination */}
-            <div className="flex flex-row justify-center items-center mt-8 gap-2 text-[13px]">
-              <button
-                className="px-2 py-1 rounded hover:bg-[var(--color-lightest-green)]"
-                disabled={activePage === 1}
-                onClick={() => setActivePage(p => Math.max(p - 1, 1))}
-              >Previous</button>
-              {[1,2,3,'...',67,68].map(pg =>
-                typeof pg === 'number'
-                  ? (
-                    <button
-                      key={pg}
-                      className={`px-2 py-1 rounded ${activePage === pg ? 'bg-[var(--color-logo-green)] text-white font-semibold' : 'hover:bg-[var(--color-lightest-green)]'}`}
-                      onClick={() => setActivePage(pg)}
-                    >{pg}</button>
-                  ) : <span key={pg} className="px-2">…</span>
-              )}
-              <button
-                className="px-2 py-1 rounded hover:bg-[var(--color-lightest-green)]"
-                disabled={activePage === totalPages}
-                onClick={() => setActivePage(p => Math.min(p + 1, totalPages))}
-              >Next</button>
-            </div>
-            <div className="text-[10px] mt-2 text-gray-400 text-center">Prototype content; sample titles and statuses are not verified legislation.</div>
-          </main>
+                {policy.source?.source_url && (
+                    <a
+                        className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
+                        href={policy.source.source_url}
+                        rel="noreferrer"
+                        target="_blank"
+                    >
+                        Read original policy <span aria-hidden="true">→</span>
+                    </a>
+                )}
+            </section>
         </div>
-      </div>
+    );
+}
 
-    </div>
-  );
+export default function SearchPage() {
+    const [policies, setPolicies] = useState<PolicyResult[]>([]);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [jurisdiction, setJurisdiction] = useState("all");
+    const [topic, setTopic] = useState("all");
+    const [status, setStatus] = useState("all");
+    const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+    const [activePage, setActivePage] = useState(1);
+    const [selectedPolicy, setSelectedPolicy] = useState<PolicyResult | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState("");
+
+    useEffect(() => {
+        const controller = new AbortController();
+        let isActive = true;
+
+        async function searchPolicies() {
+            setIsLoading(true);
+            setErrorMessage("");
+
+            try {
+                const response = await fetch(
+                    `${searchUrl}?quantity=${resultsPerPage}&page=${activePage}`,
+                    {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(
+                            createSearchCriteria({ searchQuery, jurisdiction, topic, status }),
+                        ),
+                        cache: "no-store",
+                        signal: controller.signal,
+                    },
+                );
+
+                if (!response.ok) {
+                    const responseBody: unknown = await response.json().catch(() => null);
+                    const detail =
+                        responseBody &&
+                        typeof responseBody === "object" &&
+                        "detail" in responseBody &&
+                        typeof responseBody.detail === "string"
+                            ? responseBody.detail
+                            : `Policy search failed with status ${response.status}.`;
+                    throw new Error(detail);
+                }
+
+                const result: unknown = await response.json();
+                if (!Array.isArray(result)) {
+                    throw new Error("The policy search response was not a list.");
+                }
+
+                if (isActive) {
+                    setPolicies(result as PolicyResult[]);
+                }
+            } catch (error) {
+                if (error instanceof Error && error.name === "AbortError") {
+                    return;
+                }
+
+                console.error("Could not search policies:", error);
+                if (isActive) {
+                    setErrorMessage(
+                        error instanceof Error
+                            ? error.message
+                            : "Could not load policies.",
+                    );
+                    setPolicies([]);
+                }
+            } finally {
+                if (isActive) {
+                    setIsLoading(false);
+                }
+            }
+        }
+
+        const searchDelay = window.setTimeout(() => {
+            void searchPolicies();
+        }, 250);
+
+        return () => {
+            isActive = false;
+            window.clearTimeout(searchDelay);
+            controller.abort();
+        };
+    }, [activePage, jurisdiction, searchQuery, status, topic]);
+
+    const hasNextPage = policies.length === resultsPerPage;
+
+    function clearFilters() {
+        setSearchQuery("");
+        setJurisdiction("all");
+        setTopic("all");
+        setStatus("all");
+        setActivePage(1);
+    }
+
+    function toggleBookmark(policyId: string) {
+        setBookmarkedIds((currentIds) =>
+            currentIds.includes(policyId)
+                ? currentIds.filter((id) => id !== policyId)
+                : [...currentIds, policyId],
+        );
+    }
+
+    function changeSearchQuery(value: string) {
+        setSearchQuery(value);
+        setActivePage(1);
+    }
+
+    function changeJurisdiction(value: string) {
+        setJurisdiction(value);
+        setActivePage(1);
+    }
+
+    function changeTopic(value: string) {
+        setTopic(value);
+        setActivePage(1);
+    }
+
+    function changeStatus(value: string) {
+        setStatus(value);
+        setActivePage(1);
+    }
+
+    return (
+        <main className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-white">
+            {selectedPolicy && (
+                <PolicyDetails
+                    onClose={() => setSelectedPolicy(null)}
+                    policy={selectedPolicy}
+                />
+            )}
+
+            <div className="flex min-h-0 w-full flex-1 flex-col gap-6 overflow-hidden p-4 md:flex-row md:p-6">
+                <aside className="w-full shrink-0 pt-2 md:sticky md:top-0 md:h-full md:w-1/4 md:max-w-xs md:overflow-y-auto">
+                    <div className="rounded-xl border border-lightest-green bg-lightest-green p-4">
+                        <h2 className="mb-4 text-lg font-semibold text-title">Filters</h2>
+
+                        <label className="mb-4 block text-sm" htmlFor="jurisdiction">
+                            <span className="mb-1 block font-medium">Jurisdiction</span>
+                            <select
+                                className="w-full rounded border border-lightest-green bg-white px-2 py-2"
+                                id="jurisdiction"
+                                onChange={(event) => changeJurisdiction(event.target.value)}
+                                value={jurisdiction}
+                            >
+                                <option value="all">All levels</option>
+                                <option value="state">States</option>
+                                <option value="county">Counties</option>
+                                <option value="municipality">Cities and towns</option>
+                            </select>
+                        </label>
+
+                        <label className="mb-4 block text-sm" htmlFor="policy-topic">
+                            <span className="mb-1 block font-medium">Topic words</span>
+                            <select
+                                className="w-full rounded border border-lightest-green bg-white px-2 py-2"
+                                id="policy-topic"
+                                onChange={(event) => changeTopic(event.target.value)}
+                                value={topic}
+                            >
+                                <option value="all">All topics</option>
+                                <option value="recycling">Recycling</option>
+                                <option value="safety">Safety</option>
+                                <option value="battery">Battery use</option>
+                            </select>
+                        </label>
+
+                        <label className="block text-sm" htmlFor="policy-status">
+                            <span className="mb-1 block font-medium">Legislative stage</span>
+                            <select
+                                className="w-full rounded border border-lightest-green bg-white px-2 py-2"
+                                id="policy-status"
+                                onChange={(event) => changeStatus(event.target.value)}
+                                value={status}
+                            >
+                                <option value="all">All stages</option>
+                                <option value="1">Introduced</option>
+                                <option value="2">Engrossed</option>
+                                <option value="3">Enrolled</option>
+                                <option value="4">Passed</option>
+                                <option value="5">Vetoed</option>
+                            </select>
+                        </label>
+                    </div>
+                </aside>
+
+                <section aria-label="Policy search results" className="flex min-h-0 min-w-0 flex-1 flex-col pt-2">
+                    <label className="mb-4 block" htmlFor="policy-search">
+                        <span className="sr-only">Search policies</span>
+                        <input
+                            className="w-full rounded border border-lightest-green bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-logo-green md:w-2/3 xl:w-1/2"
+                            id="policy-search"
+                            onChange={(event) => changeSearchQuery(event.target.value)}
+                            placeholder="Search policies..."
+                            type="search"
+                            value={searchQuery}
+                        />
+                    </label>
+
+                    <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
+                        <h1 className="text-2xl font-bold text-title">Policies</h1>
+                        {(searchQuery || jurisdiction !== "all" || topic !== "all" || status !== "all") && (
+                            <button
+                                className="rounded px-3 py-1 text-sm text-darker-green hover:bg-lightest-green"
+                                onClick={clearFilters}
+                                type="button"
+                            >
+                                Clear filters
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
+                        {isLoading && <p className="py-8 text-center" role="status">Searching policies...</p>}
+                        {!isLoading && errorMessage && <p className="py-8 text-center" role="alert">{errorMessage}</p>}
+                        {!isLoading && !errorMessage && policies.length === 0 && (
+                            <p className="py-8 text-center text-gray-500">No matching policies found.</p>
+                        )}
+
+                        {!isLoading && !errorMessage && policies.length > 0 && (
+                            <ul className="flex flex-col gap-4">
+                                {policies.map((policy) => {
+                                const policyId = getPolicyId(policy);
+                                const policyStatus = getPolicyStatusLabel(policy.status);
+                                const jurisdictionName = policy.jurisdiction
+                                    ? [
+                                        policy.jurisdiction.municipality,
+                                        policy.jurisdiction.county,
+                                        policy.jurisdiction.state,
+                                    ].filter(Boolean).join(", ") || policy.jurisdiction.level
+                                    : "";
+
+                                return (
+                                    <li
+                                        className="relative flex min-h-28 gap-4 rounded-xl border border-lightest-green bg-background p-4 shadow-sm"
+                                        key={policyId}
+                                    >
+                                        <div
+                                            aria-hidden="true"
+                                            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-lightest-green text-2xl text-darker-green"
+                                        >
+                                            <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M7 3.75h7l4.25 4.5v12H7a2 2 0 0 1-2-2v-12a2.5 2.5 0 0 1 2-2.5Z" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M14 4v5h4M8.5 13h6M8.5 16.5h6" />
+                                            </svg>
+                                        </div>
+
+                                        <div className="flex min-w-0 flex-1 flex-col items-start gap-2 pr-8">
+                                            <h2 className="text-left text-base font-bold text-title">{policy.title}</h2>
+                                            {policyStatus && (
+                                                <span className="rounded-full border border-lightest-green bg-lightest-green px-2 py-1 text-xs font-medium text-darkest-green">
+                                                    {policyStatus}
+                                                </span>
+                                            )}
+                                            {policy.description && (
+                                                <p className="text-left text-sm text-gray-700">{policy.description}</p>
+                                            )}
+                                            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600">
+                                                {jurisdictionName && <span>Jurisdiction: {jurisdictionName}</span>}
+                                                {policy.effective_date && <span>Effective: {policy.effective_date}</span>}
+                                                {policy.enacted_date && <span>Enacted: {policy.enacted_date}</span>}
+                                                {policy.source?.source_name && <span>Source: {policy.source.source_name}</span>}
+                                            </div>
+                                            <button
+                                                className="button-dark mt-1 text-xs"
+                                                onClick={() => setSelectedPolicy(policy)}
+                                                type="button"
+                                            >
+                                                Details
+                                            </button>
+                                        </div>
+
+                                        <button
+                                            aria-label={
+                                                bookmarkedIds.includes(policyId)
+                                                    ? `Remove bookmark for ${policy.title}`
+                                                    : `Bookmark ${policy.title}`
+                                            }
+                                            aria-pressed={bookmarkedIds.includes(policyId)}
+                                            className={`absolute right-3 top-3 text-lg ${
+                                                bookmarkedIds.includes(policyId)
+                                                    ? "text-logo-green"
+                                                    : "text-gray-400"
+                                            }`}
+                                            onClick={() => toggleBookmark(policyId)}
+                                            type="button"
+                                        >
+                                            ★
+                                        </button>
+                                    </li>
+                                );
+                                })}
+                            </ul>
+                        )}
+                    </div>
+
+                    <div className="mt-8 flex items-center justify-center gap-4 text-sm">
+                        <button
+                            className="rounded px-2 py-1 hover:bg-lightest-green disabled:text-gray-400"
+                            disabled={activePage === 1 || isLoading}
+                            onClick={() => setActivePage((page) => Math.max(page - 1, 1))}
+                            type="button"
+                        >
+                            Previous
+                        </button>
+                        <span>Page {activePage}</span>
+                        <button
+                            className="rounded px-2 py-1 hover:bg-lightest-green disabled:text-gray-400"
+                            disabled={!hasNextPage || isLoading}
+                            onClick={() => setActivePage((page) => page + 1)}
+                            type="button"
+                        >
+                            Next
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    );
 }

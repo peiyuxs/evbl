@@ -10,7 +10,14 @@ export function Footer() {
     return (
         <footer className="flex shrink-0 flex-row items-start gap-20">
             <div className="flex flex-col w-fit">
-                <Image src="/evbl_logo.png" alt="EVBL Index Logo" width={80} height={80} className="w-20 h-auto" />
+                <Link aria-label="EVBL Index home" href="/">
+                    <Image
+                        src="/evbl_logo.png"
+                        alt="EVBL Index Logo"
+                        width={80} height={80}
+                        className="w-20 h-auto"
+                    />
+                </Link>
             </div>
             <div className="flex flex-col w-auto gap-1">
                 {navItems.map(({ label, href }) => {

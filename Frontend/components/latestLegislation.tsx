@@ -2,150 +2,208 @@
 
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import { PolicyCard, type PolicyCardData } from "./policyCard";
 
-type Legislation = {
+type Legislation = PolicyCardData & {
     _id?: string;
     policy_id?: string;
-    title: string;
-    description?: string;
-    status?: string;
-    effective_date?: string;
-    last_action_date?: string;
 };
 
-const LATEST_LEGISLATION_URL = "/api/legislation/latest";
-
-function LegislationCard({ legislation }: { legislation: Legislation }) {
-    return (
-        <article className="w-fit p-4">
-            <h3 className="text-2xl">{legislation.title}</h3>
-        </article>
-    );
-}
+const latestLegislationUrl = "/api/legislation/latest";
 
 export function LatestLegislation() {
     const [legislation, setLegislation] = useState<Legislation[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+    const [isLoading, setIsLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [carouselRef, carouselApi] = useEmblaCarousel({ loop: true });
+    const [selectedSlide, setSelectedSlide] = useState(0);
 
     useEffect(() => {
-        let active = true;
-        let currentRequest: AbortController | undefined;
+        let isMounted = true;
+        let requestController: AbortController | undefined;
 
-        async function loadLatestLegislation() {
-            currentRequest?.abort();
+        async function loadLegislation() {
+            requestController?.abort();
             const controller = new AbortController();
-            currentRequest = controller;
-            setLoading(true);
-            setError("");
+            requestController = controller;
+
+            setIsLoading(true);
+            setErrorMessage("");
 
             try {
-                const response = await fetch(LATEST_LEGISLATION_URL, {
+                const response = await fetch(latestLegislationUrl, {
                     cache: "no-store",
                     signal: controller.signal,
                 });
+
                 if (!response.ok) {
-                    throw new Error(
-                        `Latest legislation request failed: ${response.status}`
-                    );
+                    throw new Error(`Request failed with status ${response.status}`);
                 }
 
                 const result: unknown = await response.json();
                 if (!Array.isArray(result)) {
-                    throw new Error("Latest legislation response was not a list.");
+                    throw new Error("The legislation response was not a list.");
                 }
-                if (active) {
+
+                if (isMounted) {
                     setLegislation(result as Legislation[]);
-                    setError("");
                 }
-            } catch (cause) {
-                if (cause instanceof Error && cause.name === "AbortError") {
+            } catch (error) {
+                if (error instanceof Error && error.name === "AbortError") {
                     return;
                 }
-                console.error("Could not load latest legislation:", cause);
-                if (active) {
-                    setError("Latest legislation could not be loaded.");
+
+                console.error("Could not load latest legislation:", error);
+                if (isMounted) {
+                    setErrorMessage("Latest legislation could not be loaded.");
                 }
             } finally {
-                if (active && currentRequest === controller) {
-                    setLoading(false);
+                if (isMounted && requestController === controller) {
+                    setIsLoading(false);
                 }
             }
         }
 
-        const onLegislationClicked = () => {
-            void loadLatestLegislation();
-        };
+        function reloadLegislation() {
+            void loadLegislation();
+        }
 
-        void loadLatestLegislation();
-        window.addEventListener("legislation-clicked", onLegislationClicked);
+        void loadLegislation();
+        window.addEventListener("legislation-clicked", reloadLegislation);
 
         return () => {
-            active = false;
-            currentRequest?.abort();
-            window.removeEventListener("legislation-clicked", onLegislationClicked);
+            isMounted = false;
+            requestController?.abort();
+            window.removeEventListener("legislation-clicked", reloadLegislation);
         };
     }, []);
 
+    useEffect(() => {
+        if (!carouselApi) {
+            return;
+        }
+
+        function updateSelectedSlide() {
+            setSelectedSlide(carouselApi.selectedScrollSnap());
+        }
+
+        updateSelectedSlide();
+        carouselApi.on("select", updateSelectedSlide);
+        carouselApi.on("reInit", updateSelectedSlide);
+
+        return () => {
+            carouselApi.off("select", updateSelectedSlide);
+            carouselApi.off("reInit", updateSelectedSlide);
+        };
+    }, [carouselApi]);
+
     return (
-        <section className="flex min-h-full flex-col gap-2 py-20 px-10"
-                 aria-labelledby="latest-legislation-title" >
-            <h1 className="font-bold text-title" id="latest-legislation-title">
-                Latest Legislation
-            </h1>
+        <section
+            aria-labelledby="latest-legislation-title"
+            className="box-border w-full min-w-0 max-w-full px-4 py-16 sm:px-10"
+        >
+            <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+                <h1
+                    className="text-center text-4xl font-bold text-title sm:text-6xl"
+                    id="latest-legislation-title"
+                >
+                    Latest Legislation
+                </h1>
 
-            {loading && <p role="status">Loading latest legislation...</p>}
-            {!loading && error && <p role="alert">{error}</p>}
-            {!loading && !error && legislation.length === 0 && (
-                <p>No legislation is available yet.</p>
-            )}
+                {isLoading && (
+                    <p aria-live="polite" className="text-center" role="status">
+                        Loading latest legislation...
+                    </p>
+                )}
+                {!isLoading && errorMessage && (
+                    <p className="text-center" role="alert">{errorMessage}</p>
+                )}
+                {!isLoading && !errorMessage && legislation.length === 0 && (
+                    <p className="text-center">
+                        No legislation is available yet.
+                    </p>
+                )}
 
-            {!loading && !error && legislation.length > 0 && (
-                <div className="flex flex-1 items-center gap-4">
-                    
-                    {/* Left Arrow */}
-                    <button
-                        type="button"
-                        onClick={() => emblaApi?.scrollPrev()}
-                        aria-label="Previous legislation"
-                        className="shrink-0 cursor-pointer p-0 bg-transparent rounded-none text-darker-green hover:text-darkest-green transition-colors"
-                    >
-                        <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                        </svg>
-                    </button>
+                {!isLoading && !errorMessage && legislation.length > 0 && (
+                    <div className="flex w-full min-w-0 flex-col gap-4">
+                        <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
+                            <button
+                                aria-label="Previous legislation"
+                                className="shrink-0 bg-transparent p-1 text-darker-green hover:text-darkest-green"
+                                onClick={() => carouselApi?.scrollPrev()}
+                                type="button"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    className="h-8 w-8 sm:h-10 sm:w-10"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                                </svg>
+                            </button>
 
-                    {/* Carousel Viewport */}
-                    <div
-                        ref={emblaRef}
-                        className="min-w-0 flex-1 overflow-hidden"
-                        role="region"
-                        aria-roledescription="carousel"
-                        aria-label="Latest legislation"
-                    >
-                        <div className="flex touch-pan-y">
-                            {legislation.map((item) => (
-                                <div key={item.policy_id ?? item._id ?? item.title} className="shrink-0">
-                                    <LegislationCard legislation={item} />
+                            <div
+                                aria-label="Latest legislation"
+                                aria-roledescription="carousel"
+                                className="min-w-0 flex-1 overflow-hidden"
+                                ref={carouselRef}
+                                role="region"
+                            >
+                                <div className="flex touch-pan-y">
+                                    {legislation.map((policy) => (
+                                        <div
+                                            className="min-w-0 flex-[0_0_100%] px-1"
+                                            key={policy.policy_id ?? policy._id ?? policy.title}
+                                        >
+                                            <PolicyCard policy={policy} />
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
-                    </div>
+                            </div>
 
-                    {/* Right Arrow */}
-                    <button
-                        type="button"
-                        onClick={() => emblaApi?.scrollNext()}
-                        aria-label="Next legislation"
-                        className="shrink-0 cursor-pointer p-0 bg-transparent rounded-none text-darker-green hover:text-darkest-green transition-colors"
-                    >
-                        <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                        </svg>
-                    </button>
-                </div>
-            )}
+                            <button
+                                aria-label="Next legislation"
+                                className="shrink-0 bg-transparent p-1 text-darker-green hover:text-darkest-green"
+                                onClick={() => carouselApi?.scrollNext()}
+                                type="button"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    className="h-8 w-8 sm:h-10 sm:w-10"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    strokeWidth="3"
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        {carouselApi && carouselApi.scrollSnapList().length > 1 && (
+                            <div aria-label="Choose a legislation card" className="flex justify-center gap-2" role="group">
+                                {carouselApi.scrollSnapList().map((_, index) => (
+                                    <button
+                                        aria-label={`Go to legislation ${index + 1}`}
+                                        aria-pressed={selectedSlide === index}
+                                        className={`h-2.5 rounded-full transition-all ${
+                                            selectedSlide === index
+                                                ? "w-6 bg-darker-green"
+                                                : "w-2.5 bg-lightest-green hover:bg-darker-green"
+                                        }`}
+                                        key={index}
+                                        onClick={() => carouselApi.scrollTo(index)}
+                                        type="button"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
         </section>
     );
 }
