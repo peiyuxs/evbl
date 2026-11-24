@@ -1,27 +1,41 @@
 import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit
 from datetime import datetime, timezone
 import pymupdf
 import re
 import os
 import json
 import time
+import sys
+
+# rate limit for requests so i dont get banned again :(((
+REQUEST_DELAY = 5
+last_request_time = 0
+def paced_request(url, **kwargs):
+    global last_request_time
+
+    elapsed = time.monotonic() - last_request_time
+
+    if last_request_time != 0 and elapsed < REQUEST_DELAY:
+        time.sleep(REQUEST_DELAY - elapsed)
+
+    response = requests.get(url, **kwargs)
+
+    last_request_time = time.monotonic()
+
+    return response
 
 EV_KEYWORDS = [
-    "\"electric vehicle\"",
-    "\"ev battery\"",
-    "\"lithium-ion\"",
-    "\"battery recycling\"",
-    "\"battery disposal\"",
-    "\"battery storage\"",
-    "\"battery manufacturing\"",
-    "\"battery energy storage\"",
-    "\"hazardous waste\"",
-    "\"end-of-life battery\"",
-    "\"battery collection\""
+    '"electric vehicle" AND battery',
+    '"lithium-ion"',
+    '"battery recycling"',
+    '"battery disposal"',
+    '"battery manufacturing"',
+    '"battery energy storage"'
 ]
+
 load_dotenv()
 
 #depnj_url = "https://dep.nj.gov/rules/current-rules-and-regulations/"
@@ -95,7 +109,7 @@ def search_laws(municipality_link, keyword, municipal, state, county):
         "sortOrder": "relevance",
     }
 
-    response = requests.get(
+    response = paced_request(
         url, 
         params=params, 
         timeout=20)
@@ -161,7 +175,7 @@ def search_laws(municipality_link, keyword, municipal, state, county):
 # checks the document type of a url, looks for pdf or html 
 def check_doc_type(url):
 
-    response = requests.get(url, timeout=20)
+    response = paced_request(url, timeout=20)
 
     response.raise_for_status()
     if response.status_code != 200:
@@ -516,37 +530,32 @@ def make_source_key(municipality_url, law):
 
 def import_policies(
         state,
-        keywords=None,
-        max_municipalities=1,
-        max_results_per_keyword=3,
-        dry_run=True
+        start=0,
+        batch_size=20,
+        dry_run=True,
+        municipalities=None
+
 ):
-    if keywords is None:
-        keywords = EV_KEYWORDS
+    keywords = EV_KEYWORDS
 
-    # 1. get municipality names, links, and counties
-    municipalities, state = get_municipals(state)
+    if municipalities is None:
+        # 1. get municipality names, links, and counties
+        municipalities, state = get_municipals(state)
 
+    batch = list(municipalities.items())[start:start + batch_size]
+    
+    failed = 0
     policies = []
     processed = set()
-    failed = 0
-
-    print(f"Found {len(municipalities)} municipalities in {state}")
-
 
     # 2. loop thrugh each municipality
-    for index, (municipal, info) in enumerate(
-        municipalities.items()
-    ):
-        if (max_municipalities is not None and index >= max_municipalities):
-            break
+    for municipal, info in batch:
 
         municipal_url = info["url"]
         county = info.get("county") or ""
 
         if not municipal_url:
             continue
-
         print(f"\nSearching {municipal}, {county}")
 
         # search every keyword
@@ -559,9 +568,6 @@ def import_policies(
                 print(f"Search failed: {error}")
                 failed += 1
                 continue
-
-            if max_results_per_keyword is not None:
-                laws = laws[:max_results_per_keyword]
 
             print(f"Keyword {keyword}: {len(laws)} results")
 
@@ -633,14 +639,55 @@ def import_policies(
         print("No policies to send.")
     return policies    
 
+def main():
+
+    if len(sys.argv) > 1:
+        state = sys.argv[1].upper()
+    else:
+        state = input("Enter state (NJ/CA): ").strip().upper()
+
+    # as the scope increases you can increase this barrier
+    if state not in ["NJ", "CA"]:
+        print("Invalid state. Please enter NJ or CA.")
+        return
+
+    municipalities, _ = get_municipals(state)
+    total = len(municipalities)
+
+    batch_size = 1
+
+    print(f"\nFound {total} municipalities in {state}")
+
+    for start in range(0, total, batch_size):
+        end = min(start + batch_size, total)
+
+        print(f"\nProcessing municipalities {start + 1} to {end}")
+
+        import_policies(
+            state = state,
+            start = start,
+            batch_size = batch_size,
+            dry_run = True,
+            municipalities = municipalities
+        )
+
+        if end < total:
+            choice = input(
+                "\nBatch Complete!"
+                "\nPress Enter to continue or 'q' to quit: "
+            )
+
+            if choice.strip().lower() == "q":
+                print("Import stopped.")
+                return
+
+        print("\nAll municipalities processed!")
 
 
+# NJ - 513 Municipalities available
+# CA - 321 Municipalities available
 if __name__ == "__main__":
-    import_policies(
-        state="NJ",
-        keywords=['"electric vehicle"'],
-        max_municipalities=10,
-        max_results_per_keyword=2,
-        dry_run=True
-    )
+    main()
 
+#Notes:
+#Set Line 676 to False to commit to db
