@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const updates = [
     {
@@ -117,10 +117,13 @@ export default function UpdatesPage() {
         );
     }
 
+    useEffect(() => {
+        if (selectedUpdate) detailsDialog.current?.showModal();
+    }, [selectedUpdate]);
+
     function readUpdate(update: Update) {
         setSelectedUpdate(update);
         setReadCounts((counts) => ({ ...counts, [update.id]: (counts[update.id] ?? 0) + 1 }));
-        detailsDialog.current?.showModal();
     }
 
     return (
@@ -130,11 +133,11 @@ export default function UpdatesPage() {
                 <div className="relative w-full max-w-lg md:w-5/12">
                     <label className="sr-only" htmlFor="update-search">Search updates</label>
                     <input
-                        className="w-full rounded-full border border-lightest-green bg-white py-2 pl-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-logo-green"
+                        className="w-full rounded-full border border-lightest-green bg-white py-2 pl-3 pr-10 text-sm placeholder:text-gray-600"
                         id="update-search"
                         onChange={(event) => changeSearchQuery(event.target.value)}
                         placeholder="Search"
-                        type="text"
+                        type="search"
                         value={searchQuery}
                     />
                     <button
@@ -145,10 +148,6 @@ export default function UpdatesPage() {
                     >
                         ×
                     </button>
-                </div>
-
-                <div className="bg-red">
-Meow
                 </div>
 
                 <div aria-label="Sort updates" className="flex flex-wrap gap-2 text-sm" role="group">
@@ -170,11 +169,11 @@ Meow
                 </div>
             </div>
 
-            {visibleUpdates.length === 0 && (
-                <p className="rounded-lg border border-lightest-green bg-white p-8 text-center" role="status">
-                    No matching updates found.
-                </p>
-            )}
+            <p className="mb-3 text-sm" role="status">
+                {matchingUpdates.length
+                    ? `${matchingUpdates.length} updates. Page ${activePage} of ${pageCount}.`
+                    : "No matching updates found."}
+            </p>
 
             <ul className="space-y-2">
                 {visibleUpdates.map((update) => {
@@ -196,7 +195,7 @@ Meow
                                     <div className="flex items-start justify-between gap-2">
                                         <h2 className="text-lg leading-tight font-bold">{update.title}</h2>
                                         <button
-                                            aria-label={`${isBookmarked ? "Remove bookmark for" : "Bookmark"} ${update.title}`}
+                                            aria-label={`Bookmark ${update.title}`}
                                             aria-pressed={isBookmarked}
                                             className="shrink-0 hover:text-darker-green"
                                             onClick={() => toggleBookmark(update.id)}
@@ -218,7 +217,7 @@ Meow
                                         {update.id} · {jurisdiction} · {update.event}
                                     </p>
                                     <p className="mt-2 max-w-md text-sm text-gray-600">{update.description}</p>
-                                    <button className="button-dark mt-3 text-sm" onClick={() => readUpdate(update)} type="button">
+                                    <button aria-label={`Read ${update.title}`} className="button-dark mt-3 text-sm" onClick={() => readUpdate(update)} type="button">
                                         Read <span aria-hidden="true">→</span>
                                     </button>
                                     <p className="mt-2 text-sm font-bold">{update.status}</p>
@@ -259,7 +258,7 @@ Meow
                 </div>
             )}
 
-            <dialog aria-labelledby="update-details-heading" className="m-auto w-11/12 max-w-lg rounded-lg border border-lightest-green bg-white p-6 text-title backdrop:bg-black/50" ref={detailsDialog}>
+            <dialog aria-labelledby="update-details-heading" className="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-lg border border-lightest-green bg-white p-6 text-title backdrop:bg-black/60" onClose={() => setSelectedUpdate(null)} ref={detailsDialog}>
                 <h2 className="text-xl font-bold" id="update-details-heading">{selectedUpdate?.title}</h2>
                 {selectedUpdate && (
                     <div className="mt-3 space-y-2 text-sm">

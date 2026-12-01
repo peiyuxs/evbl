@@ -16,11 +16,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="flex flex-col h-screen overflow-hidden">
+      <body className={inter.variable}>
+        <a className="skip-link" href="#main-content">Skip to main content</a>
         <NavBar />
-        <main className="flex-1 overflow-y-auto scroll-smooth flex flex-col">
+        <main id="main-content" tabIndex={-1}>
           {children}
         </main>
+        <Footer />
       </body>
     </html>
   );

@@ -15,7 +15,7 @@ export function LatestLegislation() {
     const [legislation, setLegislation] = useState<Legislation[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
-    const [carouselRef, carouselApi] = useEmblaCarousel({ loop: true });
+    const [carouselRef, carouselApi] = useEmblaCarousel({ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } });
     const [selectedSlide, setSelectedSlide] = useState(0);
 
     useEffect(() => {
@@ -106,12 +106,12 @@ export function LatestLegislation() {
             className="box-border w-full min-w-0 max-w-full px-4 py-16 sm:px-10"
         >
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-                <h1
+                <h2
                     className="text-center text-4xl font-bold text-title sm:text-6xl"
                     id="latest-legislation-title"
                 >
                     Latest Legislation
-                </h1>
+                </h2>
 
                 {isLoading && (
                     <p aria-live="polite" className="text-center" role="status">
@@ -156,9 +156,10 @@ export function LatestLegislation() {
                                 role="region"
                             >
                                 <div className="flex touch-pan-y">
-                                    {legislation.map((policy) => (
+                                    {legislation.map((policy, index) => (
                                         <div
                                             className="min-w-0 shrink-0 grow-0 basis-full px-1"
+                                            inert={index !== selectedSlide}
                                             key={policy.policy_id ?? policy._id ?? policy.title}
                                         >
                                             <PolicyCard policy={policy} />
@@ -186,16 +187,20 @@ export function LatestLegislation() {
                             </button>
                         </div>
 
+                        <p className="sr-only" role="status">
+                            Legislation {selectedSlide + 1} of {legislation.length}
+                        </p>
+
                         {carouselApi && carouselApi.scrollSnapList().length > 1 && (
                             <div aria-label="Choose a legislation card" className="flex justify-center gap-2" role="group">
                                 {carouselApi.scrollSnapList().map((_, index) => (
                                     <button
                                         aria-label={`Go to legislation ${index + 1}`}
                                         aria-pressed={selectedSlide === index}
-                                        className={`h-2.5 rounded-full transition-all ${
+                                        className={`size-6 rounded-full border border-darker-green transition-colors ${
                                             selectedSlide === index
-                                                ? "w-6 bg-darker-green"
-                                                : "w-2.5 bg-lightest-green hover:bg-darker-green"
+                                                ? "bg-darker-green"
+                                                : "bg-lightest-green hover:bg-darker-green"
                                         }`}
                                         key={index}
                                         onClick={() => carouselApi.scrollTo(index)}

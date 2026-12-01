@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export function PartnersMarquee() {
   const partners = [
     { name: "NJIT Department of Chemistry", logo: "/New_Jersey_IT_logo.svg.webp" },
@@ -5,16 +7,16 @@ export function PartnersMarquee() {
     { name: "New Jersey Department of Environmental Protection", logo: "/Seal_of_the_New_Jersey_Department_of_Environmental_Protection.png" },
   ];
   return (
-    <div className="flex w-max gap-8 px-4">
+    <ul className="flex flex-wrap justify-center gap-6" role="list">
         {partners.map(({ name, logo }) => (
-          <div
+          <li
             key={name}
-            className="flex w-72 shrink-0 flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg"
+            className="flex w-full max-w-72 flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg"
           >
-            <img src={logo} alt={name} className="max-h-32 w-auto mb-6" />
+            <Image src={logo} alt="" width={160} height={128} className="mb-6 h-32 w-full max-w-40 object-contain" />
             <span className="text-lg font-semibold leading-tight break-words">{name}</span>
-          </div>
+          </li>
         ))}
-    </div>
+    </ul>
   );
 }
