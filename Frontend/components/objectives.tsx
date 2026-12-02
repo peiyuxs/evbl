@@ -58,12 +58,12 @@ export function Objectives() {
   return (
     <div className="w-full flex flex-col items-center py-8">
       <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-3">
-        {objectives.map((o, i) => (
+        {objectives.map((o) => (
   <div
     key={o.title}
     className="flex flex-col h-full bg-[var(--color-lightest-green)] border border-[var(--color-lightest-green)] rounded-2xl shadow p-6 items-center"
   >
-    {o.icon}
+    <span aria-hidden="true">{o.icon}</span>
     <h3 className="text-lg font-bold text-[var(--color-title)] mb-2 text-center">
       {o.title}
     </h3>

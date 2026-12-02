@@ -112,7 +112,9 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
             <div className="relative flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-lightest-green text-darker-green sm:h-auto sm:min-h-48 sm:w-36">
                 {isPdf && pdfSource ? (
                     <iframe
-                        aria-label={`First page preview of ${displayTitle}`}
+                        aria-hidden="true"
+                        inert
+                        tabIndex={-1}
                         className="pointer-events-none absolute inset-0 h-full w-full border-0"
                         loading="lazy"
                         src={`${pdfSource}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
@@ -174,12 +176,13 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                 <div className="mt-auto flex flex-wrap gap-2">
                     {sourceUrl ? (
                         <a
+                            aria-label={`Read ${displayTitle} (opens in a new tab)`}
                             className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
                             href={sourceUrl}
                             rel="noreferrer"
                             target="_blank"
                         >
-                            Read
+                            Read (opens in a new tab)
                             <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
                             </svg>
@@ -190,7 +193,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                         </button>
                     )}
                     {onDetails && (
-                        <button className="button-dark text-sm" onClick={onDetails} type="button">
+                        <button aria-label={`Details for ${displayTitle}`} className="button-dark text-sm" onClick={onDetails} type="button">
                             Details
                         </button>
                     )}
@@ -198,9 +201,9 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
             </div>
 
             <button
-                aria-label={isBookmarked ? "Remove bookmark" : "Bookmark policy"}
+                aria-label={`Bookmark ${displayTitle}`}
                 aria-pressed={isBookmarked}
-                className={`absolute right-4 top-4 p-1 ${isBookmarked ? "text-logo-green" : "text-gray-400 hover:text-darker-green"}`}
+                className={`absolute right-4 top-4 min-h-8 min-w-8 p-1 ${isBookmarked ? "text-darkest-green" : "text-gray-600 hover:text-darker-green"}`}
                 onClick={() => {
                     if (onBookmark) {
                         onBookmark();

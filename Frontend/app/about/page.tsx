@@ -1,15 +1,21 @@
 import { TeamMarquee } from "@/components"
 import Image from "next/image";
 
-export default function Home() {
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "About | Electric Vehicle Battery Lifecycle Index",
+};
+
+export default function AboutPage() {
     return (
         <div className="flex flex-1 w-full flex-col h-full">
-            <section className="flex flex-col p-20">
+            <section className="flex flex-col p-4 py-12 md:p-12">
                 <h1 className="font-bold text-title mb-5">
                     About
                 </h1>
-                <div className="flex h-fit flex-row gap-20">
-                    <div className="flex flex-col w-1/2">
+                <div className="flex flex-col gap-8 md:flex-row">
+                    <div className="min-w-0 md:w-1/2">
                         <p>
                             The Electric Vehicle Battery Lifecycle (EVBL) Policy Index
                             is an ongoing project initially developed as part of the
@@ -20,7 +26,7 @@ export default function Home() {
                             the project and establish it as a national precedent for
                             end-of-life electric vehicle battery management.
                             <br></br><br></br>
-                            The Capstone team's deliverables included:
+                            The Capstone team&apos;s deliverables included:
                         </p>
                         <ul className="list-disc pl-10 space-y-1">
                             <li>a frontend developed with the Next.js framework;</li>
@@ -31,24 +37,17 @@ export default function Home() {
                             <li>quality assurance and user experience testing.</li>
                         </ul>
                     </div>
-                    <div className="flex flex-col w-1/2">
+                    <div className="min-w-0 md:w-1/2">
                         <Image src="/openHousePhoto.png"
-                            alt="EVBL Index Logo"
+                            alt="EVBL Index project open house"
                             width={80} height={80}
                             className="w-full h-auto" />
                     </div>
                 </div>
             </section>
-            <section className="bg-white flex h-fit flex-col p-20" id="objectives">
-                <h1 className="font-bold text-title">
-                    Our Team
-                </h1>
-                {/* Marquee below Partners */}
-                <div className="w-full h-fit py-8">
-                    <div className="flex w-max animate-marquee">
-                        <TeamMarquee />
-                    </div>
-                </div>
+            <section className="flex flex-col gap-8 bg-white px-4 py-12 md:px-12">
+                <h2 className="font-bold text-title">Our Team</h2>
+                <TeamMarquee />
             </section>
         </div>
     );

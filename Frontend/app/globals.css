@@ -2,24 +2,24 @@
 
 :root {
   --background: #f4f7f5;
-};
+}
 
 @theme inline {
   --color-darkest-green: #02542D;
-  --color-darker-green: #238b45;
+  --color-darker-green: #196b38;
   --color-logo-green: #00bf63;
   --color-lightest-green: #e7f2ea;
   --color-background: var(--background);
   --color-title: var(--color-darkest-green);
   --color-button-dark: var(--color-darker-green);
-  --color-link: var(--color-logo-green);
+  --color-link: var(--color-darkest-green);
   --color-button-light: var(--color-lightest-green);
 }
 
 @layer base {
-  h1 { @apply text-6xl; }
-  h2 { @apply text-5xl; }
-  h3 { @apply text-3xl; }
+  h1 { @apply text-4xl sm:text-6xl; }
+  h2 { @apply text-3xl sm:text-5xl; }
+  h3 { @apply text-2xl sm:text-3xl; }
 }
 
 body {
@@ -31,7 +31,7 @@ body {
 nav, footer {
   z-index: 10;
   background-color: white;
-  padding: 5vh 2.5vw 5vh 2.5vw;
+  padding: 1rem clamp(1rem, 2.5vw, 2rem);
   box-shadow: 0 0 10px var(--color-lightest-green);
   display: flex;
   flex-direction: row;
@@ -70,13 +70,39 @@ button.button-dark:hover {
   color: black;
 }
 
-@keyframes marquee {
-  0%   { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
+@layer utilities {
+  :is(a, button, input, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-darkest-green);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white;
+  }
 }
-.animate-marquee {
-  animation: marquee 24s linear infinite;
-  will-change: transform;
+
+.skip-link {
+  position: fixed;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 100;
+  translate: 0 calc(-100% - 1rem);
+  background: white;
+  color: var(--color-darkest-green);
+  padding: 0.75rem 1rem;
+  text-decoration: underline;
+}
+
+.skip-link:focus {
+  translate: 0;
+}
+
+.map-feature:is(:hover, :focus-visible),
+.map-pin:is(:hover, :focus-visible) > path {
+  stroke: #172b23;
+  stroke-width: 3px;
+}
+
+.map-feature:focus-visible,
+.map-pin:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 @keyframes page-enter {

@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { Marquee } from "./marquee";
 
 export function TeamMarquee() {
   const team = [
@@ -13,22 +16,29 @@ export function TeamMarquee() {
     { name: "Gibson Graham", img: "/headshots/gibson.jpg", title: "Law Student"  },
   ];
   return (
-    <div className="flex w-max gap-8 px-4">
-        {team.map(({ name, img, title }) => (
-          <div
-            key={name}
-            className="flex w-72 shrink-0 flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg"
-          >
-            <div className="relative mb-6 size-50">
-              <Image src={img} alt={name} fill sizes="8rem" className="object-cover object-top" />
-            </div>
-            <p className="text-lg leading-tight break-words">
-              <span className="font-semibold">{name}</span>
-              <br></br>
-              <span className="font-normal">{title}</span>
-            </p>
-          </div>
-        ))}
-    </div>
+    <Marquee label="team">
+      {(isMoving) => (
+        <ul
+          className={`flex ${isMoving ? "w-max flex-nowrap px-3" : "w-full flex-wrap"} justify-center gap-6`}
+          role="list"
+        >
+          {team.map(({ name, img, title }) => (
+            <li
+              key={name}
+              className={`flex ${isMoving ? "w-72 shrink-0" : "w-full max-w-72"} flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg`}
+            >
+              <div className="relative mb-6 size-50">
+                <Image src={img} alt="" fill sizes="8rem" className="object-cover object-top" />
+              </div>
+              <p className="text-lg leading-tight break-words">
+                <span className="font-semibold">{name}</span>
+                <br></br>
+                <span className="font-normal">{title}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Marquee>
   );
 }
