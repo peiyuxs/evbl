@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Marquee } from "./marquee";
 
 export function PartnersMarquee() {
   const partners = [
@@ -7,7 +8,8 @@ export function PartnersMarquee() {
     { name: "New Jersey Department of Environmental Protection", logo: "/Seal_of_the_New_Jersey_Department_of_Environmental_Protection.png" },
   ];
   return (
-    <ul className="flex flex-wrap justify-center gap-6" role="list">
+    <Marquee label="partner">
+      <ul className="marquee-list flex flex-wrap justify-center gap-6" role="list">
         {partners.map(({ name, logo }) => (
           <li
             key={name}
@@ -17,6 +19,7 @@ export function PartnersMarquee() {
             <span className="text-lg font-semibold leading-tight break-words">{name}</span>
           </li>
         ))}
-    </ul>
+      </ul>
+    </Marquee>
   );
 }
