@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Marquee } from "./marquee";
 
 export function TeamMarquee() {
   const team = [
@@ -13,7 +14,8 @@ export function TeamMarquee() {
     { name: "Gibson Graham", img: "/headshots/gibson.jpg", title: "Law Student"  },
   ];
   return (
-    <ul className="flex flex-wrap justify-center gap-6" role="list">
+    <Marquee label="team">
+      <ul className="marquee-list flex flex-wrap justify-center gap-6" role="list">
         {team.map(({ name, img, title }) => (
           <li
             key={name}
@@ -29,6 +31,7 @@ export function TeamMarquee() {
             </p>
           </li>
         ))}
-    </ul>
+      </ul>
+    </Marquee>
   );
 }
