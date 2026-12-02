@@ -1,23 +1,35 @@
+import { connection } from "next/server";
 import { stateCodes } from "@/lib/policyMetadata";
 import { getDatabaseApiUrl } from "@/lib/databaseApi";
 
 const POLICIES_PER_PAGE = 100;
+const validStateCodes = new Set(Object.values(stateCodes));
 
 function getStateCode(value: unknown) {
-    if (typeof value !== "string") {
-        return "";
+    if (typeof value !== "string" || !value.trim()) {
+        return "FEDERAL";
     }
 
     const normalizedValue = value.trim().toLowerCase();
-    if (normalizedValue.length === 2) {
-        return normalizedValue.toUpperCase();
+    if (["us", "usa", "federal", "national"].includes(normalizedValue)) {
+        return "FEDERAL";
     }
 
-    return stateCodes[normalizedValue] ?? "";
+    const stateCode = normalizedValue.length === 2
+        ? normalizedValue.toUpperCase()
+        : stateCodes[normalizedValue];
+    if (!stateCode || !validStateCodes.has(stateCode)) {
+        return "";
+    }
+
+    return stateCode;
 }
 
 export async function GET() {
+    await connection();
+
     const counts: Record<string, number> = {};
+    let federalCount = 0;
     let totalPolicies = 0;
     let page = 1;
 
@@ -50,7 +62,9 @@ export async function GET() {
 
             for (const policy of policies) {
                 const stateCode = getStateCode(policy?.jurisdiction?.state);
-                if (stateCode) {
+                if (stateCode === "FEDERAL") {
+                    federalCount += 1;
+                } else if (stateCode) {
                     counts[stateCode] = (counts[stateCode] ?? 0) + 1;
                 }
             }
@@ -63,7 +77,7 @@ export async function GET() {
         }
 
         return Response.json(
-            { counts, totalPolicies },
+            { counts, federalCount, totalPolicies },
             { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" } },
         );
     } catch (error) {
