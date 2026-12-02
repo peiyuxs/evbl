@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { Marquee } from "./marquee";
 
@@ -9,17 +11,22 @@ export function PartnersMarquee() {
   ];
   return (
     <Marquee label="partner">
-      <ul className="marquee-list flex flex-wrap justify-center gap-6" role="list">
-        {partners.map(({ name, logo }) => (
-          <li
-            key={name}
-            className="flex w-full max-w-72 flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg"
-          >
-            <Image src={logo} alt="" width={160} height={128} className="mb-6 h-32 w-full max-w-40 object-contain" />
-            <span className="text-lg font-semibold leading-tight break-words">{name}</span>
-          </li>
-        ))}
-      </ul>
+      {(isMoving) => (
+        <ul
+          className={`flex ${isMoving ? "w-max flex-nowrap px-3" : "w-full flex-wrap"} justify-center gap-6`}
+          role="list"
+        >
+          {partners.map(({ name, logo }) => (
+            <li
+              key={name}
+              className={`flex ${isMoving ? "w-72 shrink-0" : "w-full max-w-72"} flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg`}
+            >
+              <Image src={logo} alt="" width={160} height={128} className="mb-6 h-32 w-full max-w-40 object-contain" />
+              <span className="text-lg font-semibold leading-tight break-words">{name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Marquee>
   );
 }

@@ -1,10 +1,34 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import FastMarquee from "react-fast-marquee";
+import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 
-export function Marquee({ children, label }: { children: ReactNode; label: string }) {
+const subscribeToReducedMotion = (onChange: () => void) => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    mediaQuery.addEventListener("change", onChange);
+
+    return () => mediaQuery.removeEventListener("change", onChange);
+};
+
+const getReducedMotion = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export function Marquee({
+    children,
+    label,
+}: {
+    children: (isMoving: boolean) => ReactNode;
+    label: string;
+}) {
     const trackId = useId();
     const [paused, setPaused] = useState(false);
+    const [marqueeReady, setMarqueeReady] = useState(false);
+    const prefersReducedMotion = useSyncExternalStore(
+        subscribeToReducedMotion,
+        getReducedMotion,
+        () => true,
+    );
+    const isMoving = !paused && !prefersReducedMotion;
 
     return (
         <div className="w-full min-w-0">
@@ -16,15 +40,21 @@ export function Marquee({ children, label }: { children: ReactNode; label: strin
             >
                 {paused ? "Resume" : "Pause"} {label} scrolling
             </button>
-            <div className={paused ? undefined : "marquee mx-auto"} id={trackId}>
-                <div className="marquee-track">
-                    <div className="marquee-copy">{children}</div>
-                    {!paused && (
-                        <div aria-hidden="true" className="marquee-copy marquee-duplicate" inert>
-                            {children}
-                        </div>
-                    )}
+            <div id={trackId}>
+                <div aria-hidden="true">
+                    <div className={isMoving ? undefined : "hidden"}>
+                        <FastMarquee
+                            className="mx-auto max-w-4xl py-3"
+                            onMount={() => setMarqueeReady(true)}
+                            play={isMoving}
+                            speed={40}
+                        >
+                            {children(true)}
+                        </FastMarquee>
+                    </div>
+                    {(!isMoving || !marqueeReady) && children(false)}
                 </div>
+                <div className="sr-only">{children(false)}</div>
             </div>
         </div>
     );

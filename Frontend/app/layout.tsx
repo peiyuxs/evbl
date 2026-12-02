@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.variable}>
+      <body className={inter.variable} suppressHydrationWarning>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <NavBar />
         <main id="main-content" tabIndex={-1}>
