@@ -11,7 +11,7 @@ export function TeamMarquee() {
     { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager" },
     { name: "Sophia Luinenberg", img: teamHeadshots.sophia, title: "Backend Lead Developer" },
     { name: "Patrick Pagdatoon", img: teamHeadshots.patrick, title: "Frontend Developer" },
-    { name: "Jack Quizhpi", title: "Backend Developer" },
+    { name: "Jack Quizhpi", img: teamHeadshots.jack, title: "Backend Developer" },
     { name: "June Carlo Ducut", img: teamHeadshots.june, title: "Quality Assurance" },
     { name: "Caithy Liao", img: teamHeadshots.caithy, title: "Research Assistant" },
     { name: "Gibson Graham", img: teamHeadshots.gibson, title: "Legal Studies" },

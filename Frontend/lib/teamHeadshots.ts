@@ -2,6 +2,7 @@ import anish from "../public/headshots/anish.png";
 import belfield from "../public/headshots/belfield.png";
 import caithy from "../public/headshots/caithy.png";
 import gibson from "../public/headshots/gibson.png";
+import jack from "../public/headshots/jack.png";
 import june from "../public/headshots/june.png";
 import patrick from "../public/headshots/patrick.png";
 import pei from "../public/headshots/pei.png";
@@ -13,6 +14,7 @@ export const teamHeadshots = {
   belfield,
   caithy,
   gibson,
+  jack,
   june,
   patrick,
   pei,
