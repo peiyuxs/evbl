@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
-from Database.api.legiscan_routes import generate_policies_endpoint
+from api.legiscan_routes import generate_policies_endpoint
 from api.gemini_routes import convert_policy_endpoint, generate_summaries_endpoint, update_summary_endpoint
 import requests
 import clerk_lib
@@ -13,7 +13,6 @@ from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Query
-from dao.bookmark_dao import BookmarkDAO
 from pydantic import ValidationError
 
 load_dotenv(".env")

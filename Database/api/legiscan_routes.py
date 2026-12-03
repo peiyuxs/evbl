@@ -3,7 +3,6 @@ from os import environ
 from Scripts.legiscan import QueryAndSendPoliciesToEVBL
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request
-from summary_routes import get_summary, update_summary
 
 load_dotenv(".env")
 
