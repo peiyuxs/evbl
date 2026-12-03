@@ -713,6 +713,11 @@ def send_to_EVBL(policies):
     for policy in policies:
         print(f"Sending policy: {policy['title']} to EVBL API at {endpoint}")
 
+        if not policy.get("source_key"):
+        raise ValueError(
+            f"Missing source_key for policy: {policy['title']}"
+        )
+
         response = requests.post(
             endpoint, 
             data=json.dumps(policy, default=serialize_date), 
