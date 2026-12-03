@@ -7,3 +7,4 @@ uv
 clerk-backend-api
 httpx
 requests
+google-genai

@@ -31,12 +31,48 @@ def summary_raw(content: str, use_case: str):
         contents=[content, _prompt(use_case)]
     )
 
+def convert_policy(policy_id: str, usecase: str) -> dict:
+    evbl_url = os.getenv("EVBL_URL")
+    policy_route = f"{evbl_url}/policies/{policy_id}"
+    policy = requests.get(policy_route)
+    if policy.status_code != 200:
+        raise ValueError(f"Failed to retrieve policy {policy_id}")
+
+    policy_data = policy.json().get("data")
+    if policy_data is None or not policy_data.get("text"):
+        raise ValueError(f"Policy {policy_id} has no text data")
+       
+    print("  Converting policy to summary...")
+    response = summary_b64(policy_data["text"], usecase)
+    summary_text = response.text
+
+    if not summary_text or not summary_text.strip():
+        raise ValueError(f"  Skipping policy {policy_id}: empty summary")
+
+    summary = {
+        "policy_id": policy_id,
+        "summary": summary_text,
+        "usecase": usecase,
+        "approved": False,
+    }
+
+    return summary
+
+def upload_summary(summary: dict):
+    evbl_url = os.getenv("EVBL_URL")
+    summary_upload_route = f"{evbl_url}/summaries"
+    headers = {"Content-Type": "application/json"}
+    upload_response = requests.post(summary_upload_route, json=summary, headers=headers)
+    if upload_response.status_code != 200:
+        raise Exception(f"  Failed to upload summary: {upload_response.status_code} - {upload_response.text}")
+
+    print(f"  Uploaded successfully.")
+    return upload_response
+
 def generate_summaries(usecase: str):
     evbl_url = os.getenv("EVBL_URL")
     policy_id_route = f"{evbl_url}/policies/policy_ids"
     policy_route = f"{evbl_url}/policies/"
-    summary_upload_route = f"{evbl_url}/summaries"
-    headers = {"Content-Type": "application/json"}
 
     print("Collecting policy ids...")
     policy_ids = requests.get(policy_id_route)
@@ -67,37 +103,12 @@ def generate_summaries(usecase: str):
             skipped += 1
             continue
 
-        policy_data = policy.json().get("data")
-        if policy_data is None or not policy_data.get("text"):
-            print(f"  Skipping policy {policy_id}: no text data")
-            skipped += 1
-            continue
-
         try:
-            print("  Converting policy to summary...")
-            response = summary_b64(policy_data["text"], usecase)
-            summary_text = response.text
-
-            if not summary_text or not summary_text.strip():
-                print(f"  Skipping policy {policy_id}: empty summary")
-                skipped += 1
-                continue
-
-            summary = {
-                "policy_id": policy_id,
-                "summary": summary_text,
-                "usecase": usecase,
-            }
+            summary = convert_policy(policy_id, usecase)
 
             print("  Uploading summary...")
-            upload_response = requests.post(summary_upload_route, json=summary, headers=headers)
-            if upload_response.status_code != 200:
-                print(f"  Failed to upload summary: {upload_response.status_code} - {upload_response.text}")
-                errors += 1
-                continue
-
+            upload_response = upload_summary(summary)
             uploaded += 1
-            print(f"  Uploaded successfully.")
 
         except Exception as e:
             print(f"  Error processing policy {policy_id}: {e}")

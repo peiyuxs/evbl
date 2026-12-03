@@ -65,3 +65,9 @@ async def is_user_mod(user_id: str) -> bool:
 async def user_auth_level(user_id: str) -> int:
     user: User = _clerk_client().users.get(user_id=user_id)
     return (user.public_metadata or {}).get("auth") or 0
+
+async def change_user_auth_level(user_id: str, new_level: int) -> None:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    public_metadata = user.public_metadata or {}
+    public_metadata["auth"] = new_level
+    _clerk_client().users.update(user_id=user_id, public_metadata=public_metadata)
