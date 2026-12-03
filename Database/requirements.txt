@@ -1,7 +1,9 @@
+fastapi[standard]
 pymongo
-fastapi
 pytest
 pydantic
 python-dotenv
 uv
-fastapi[standard]
+clerk-backend-api
+httpx
+requests
