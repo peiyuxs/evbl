@@ -16,6 +16,13 @@ from pydantic import ValidationError
 
 load_dotenv(".env")
 
+async def GetUserSession(request: Request):
+    httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
+    login = await clerk_lib.get_user_session(httpx_request)
+    if login == None:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return login
+
 async def VerifyAdmin(request: Request):
     httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
     login = await clerk_lib.get_user_session(httpx_request)
@@ -125,3 +132,14 @@ async def update_summary_endpoint_admin(request: Request, summary_id: str):
     # Call the update_summary_endpoint function from gemini_routes.py
     result = await update_summary_endpoint(request)
     return result
+
+@admin_router.get("/admin/change_permissions/{user_id}/{new_permission_level}")
+async def change_permissions(request: Request, user_id: str, new_permission_level: int):
+    login = await GetUserSession(request)
+    if clerk_lib.user_auth_level(login.user_id) >= new_permission_level:
+        raise HTTPException(status_code=403, detail="Cannot change permissions to a level higher than your own")
+    try:
+        clerk_lib.change_user_auth_level(user_id, new_permission_level)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Failed to change user permissions")
+    return {"message": f"Permissions for user {user_id} changed to level {new_permission_level} by admin {login.user_id}"}
