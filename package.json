@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@clerk/nextjs": "^7.10.13",
     "embla-carousel": "^8.6.0"
   }
 }
