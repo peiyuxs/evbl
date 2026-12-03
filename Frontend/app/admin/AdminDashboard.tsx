@@ -27,6 +27,7 @@ type AdminSection = (typeof navigationGroups)[number]["items"][number];
 type ReviewStatus = "Pending" | "Approved";
 type ReviewFilter = "all" | "pending" | "approved";
 type PolicySortOrder = "newest" | "oldest";
+type LegiScanState = "NJ" | "CA";
 
 type AdminPolicy = PolicySchema & {
   id: string;
@@ -131,6 +132,12 @@ export function AdminDashboard() {
   const [jurisdictionFilter, setJurisdictionFilter] = useState("all");
   const [stageFilter, setStageFilter] = useState("all");
   const [sortOrder, setSortOrder] = useState<PolicySortOrder>("newest");
+  const [legiScanState, setLegiScanState] = useState<LegiScanState>("NJ");
+  const [legiScanQuery, setLegiScanQuery] = useState("");
+  const [isSubmittingLegiScanQuery, setIsSubmittingLegiScanQuery] =
+    useState(false);
+  const [legiScanMessage, setLegiScanMessage] = useState("");
+  const [legiScanError, setLegiScanError] = useState("");
 
   function publishUpdate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -169,6 +176,72 @@ export function AdminDashboard() {
       setUpdateError(
         "The update could not be saved in this browser. Please try again.",
       );
+    }
+  }
+
+  async function submitLegiScanQuery(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = legiScanQuery.trim();
+
+    if (!query) {
+      setLegiScanMessage("");
+      setLegiScanError("Enter a query before sending the request.");
+      return;
+    }
+
+    setIsSubmittingLegiScanQuery(true);
+    setLegiScanMessage("");
+    setLegiScanError("");
+
+    try {
+      const response = await fetch("/api/admin/legiscan/generate-policies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state: legiScanState, query }),
+      });
+      const responseText = await response.text();
+      let responseBody: unknown;
+
+      if (responseText) {
+        try {
+          responseBody = JSON.parse(responseText);
+        } catch {
+          responseBody = responseText;
+        }
+      }
+
+      const responseMessage =
+        typeof responseBody === "string"
+          ? responseBody
+          : typeof responseBody === "object" &&
+              responseBody !== null &&
+              "detail" in responseBody &&
+              typeof responseBody.detail === "string"
+            ? responseBody.detail
+            : typeof responseBody === "object" &&
+                responseBody !== null &&
+                "message" in responseBody &&
+                typeof responseBody.message === "string"
+              ? responseBody.message
+              : "";
+
+      if (!response.ok) {
+        throw new Error(
+          responseMessage || `The request failed with status ${response.status}.`,
+        );
+      }
+
+      setLegiScanMessage(
+        responseMessage || "The backend completed the policy request.",
+      );
+    } catch (error) {
+      setLegiScanError(
+        error instanceof Error
+          ? error.message
+          : "The backend policy request could not be completed.",
+      );
+    } finally {
+      setIsSubmittingLegiScanQuery(false);
     }
   }
 
@@ -302,9 +375,59 @@ export function AdminDashboard() {
             {activeSection === "Policies" ? (
               <div className="space-y-5 pt-6">
                 <p className="text-sm text-gray-500">
-                  Illustrative sample records. Changes are only stored in this
-                  page for testing.
+                  Search the backend for LegiScan policies, or use the filters
+                  below to review the illustrative sample records.
                 </p>
+                <form
+                  aria-label="Search LegiScan policies"
+                  className="grid gap-3 rounded-xl border border-lightest-green bg-gray-50 p-4 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-end"
+                  onSubmit={submitLegiScanQuery}
+                >
+                  <label>
+                    <span className="mb-1 block text-sm font-medium text-gray-700">
+                      State
+                    </span>
+                    <select
+                      value={legiScanState}
+                      onChange={(event) =>
+                        setLegiScanState(event.target.value as LegiScanState)
+                      }
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                    >
+                      <option value="NJ">New Jersey (NJ)</option>
+                      <option value="CA">California (CA)</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span className="mb-1 block text-sm font-medium text-gray-700">
+                      Query
+                    </span>
+                    <input
+                      type="search"
+                      value={legiScanQuery}
+                      onChange={(event) => setLegiScanQuery(event.target.value)}
+                      placeholder="Search legislation..."
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400"
+                    />
+                  </label>
+                  <button
+                    className="button-dark text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={isSubmittingLegiScanQuery}
+                    type="submit"
+                  >
+                    {isSubmittingLegiScanQuery ? "Searching..." : "Search backend"}
+                  </button>
+                </form>
+                {legiScanError && (
+                  <p className="text-sm text-red-700" role="alert">
+                    {legiScanError}
+                  </p>
+                )}
+                {legiScanMessage && (
+                  <p className="text-sm text-darker-green" role="status">
+                    {legiScanMessage}
+                  </p>
+                )}
                 <div
                   role="search"
                   aria-label="Filter policies"
