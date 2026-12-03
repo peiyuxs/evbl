@@ -9,3 +9,4 @@ fastapi-clerk-auth
 clerk-backend-api
 httpx
 requests
+google-genai
