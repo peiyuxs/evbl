@@ -63,6 +63,7 @@ async def find_summary_by_usecase_and_policy_id(usecase: str, policy_id: str):
 async def create_summary(summary: database_models.Summary):
     """Create a summary."""
     try:
+        summary.approved = False  # Ensure new summaries are not approved by default
         summary_id = summary_dao.insert_summary(summary)
     except (ValidationError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))

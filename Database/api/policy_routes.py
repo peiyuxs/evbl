@@ -67,6 +67,7 @@ async def list_policies(
 async def create_policy(policy: database_models.Policy):
     """Create a policy."""
     try:
+        policy.approved = False  # Ensure new policies are not approved by default
         policy_id = policy_dao.insert_policy(policy)
     except (ValidationError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
