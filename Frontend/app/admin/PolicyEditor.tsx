@@ -51,7 +51,10 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
     data: policy.data ? { ...policy.data } : policy.data,
   }));
 
-  function updateTextField(field: PolicyTextField, value: string) {
+  function updateTextField(
+    field: PolicyTextField,
+    value: string,
+  ) {
     setDraft((current) => ({ ...current, [field]: value }));
   }
 
