@@ -3,23 +3,21 @@ import { Map, LatestLegislation, PartnersMarquee, Objectives, } from "@/componen
 export default function Home() {
   return (
     <div className="flex flex-1 w-full flex-col h-full">
-      <section className="flex min-h-full flex-col gap-5 items-center justify-center text-center">
+      <section className="flex min-h-[65svh] flex-col items-center justify-center gap-5 px-4 py-12 text-center">
         <h1 className="font-bold text-title">
           Electric Vehicle Battery Lifecycle Index
         </h1>
-        <h3 className="text-title w-[70%]">
+        <p className="max-w-2xl text-xl text-title">
           A national framework for tracking and analyzing policy responses
           to EV battery lifecycle management.
-        </h3>
+        </p>
       </section>
       <Map />
-      <section className="flex min-h-full flex-col items-center justify-center text-center">
-        <LatestLegislation />
-      </section>
+      <LatestLegislation />
       <section className="bg-white flex h-fit flex-col p-10 gap-5 items-center justify-center text-center" id="objectives">
-        <h1 className="font-bold text-title">
+        <h2 className="font-bold text-title">
           Our Objectives
-        </h1>
+        </h2>
         <p>
           As the hybrid and electric vehicle (HEV/EV) market grows,
           an increasing number of vehicle batteries are reaching
@@ -39,17 +37,9 @@ export default function Home() {
         </p>
         <Objectives />
       </section>
-      <section className="flex min-h-full flex-col items-center justify-center text-center" id="partners">
-        <h1 className="font-bold text-title">
-          Partners
-        </h1>
-        {/* Marquee below Partners */}
-        <div className="w-full overflow-hidden py-8">
-          <div className="flex w-max animate-marquee">
-            <PartnersMarquee />
-            <PartnersMarquee />
-          </div>
-        </div>
+      <section className="flex flex-col items-center gap-8 px-4 py-12 text-center" id="partners">
+        <h2 className="font-bold text-title">Partners</h2>
+        <PartnersMarquee />
       </section>
     </div>
   );
