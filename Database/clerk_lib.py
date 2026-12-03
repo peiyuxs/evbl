@@ -2,6 +2,7 @@ import os
 import httpx
 import fastapi
 from clerk_backend_api import Clerk
+from clerk_backend_api.models import User
 from clerk_backend_api.security.types import (
     AuthenticateRequestOptions,
     RequestState,
@@ -10,6 +11,11 @@ from clerk_backend_api.security.types import (
 )
 from dotenv import load_dotenv
 load_dotenv(".env")
+
+
+def _clerk_client() -> Clerk:
+    return Clerk(bearer_auth=os.getenv("CLERK_SECRET_KEY"))
+
 
 async def FastAPIRequestToHttpx(request: fastapi.Request) -> httpx.Request:
     # Convert FastAPI request to httpx request
@@ -21,8 +27,7 @@ async def FastAPIRequestToHttpx(request: fastapi.Request) -> httpx.Request:
     return httpx.Request(method=method, url=url, headers=headers, content=content)
 
 def _authenticate_request(request: httpx.Request) -> RequestState:
-    sdk = Clerk(bearer_auth=os.getenv('CLERK_SECRET_KEY'))
-    return sdk.authenticate_request(
+    return _clerk_client().authenticate_request(
         request,
         AuthenticateRequestOptions()
     )
@@ -43,3 +48,20 @@ async def get_user_session(
     if isinstance(session, (SessionAuthObjectV1, SessionAuthObjectV2)):
         return session
     return None
+
+
+async def is_user_admin(request: httpx.Request) -> bool:
+    session = await get_user_session(request)
+    if session is None:
+        return False
+
+    user_id = (
+        session.user_id
+        if isinstance(session, SessionAuthObjectV1)
+        else session.sub
+    )
+    if user_id is None:
+        return False
+
+    user: User = _clerk_client().users.get(user_id=user_id)
+    return (user.public_metadata or {}).get("admin") is True

@@ -15,22 +15,48 @@ from pydantic import ValidationError
 
 load_dotenv(".env")
 
-admin_router = APIRouter()
-
-@admin_router.get("/admin")
-async def read_root(request: Request):
-    httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
-    login = await clerk_lib.is_signed_in(httpx_request)
-    print(request.headers)
-    if (not login):
-        raise HTTPException(status_code=401, detail="Unauthorized")
-
-@admin_router.get("/admin/approve_policy/{policy_id}")
-async def approve_policy(request: Request, policy_id: str):
+async def VerifyAdmin(request: Request):
     httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
     login = await clerk_lib.get_user_session(httpx_request)
     if login == None:
         raise HTTPException(status_code=401, detail="Unauthorized")
+    is_admin = await clerk_lib.is_user_admin(httpx_request)
+    if (not is_admin):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return login
+
+admin_router = APIRouter()
+
+@admin_router.get("/admin")
+async def read_root(request: Request):
+    login = await VerifyAdmin(request)
+    print(request.headers)
+    return {"message": f"Welcome to the admin panel, {login.user_id}!"}
+
+@admin_router.get("/admin/approve_policy/{policy_id}")
+async def approve_policy(request: Request, policy_id: str):
+    login = await VerifyAdmin(request)
     request_url = f"{environ.get('EVBL_URL')}/policies/approve{policy_id}"
     response = requests.post(request_url)
     return {"message": f"Policy {policy_id} approved by user {login.user_id}"}
+
+@admin_router.post("/admin/update_policy/{policy_id}")
+async def update_policy(request: Request, policy_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/update{policy_id}"
+    response = requests.put(request_url, json=request.json())
+    return {"message": f"Policy {policy_id} updated by user {login.user_id}"}
+
+@admin_router.delete("/admin/delete_policy/{policy_id}")
+async def delete_policy(request: Request, policy_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/delete{policy_id}"
+    response = requests.delete(request_url)
+    return {"message": f"Policy {policy_id} deleted by user {login.user_id}"}
+
+@admin_router.post("/admin/add_policy")
+async def add_policy(request: Request):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/add"
+    response = requests.post(request_url, json=request.json())
+    return {"message": f"Policy added by user {login.user_id}"}
