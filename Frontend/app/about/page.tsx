@@ -40,7 +40,7 @@ export default function AboutPage() {
                     <div className="min-w-0 md:w-1/2">
                         <Image src="/openHousePhoto.png"
                             alt="EVBL Index project open house"
-                            width={80} height={80}
+                            width={1206} height={896}
                             className="w-full h-auto" />
                     </div>
                 </div>

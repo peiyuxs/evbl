@@ -1,4 +1,3 @@
 requests
-dotenv
-pymongo
+python-dotenv
 google-genai
