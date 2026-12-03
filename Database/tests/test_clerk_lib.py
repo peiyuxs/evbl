@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from clerk_backend_api.security.types import SessionAuthObjectV1
 import httpx
+import pytest
 
 import clerk_lib
 
@@ -38,62 +39,21 @@ def test_get_user_session_returns_none_when_signed_out(monkeypatch):
     assert result is None
 
 
-def test_is_user_admin_returns_true_for_user_with_admin_metadata(monkeypatch):
-    session = SessionAuthObjectV1(session_id="sess_123", user_id="user_123")
-    monkeypatch.setattr(clerk_lib, "get_user_session", lambda _: _async_value(session))
+@pytest.mark.parametrize(
+    ("auth_level", "expected"),
+    [(0, False), (1, False), (2, True), (3, True)],
+)
+def test_is_user_admin_checks_auth_level(monkeypatch, auth_level, expected):
     user_ids = []
 
-    class FakeClerk:
-        class users:
-            @staticmethod
-            def get(*, user_id):
-                user_ids.append(user_id)
-                return SimpleNamespace(public_metadata={"admin": True})
+    def get_user(*, user_id):
+        user_ids.append(user_id)
+        return SimpleNamespace(public_metadata={"auth": auth_level})
 
-    monkeypatch.setattr(clerk_lib, "_clerk_client", FakeClerk)
+    fake_clerk = SimpleNamespace(users=SimpleNamespace(get=get_user))
+    monkeypatch.setattr(clerk_lib, "_clerk_client", lambda: fake_clerk)
 
-    result = asyncio.run(
-        clerk_lib.is_user_admin(httpx.Request("GET", "https://example.com"))
-    )
+    result = asyncio.run(clerk_lib.is_user_admin("user_123"))
 
-    assert result is True
+    assert result is expected
     assert user_ids == ["user_123"]
-
-
-def test_is_user_admin_requires_admin_metadata_to_be_true(monkeypatch):
-    session = SessionAuthObjectV1(session_id="sess_123", user_id="user_123")
-    monkeypatch.setattr(clerk_lib, "get_user_session", lambda _: _async_value(session))
-
-    class FakeClerk:
-        class users:
-            @staticmethod
-            def get(*, user_id):
-                return SimpleNamespace(public_metadata={"admin": "true"})
-
-    monkeypatch.setattr(clerk_lib, "_clerk_client", FakeClerk)
-
-    result = asyncio.run(
-        clerk_lib.is_user_admin(httpx.Request("GET", "https://example.com"))
-    )
-
-    assert result is False
-
-
-def test_is_user_admin_returns_false_without_a_user_session(monkeypatch):
-    monkeypatch.setattr(clerk_lib, "get_user_session", lambda _: _async_value(None))
-
-    class UnexpectedClerk:
-        def __init__(self):
-            raise AssertionError("Clerk should not be called without a session")
-
-    monkeypatch.setattr(clerk_lib, "_clerk_client", UnexpectedClerk)
-
-    result = asyncio.run(
-        clerk_lib.is_user_admin(httpx.Request("GET", "https://example.com"))
-    )
-
-    assert result is False
-
-
-async def _async_value(value):
-    return value

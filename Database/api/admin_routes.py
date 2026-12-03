@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
+from api.gemini_routes import convert_policy_endpoint, generate_summaries_endpoint, update_summary_endpoint
 import requests
 import clerk_lib
 
@@ -14,6 +15,13 @@ from dao.bookmark_dao import BookmarkDAO
 from pydantic import ValidationError
 
 load_dotenv(".env")
+
+async def GetUserSession(request: Request):
+    httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
+    login = await clerk_lib.get_user_session(httpx_request)
+    if login == None:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return login
 
 async def VerifyAdmin(request: Request):
     httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
@@ -103,3 +111,52 @@ async def add_summary(request: Request):
     response = requests.post(request_url, json=await request.json())
     _raise_for_upstream_error(response)
     return {"message": f"Summary added by user {login.user_id}"}
+
+@admin_router.post("/admin/convert_policy")
+async def convert_policy_endpoint_admin(request: Request, policy_id: str, usecase: str):
+    login = await VerifyAdmin(request)
+    # Call the convert_policy_endpoint function from gemini_routes.py
+    result = await convert_policy_endpoint(request)
+    return result
+
+@admin_router.post("/admin/generate_summaries")
+async def generate_summaries_endpoint_admin(request: Request, usecase: str):
+    login = await VerifyAdmin(request)
+    # Call the generate_summaries_endpoint function from gemini_routes.py
+    result = await generate_summaries_endpoint(request)
+    return result
+
+@admin_router.put("/admin/update_summary")
+async def update_summary_endpoint_admin(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    # Call the update_summary_endpoint function from gemini_routes.py
+    result = await update_summary_endpoint(request)
+    return result
+
+@admin_router.get("/admin/change_permissions/{user_id}/{new_permission_level}")
+async def change_permissions(request: Request, user_id: str, new_permission_level: int):
+    login = await GetUserSession(request)
+    if clerk_lib.user_auth_level(login.user_id) >= new_permission_level:
+        raise HTTPException(status_code=403, detail="Cannot change permissions to a level higher than your own")
+    try:
+        clerk_lib.change_user_auth_level(user_id, new_permission_level)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Failed to change user permissions")
+    return {"message": f"Permissions for user {user_id} changed to level {new_permission_level} by admin {login.user_id}"}
+
+@admin_router.get("/admin/get_users")
+async def get_users(request: Request):
+    login = await VerifyAdmin(request)
+    try:
+        users = clerk_lib._clerk_client().users.get_all()
+        user_list = []
+        for user in users:
+            user_info = {
+                "user_id": user.id,
+                "email": user.email_addresses[0].email_address if user.email_addresses else None,
+                "auth_level": (user.public_metadata or {}).get("auth", 0)
+            }
+            user_list.append(user_info)
+        return {"users": user_list}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Failed to retrieve users")
