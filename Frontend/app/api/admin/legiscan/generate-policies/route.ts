@@ -1,5 +1,3 @@
-import { getDatabaseApiUrl } from "@/lib/databaseApi";
-
 type GeneratePoliciesRequest = {
   state: "NJ" | "CA";
   query: string;
@@ -40,7 +38,10 @@ export async function POST(request: Request) {
 
   try {
     const upstreamResponse = await fetch(
-      getDatabaseApiUrl("/admin/legiscan/generate_policies/"),
+      new URL(
+        "/admin/legiscan/generate_policies/",
+        "http://127.0.0.1:8000",
+      ),
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

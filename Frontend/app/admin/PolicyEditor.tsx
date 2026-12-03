@@ -190,67 +190,6 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
         </div>
       </fieldset>
 
-      <fieldset className="rounded-lg border border-lightest-green bg-white p-4">
-        <legend className="px-1 text-sm font-semibold text-darkest-green">
-          Policy data
-        </legend>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={Boolean(draft.data)}
-            onChange={(event) =>
-              setDraft((current) => ({
-                ...current,
-                data: event.target.checked
-                  ? current.data ?? { text: null, mime: "" }
-                  : null,
-              }))
-            }
-          />
-          Include attached policy data
-        </label>
-        {draft.data && (
-          <div className="mt-4 grid gap-3">
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium text-gray-700">
-                Data text
-              </span>
-              <textarea
-                rows={5}
-                value={draft.data.text ?? ""}
-                onChange={(event) =>
-                  setDraft((current) => ({
-                    ...current,
-                    data: current.data
-                      ? { ...current.data, text: event.target.value }
-                      : current.data,
-                  }))
-                }
-                className={inputClassName}
-              />
-            </label>
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium text-gray-700">
-                MIME type
-              </span>
-              <input
-                type="text"
-                value={draft.data.mime}
-                onChange={(event) =>
-                  setDraft((current) => ({
-                    ...current,
-                    data: current.data
-                      ? { ...current.data, mime: event.target.value }
-                      : current.data,
-                  }))
-                }
-                className={inputClassName}
-              />
-            </label>
-          </div>
-        )}
-      </fieldset>
-
       <div className="flex justify-end gap-2">
         <button className="button-light" onClick={onCancel} type="button">
           Cancel

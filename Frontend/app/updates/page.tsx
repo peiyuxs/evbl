@@ -3,63 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAdminUpdates, type AdminUpdate } from "@/lib/adminUpdates";
 
-const updates = [
-    {
-        id: "DEMO-001",
-        date: "2026-11-05",
-        title: "Battery collection proposal referred",
-        event: "Committee referral",
-        description: "The proposal was referred to the environment committee for review.",
-        status: "Introduced → In committee",
-        sourceType: "Committee action notice",
-    },
-    {
-        id: "DEMO-002",
-        date: "2026-11-04",
-        title: "Second-life battery text amended",
-        event: "Amendment posted",
-        description: "A revised draft adds language about testing batteries before reuse.",
-        status: "In committee · amended text",
-        sourceType: "Amended bill text",
-    },
-    {
-        id: "DEMO-003",
-        date: "2026-11-03",
-        title: "Battery storage hearing announced",
-        event: "Hearing scheduled",
-        description: "A public hearing notice was posted for the battery storage proposal.",
-        status: "In committee → Hearing scheduled",
-        sourceType: "Public hearing notice",
-    },
-    {
-        id: "DEMO-004",
-        date: "2026-11-02",
-        title: "Recycling proposal passes one chamber",
-        event: "Chamber passage",
-        description: "The proposal passed one legislative chamber and moves to the other.",
-        status: "Floor vote → Passed one chamber",
-        sourceType: "Chamber vote record",
-    },
-    {
-        id: "DEMO-005",
-        date: "2026-11-01",
-        title: "Battery recovery measure signed",
-        event: "Signed into law",
-        description: "The example battery recovery measure was signed after legislative approval.",
-        status: "Passed both chambers → Signed",
-        sourceType: "Enactment notice",
-    },
-    {
-        id: "DEMO-006",
-        date: "2026-10-31",
-        title: "Battery handling guidance revised",
-        event: "Agency guidance",
-        description: "An agency published revised guidance on handling retired EV batteries.",
-        status: "Guidance updated · not a new law",
-        sourceType: "Agency guidance bulletin",
-    },
-];
-
 const jurisdiction = "NJ";
 const sampleNotice = "Illustrative date and event · No official record linked";
 const resultsPerPage = 6;
@@ -83,7 +26,7 @@ export default function UpdatesPage() {
     const detailsDialog = useRef<HTMLDialogElement>(null);
     const adminUpdatesSnapshot = useAdminUpdates();
 
-    const allUpdates: Update[] = [...adminUpdatesSnapshot.updates, ...updates];
+    const allUpdates: Update[] = adminUpdatesSnapshot.updates;
     const searchTerms = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matchingUpdates = allUpdates.filter((update) => {
         const searchableText = [
@@ -241,7 +184,7 @@ export default function UpdatesPage() {
             </ul>
 
             <p className="mt-7 text-center text-xs text-gray-600">
-                Sample records and browser-saved admin updates for this prototype.
+                Updates are stored in this browser for this prototype.
             </p>
 
             {pageCount > 0 && (
