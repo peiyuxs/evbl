@@ -210,17 +210,28 @@ def sendPoliciesToEVBL(policies):
     return [response.json() for response in responses]
 
 
+def QueryAndSendPoliciesToEVBL(state, query):
+    """
+    Queries LegiScan for policies based on the state and query, conforms them to the policy format,
+    and sends them to the EVBL API.
+    """
+    docs = docsFromQuery(state, query)
+    if isinstance(docs, dict) and docs.get("status") != "OK":
+        raise Exception(f"Error querying LegiScan: {docs}")
+
+    policies = conformLegiscanDocsToPolicyFormat(docs, state=state)
+    return sendPoliciesToEVBL(policies)
+
+
 def main():
     if (len(sys.argv) < 3):
         return "Please provide a state code and your query"
     query = ""
     for component in sys.argv[2:]: query += component + " "
     print(f"Searching for policies in {sys.argv[1]} with query: {query.strip()}")
-    docs = docsFromQuery(sys.argv[1], query)
-    print(f"Found {len(docs)} documents matching the query. Conforming.")
-    policies = conformLegiscanDocsToPolicyFormat(docs, state=sys.argv[1])
-    return policies
+    responses = QueryAndSendPoliciesToEVBL(sys.argv[1], query.strip())
+    return responses
 
 
 if __name__ == "__main__":
-    print(sendPoliciesToEVBL(main()))
+    print(main())

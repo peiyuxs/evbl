@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
+from Database.api.legiscan_routes import generate_policies_endpoint
 from api.gemini_routes import convert_policy_endpoint, generate_summaries_endpoint, update_summary_endpoint
 import requests
 import clerk_lib
@@ -171,3 +172,10 @@ async def change_model(request: Request, new_model: str):
         return {"message": f"Model changed to {new_model} by admin {login.user_id}"}
     except Exception as e:
         raise HTTPException(status_code=500, detail="Failed to change model")
+
+@admin_router.get("/admin/legiscan/generate_policies")
+async def generate_policies_endpoint_admin(request: Request):
+    login = await VerifyAdmin(request)
+    # Call the generate_policies_endpoint function from legiscan_routes.py
+    result = await generate_policies_endpoint(request)
+    return result
