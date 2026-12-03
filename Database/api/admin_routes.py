@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, Request
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
+from api.gemini_routes import convert_policy_endpoint, generate_summaries_endpoint, update_summary_endpoint
 import requests
 import clerk_lib
 
@@ -103,3 +104,24 @@ async def add_summary(request: Request):
     response = requests.post(request_url, json=await request.json())
     _raise_for_upstream_error(response)
     return {"message": f"Summary added by user {login.user_id}"}
+
+@admin_router.post("/admin/convert_policy")
+async def convert_policy_endpoint_admin(request: Request, policy_id: str, usecase: str):
+    login = await VerifyAdmin(request)
+    # Call the convert_policy_endpoint function from gemini_routes.py
+    result = await convert_policy_endpoint(request)
+    return result
+
+@admin_router.post("/admin/generate_summaries")
+async def generate_summaries_endpoint_admin(request: Request, usecase: str):
+    login = await VerifyAdmin(request)
+    # Call the generate_summaries_endpoint function from gemini_routes.py
+    result = await generate_summaries_endpoint(request)
+    return result
+
+@admin_router.put("/admin/update_summary")
+async def update_summary_endpoint_admin(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    # Call the update_summary_endpoint function from gemini_routes.py
+    result = await update_summary_endpoint(request)
+    return result
