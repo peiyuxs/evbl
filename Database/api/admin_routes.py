@@ -143,3 +143,20 @@ async def change_permissions(request: Request, user_id: str, new_permission_leve
     except Exception as e:
         raise HTTPException(status_code=500, detail="Failed to change user permissions")
     return {"message": f"Permissions for user {user_id} changed to level {new_permission_level} by admin {login.user_id}"}
+
+@admin_router.get("/admin/get_users")
+async def get_users(request: Request):
+    login = await VerifyAdmin(request)
+    try:
+        users = clerk_lib._clerk_client().users.get_all()
+        user_list = []
+        for user in users:
+            user_info = {
+                "user_id": user.id,
+                "email": user.email_addresses[0].email_address if user.email_addresses else None,
+                "auth_level": (user.public_metadata or {}).get("auth", 0)
+            }
+            user_list.append(user_info)
+        return {"users": user_list}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Failed to retrieve users")
