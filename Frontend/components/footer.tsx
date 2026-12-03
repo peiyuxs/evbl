@@ -30,7 +30,7 @@ export function Footer() {
                 })}
                 <Link className="underline" href="/accessibility">Accessibility</Link>
             </div>
-            <div className="flex flex-col gap-2 sm:ml-auto">
+            <div className="flex flex-col gap-2 sm:ml-auto items-end">
                 <p className="text-xl font-bold text-title">
                     Electric Vehicle Battery Lifecycle Index
                 </p>

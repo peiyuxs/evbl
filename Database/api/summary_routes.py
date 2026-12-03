@@ -63,6 +63,7 @@ async def find_summary_by_usecase_and_policy_id(usecase: str, policy_id: str):
 async def create_summary(summary: database_models.Summary):
     """Create a summary."""
     try:
+        summary.approved = False  # Ensure new summaries are not approved by default
         summary_id = summary_dao.insert_summary(summary)
     except (ValidationError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
@@ -70,6 +71,19 @@ async def create_summary(summary: database_models.Summary):
     if created is None:
         return {"_id": str(summary_id)}
     return serialize_summary(created)
+
+
+@summary_router.get("/summaries/approve/{summary_id}")
+async def approve_summary(summary_id: str):
+    """Approve a summary by its ID."""
+    try:
+        summary = summary_dao.get_summary_by_id(summary_id)
+    except (InvalidId, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid summary ID")
+    if summary is None:
+        raise HTTPException(status_code=404, detail="Summary not found")
+    summary_dao.update_summary(summary_id, {"approved": True})
+    return {"message": f"Summary {summary_id} approved"}
 
 
 @summary_router.get("/summaries/by-policy/{policy_id}")

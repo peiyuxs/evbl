@@ -17,11 +17,12 @@ export function Marquee({
     children,
     label,
 }: {
-    children: (isMoving: boolean) => ReactNode;
+    children: (isMoving: boolean, isAccessible: boolean) => ReactNode;
     label: string;
 }) {
     const trackId = useId();
     const [paused, setPaused] = useState(false);
+    const [hoverPaused, setHoverPaused] = useState(false);
     const [marqueeReady, setMarqueeReady] = useState(false);
     const prefersReducedMotion = useSyncExternalStore(
         subscribeToReducedMotion,
@@ -29,6 +30,7 @@ export function Marquee({
         () => true,
     );
     const isMoving = !paused && !prefersReducedMotion;
+    const isPlaying = isMoving && !hoverPaused;
 
     return (
         <div className="w-full min-w-0">
@@ -43,18 +45,30 @@ export function Marquee({
             <div id={trackId}>
                 <div aria-hidden="true">
                     <div className={isMoving ? undefined : "hidden"}>
-                        <FastMarquee
-                            className="mx-auto max-w-4xl py-3"
-                            onMount={() => setMarqueeReady(true)}
-                            play={isMoving}
-                            speed={40}
+                        <div
+                            className="mx-auto max-w-4xl"
+                            onMouseEnter={() => {
+                                if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                                    setHoverPaused(true);
+                                }
+                            }}
+                            onMouseLeave={() => setHoverPaused(false)}
                         >
-                            {children(true)}
-                        </FastMarquee>
+                            <FastMarquee
+                                className="py-3"
+                                onMount={() => setMarqueeReady(true)}
+                                play={isPlaying}
+                                speed={40}
+                            >
+                                {children(true, false)}
+                            </FastMarquee>
+                        </div>
                     </div>
-                    {(!isMoving || !marqueeReady) && children(false)}
+                    {(!isMoving || !marqueeReady) && children(false, false)}
                 </div>
-                <div className="sr-only">{children(false)}</div>
+                <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:inset-x-4 focus-within:bottom-4 focus-within:z-50 focus-within:max-h-[70vh] focus-within:overflow-y-auto focus-within:rounded-lg focus-within:border focus-within:border-darkest-green focus-within:bg-white focus-within:p-4 focus-within:shadow-lg">
+                    {children(false, true)}
+                </div>
             </div>
         </div>
     );
