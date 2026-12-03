@@ -72,6 +72,19 @@ async def create_summary(summary: database_models.Summary):
     return serialize_summary(created)
 
 
+@summary_router.get("/summaries/approve/{summary_id}")
+async def approve_summary(summary_id: str):
+    """Approve a summary by its ID."""
+    try:
+        summary = summary_dao.get_summary_by_id(summary_id)
+    except (InvalidId, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid summary ID")
+    if summary is None:
+        raise HTTPException(status_code=404, detail="Summary not found")
+    summary_dao.update_summary(summary_id, {"approved": True})
+    return {"message": f"Summary {summary_id} approved"}
+
+
 @summary_router.get("/summaries/by-policy/{policy_id}")
 async def get_summaries_by_policy(
     policy_id: str,

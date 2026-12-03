@@ -27,6 +27,15 @@ async def VerifyAdmin(request: Request):
 
 admin_router = APIRouter()
 
+
+def _raise_for_upstream_error(response: requests.Response):
+    if response.status_code >= 400:
+        raise HTTPException(
+            status_code=response.status_code,
+            detail=response.text or "Summary API request failed",
+        )
+
+
 @admin_router.get("/admin")
 async def read_root(request: Request):
     login = await VerifyAdmin(request)
@@ -60,3 +69,37 @@ async def add_policy(request: Request):
     request_url = f"{environ.get('EVBL_URL')}/policies/add"
     response = requests.post(request_url, json=request.json())
     return {"message": f"Policy added by user {login.user_id}"}
+
+@admin_router.get("/admin/approve_summary/{summary_id}")
+async def approve_summary(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries/approve/{summary_id}"
+    response = requests.get(request_url)
+    return {"message": f"Summary {summary_id} approved by user {login.user_id}"}
+
+
+@admin_router.post("/admin/update_summary/{summary_id}")
+async def update_summary(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries/{summary_id}"
+    response = requests.put(request_url, json=await request.json())
+    _raise_for_upstream_error(response)
+    return {"message": f"Summary {summary_id} updated by user {login.user_id}"}
+
+
+@admin_router.delete("/admin/delete_summary/{summary_id}")
+async def delete_summary(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries/{summary_id}"
+    response = requests.delete(request_url)
+    _raise_for_upstream_error(response)
+    return {"message": f"Summary {summary_id} deleted by user {login.user_id}"}
+
+
+@admin_router.post("/admin/add_summary")
+async def add_summary(request: Request):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries"
+    response = requests.post(request_url, json=await request.json())
+    _raise_for_upstream_error(response)
+    return {"message": f"Summary added by user {login.user_id}"}
