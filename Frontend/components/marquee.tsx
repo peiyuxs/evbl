@@ -17,7 +17,7 @@ export function Marquee({
     children,
     label,
 }: {
-    children: (isMoving: boolean) => ReactNode;
+    children: (isMoving: boolean, isAccessible: boolean) => ReactNode;
     label: string;
 }) {
     const trackId = useId();
@@ -60,13 +60,15 @@ export function Marquee({
                                 play={isPlaying}
                                 speed={40}
                             >
-                                {children(true)}
+                                {children(true, false)}
                             </FastMarquee>
                         </div>
                     </div>
-                    {(!isMoving || !marqueeReady) && children(false)}
+                    {(!isMoving || !marqueeReady) && children(false, false)}
                 </div>
-                <div className="sr-only">{children(false)}</div>
+                <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:inset-x-4 focus-within:bottom-4 focus-within:z-50 focus-within:max-h-[70vh] focus-within:overflow-y-auto focus-within:rounded-lg focus-within:border focus-within:border-darkest-green focus-within:bg-white focus-within:p-4 focus-within:shadow-lg">
+                    {children(false, true)}
+                </div>
             </div>
         </div>
     );
