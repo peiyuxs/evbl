@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from "react";
+import { useAdminUpdates, type AdminUpdate } from "@/lib/adminUpdates";
 
 const updates = [
     {
@@ -69,7 +70,7 @@ const monthAndYear = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC",
 });
 
-type Update = (typeof updates)[number];
+type Update = AdminUpdate;
 type SortOption = (typeof sortOptions)[number];
 
 export default function UpdatesPage() {
@@ -80,9 +81,11 @@ export default function UpdatesPage() {
     const [readCounts, setReadCounts] = useState<Record<string, number>>({});
     const [selectedUpdate, setSelectedUpdate] = useState<Update | null>(null);
     const detailsDialog = useRef<HTMLDialogElement>(null);
+    const adminUpdatesSnapshot = useAdminUpdates();
 
+    const allUpdates: Update[] = [...adminUpdatesSnapshot.updates, ...updates];
     const searchTerms = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const matchingUpdates = updates.filter((update) => {
+    const matchingUpdates = allUpdates.filter((update) => {
         const searchableText = [
             update.id, jurisdiction, update.title, update.event,
             update.description, update.status, update.sourceType,
@@ -174,6 +177,11 @@ export default function UpdatesPage() {
                     ? `${matchingUpdates.length} updates. Page ${activePage} of ${pageCount}.`
                     : "No matching updates found."}
             </p>
+            {adminUpdatesSnapshot.error && (
+                <p className="mb-3 text-sm text-red-700" role="alert">
+                    Locally saved admin updates could not be loaded from this browser.
+                </p>
+            )}
 
             <ul className="space-y-2">
                 {visibleUpdates.map((update) => {
@@ -183,7 +191,9 @@ export default function UpdatesPage() {
                         <li key={update.id}>
                             <article className="flex flex-col gap-4 rounded-lg border border-lightest-green bg-white p-4 sm:flex-row">
                                 <div className="shrink-0 rounded bg-lightest-green px-5 py-4 sm:w-1/4 md:px-7">
-                                    <p className="text-xs font-bold text-darker-green">SAMPLE LOG</p>
+                                    <p className="text-xs font-bold text-darker-green">
+                                        {update.sourceType === "Admin-created update" ? "ADMIN UPDATE" : "SAMPLE LOG"}
+                                    </p>
                                     <time className="mt-2 block font-bold uppercase" dateTime={update.date}>
                                         <span className="block text-5xl">{update.date.slice(-2)}</span>
                                         {monthAndYear.format(new Date(update.date))}
@@ -231,7 +241,7 @@ export default function UpdatesPage() {
             </ul>
 
             <p className="mt-7 text-center text-xs text-gray-600">
-                FICTIONAL UPDATE LOGS · Sample dates, identifiers, and events for this prototype.
+                Sample records and browser-saved admin updates for this prototype.
             </p>
 
             {pageCount > 0 && (

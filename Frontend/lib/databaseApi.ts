@@ -1,5 +1,5 @@
 const databaseApiBaseUrl = (
-    process.env.DATABASE_API_URL ?? "https://electric-vehicle-battery-lifecycle.onrender.com/"
+    process.env.DATABASE_API_URL ?? "http://127.0.0.1:8000/"
 ).replace(/\/+$/, "");
 
 export function getDatabaseApiUrl(path: string) {

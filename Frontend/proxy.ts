@@ -1,7 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 
-const isAdminRoute = createRouteMatcher(['/admin(.*)']);
+const isAdminRoute = createRouteMatcher(['/admin', '/admin/:path*']);
 
 export const proxy = clerkMiddleware(async (auth, req) => {
   if (isAdminRoute(req)) {
