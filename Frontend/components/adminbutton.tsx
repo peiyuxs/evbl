@@ -1,22 +1,16 @@
-'use client';
-
+import { auth } from '@clerk/nextjs/server';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useAuth } from '@clerk/nextjs';
 
-export function AdminButton() {
-  const pathname = usePathname();
-  const { sessionClaims } = useAuth();
+export async function AdminButton() {
+  const { sessionClaims } = await auth();
 
   // Hide completely for signed-out users and non-admins.
   if (sessionClaims?.metadata?.role !== 'admin') {
     return null;
   }
 
-  const isActive = pathname === '/admin';
-
   return (
-    <button className={`${isActive ? 'bg-button-light' : 'hover:bg-button-light'}`}>
+    <button className="hover:bg-button-light">
       <Link href="/admin">Admin</Link>
     </button>
   );

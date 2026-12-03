@@ -1,6 +1,8 @@
 import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
 
+export const instant = false;
+
 export default async function AdminPage() {
   const { sessionClaims } = await auth();
 
