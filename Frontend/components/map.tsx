@@ -1534,6 +1534,17 @@ export function Map() {
         }
     }, [openPinKey]);
 
+    // Isolate background map and bottom sheet from screen readers & keyboard while mobile modal is open
+    useEffect(() => {
+        const active = isMobile && Boolean(openPin);
+        if (mapStageRef.current) {
+            mapStageRef.current.inert = active;
+        }
+        if (sidebarRef.current) {
+            sidebarRef.current.inert = active;
+        }
+    }, [isMobile, openPin]);
+
     // Drop the popup if its pin disappears (for example the demo samples were switched off)
     useEffect(() => {
         if (openPinKey && !openPin) {
@@ -3481,7 +3492,6 @@ export function Map() {
 
     /* ---------- Mobile Viewport Layout (< 768px) ---------- */
     if (isMobile) {
-        const isMobileModalOpen = Boolean(openPin);
         const mobileMapHeightClass = isMobileMapFullscreen
             ? "h-[100dvh]"
             : mobileSheetSnap === "peek"
@@ -3504,10 +3514,9 @@ export function Map() {
                 </div>
                 <p className="sr-only" id="map-keyboard-instructions">{keyboardInstructions}</p>
 
-                {/* Top Interactive Map Viewport (marked inert while modal policy popup is open) */}
+                {/* Top Interactive Map Viewport */}
                 <div
                     className={`${styles.mobileMapStage} ${mobileMapHeightClass}`}
-                    inert={isMobileModalOpen || undefined}
                     onPointerLeave={scheduleTooltipClose}
                     ref={mapStageRef}
                 >
@@ -3679,13 +3688,12 @@ export function Map() {
                     )}
                 </div>
 
-                {/* Bottom Sheet Drawer for Places & Policies (hidden in fullscreen map mode, inert while modal popup is open) */}
+                {/* Bottom Sheet Drawer for Places & Policies (hidden in fullscreen map mode) */}
                 {!isMobileMapFullscreen && (
                     <aside
                         aria-label="Location and policy navigation"
                         className={`${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
                         id="map-sidebar"
-                        inert={isMobileModalOpen || undefined}
                         ref={sidebarRef}
                     >
                         <button
