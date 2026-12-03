@@ -31,6 +31,18 @@ def serialize_policy(policy: dict[str, Any] | None) -> dict[str, Any] | None:
     serialized = serialize_value(dict(policy))
     return serialized
 
+@policy_router.get("/policies/approve/{policy_id}")
+async def approve_policy(policy_id: str):
+    """Approve a policy by its ID."""
+    try:
+        policy = policy_dao.get_policy_by_id(policy_id)
+    except (InvalidId, TypeError):
+        raise HTTPException(status_code=400, detail="Invalid policy ID")
+    if policy is None:
+        raise HTTPException(status_code=404, detail="Policy not found")
+    policy_dao.update_policy(policy_id, {"approved": True})
+    return {"message": f"Policy {policy_id} approved"}
+
 @policy_router.get("/policies/sorted_by_last_action_date")
 async def list_policies_sorted_by_last_action_date(
     quantity: int = Query(default=10, ge=1),
@@ -55,6 +67,7 @@ async def list_policies(
 async def create_policy(policy: database_models.Policy):
     """Create a policy."""
     try:
+        policy.approved = False  # Ensure new policies are not approved by default
         policy_id = policy_dao.insert_policy(policy)
     except (ValidationError, TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))

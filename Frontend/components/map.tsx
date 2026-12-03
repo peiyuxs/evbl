@@ -72,11 +72,11 @@ const styles = {
     mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
     mobileMapApp: "box-border relative flex h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-background text-gray-800",
     // No padding on the scroll container itself so sticky children sit flush at the top. Sections add their own px-5.
-    sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto overscroll-contain scroll-pt-40 rounded-xl border border-lightest-green bg-white shadow-sm md:w-80 lg:w-96",
-    mobileSheet: "relative z-20 -mt-3 flex min-h-0 flex-1 flex-col rounded-t-2xl border-t border-lightest-green bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.08)] transition-[max-height] duration-200 ease-out",
+    sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto scroll-pt-40 rounded-xl border border-lightest-green bg-white shadow-sm md:w-80 lg:w-96",
+    mobileSheet: "relative z-20 -mt-3 flex min-h-0 flex-1 flex-col rounded-t-2xl border-t border-lightest-green bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.08)] transition-[max-height] duration-200 ease-out motion-reduce:transition-none",
     mobileSheetScroll: "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain",
     sidebarHeader: "border-b border-lightest-green px-5 pb-4 pt-5",
-    headerButton: `inline-flex h-8 w-8 items-center justify-center rounded-lg border border-lightest-green bg-white text-darkest-green transition hover:border-logo-green hover:bg-lightest-green ${focusRing}`,
+    headerButton: `inline-flex h-11 w-11 md:h-8 md:w-8 items-center justify-center rounded-lg border border-lightest-green bg-white text-darkest-green transition hover:border-logo-green hover:bg-lightest-green ${focusRing}`,
     helpPanel: "mt-3 rounded-lg border border-lightest-green bg-background p-3 text-xs leading-5 text-gray-800",
     crumbLink: `rounded font-medium text-darker-green underline underline-offset-2 hover:text-darkest-green ${focusRing}`,
     inlineAction: `rounded font-semibold text-darker-green underline underline-offset-2 hover:text-darkest-green ${focusRing}`,
@@ -88,35 +88,35 @@ const styles = {
     highlightedLocation: "border-logo-green bg-lightest-green",
     locationName: "font-semibold text-darkest-green",
     locationHint: "text-xs md:text-sm text-gray-700",
-    listSearch: `w-full rounded-lg border border-gray-500 bg-white py-2 pl-3 pr-9 text-base md:text-sm text-gray-800 placeholder:text-gray-700 focus:border-darker-green ${focusRing}`,
-    select: `rounded-lg border border-gray-500 bg-white px-2 py-1.5 text-xs text-gray-800 focus:border-darker-green ${focusRing}`,
+    listSearch: `w-full rounded-lg border border-gray-500 bg-white py-2 pl-3 pr-11 text-base md:text-sm text-gray-800 placeholder:text-gray-700 focus:border-darker-green ${focusRing}`,
+    select: `min-h-11 md:min-h-9 rounded-lg border border-gray-500 bg-white px-2 py-1.5 text-xs text-gray-800 focus:border-darker-green ${focusRing}`,
     showMore: `min-h-11 w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm font-semibold text-darker-green transition hover:bg-lightest-green ${focusRing}`,
     placeDetails: "mx-5 mt-3 scroll-mt-44 rounded-lg border border-lightest-green bg-background p-4 text-sm",
     searchNavButton: `mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-darker-green px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-darkest-green ${focusRing}`,
     mapPane: "flex min-h-96 min-w-0 flex-1 flex-col gap-2",
     mapStage: "relative flex-1 min-h-80 overflow-hidden rounded-xl border border-lightest-green bg-background shadow-sm",
-    mobileMapStage: "relative w-full shrink-0 overflow-hidden bg-background transition-[height] duration-200 ease-out",
+    mobileMapStage: "relative w-full shrink-0 overflow-hidden bg-background transition-[height] duration-200 ease-out motion-reduce:transition-none",
     mapSvg: "block h-full min-h-80 w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     mobileMapSvg: "block h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     availableArea: "cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
     unavailableArea: "cursor-default fill-gray-200 stroke-gray-500 stroke-[0.75] outline-none focus:outline-none focus-visible:outline-none",
     outerBoundary: "pointer-events-none fill-none stroke-black stroke-[1.25]",
     townArea: "cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
-    backButton: `inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-darker-green bg-white/95 px-3 py-1.5 text-sm font-semibold text-darker-green shadow-sm backdrop-blur-xs transition hover:bg-lightest-green ${focusRing}`,
+    backButton: `inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-darker-green bg-white/95 px-3 py-1.5 text-sm font-semibold text-darker-green shadow-sm backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`,
     controlGroup: "absolute right-3 top-3 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md sm:right-4 sm:top-4",
-    mobileControlGroup: "absolute right-2.5 top-14 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-xs",
+    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
     controlButton: "rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
-    squareControl: "h-9 w-9 px-0 py-0 text-lg sm:h-10 sm:w-auto sm:text-xl",
-    resetControl: "h-9 min-w-12 px-2 py-0 text-xs sm:h-10 sm:min-w-20 sm:px-3 sm:text-sm",
-    fullscreenControl: "flex h-9 items-center justify-center px-0 py-0 sm:h-10",
-    mapCaption: "rounded-lg border border-lightest-green bg-white/95 px-3 py-2 text-xs font-medium text-darkest-green shadow-sm backdrop-blur-xs sm:absolute sm:left-4 sm:right-24 sm:top-4 sm:z-10 sm:px-4 sm:text-sm",
-    mapCaptionStacked: "pointer-events-auto rounded-lg border border-lightest-green bg-white/95 px-3 py-2 text-xs font-medium text-darkest-green shadow-sm backdrop-blur-xs sm:px-4 sm:text-sm",
+    squareControl: "h-11 w-11 px-0 py-0 text-xl sm:h-10 sm:w-auto",
+    resetControl: "h-11 min-w-14 px-2.5 py-0 text-xs sm:h-10 sm:min-w-20 sm:px-3 sm:text-sm",
+    fullscreenControl: "flex h-11 items-center justify-center px-0 py-0 sm:h-10",
+    mapCaption: "rounded-lg border border-lightest-green bg-white/95 px-3 py-2 text-xs font-medium text-darkest-green shadow-sm backdrop-blur-sm sm:absolute sm:left-4 sm:right-24 sm:top-4 sm:z-10 sm:px-4 sm:text-sm",
+    mapCaptionStacked: "pointer-events-auto rounded-lg border border-lightest-green bg-white/95 px-3 py-2 text-xs font-medium text-darkest-green shadow-sm backdrop-blur-sm sm:px-4 sm:text-sm",
     mapHoverNotice: "absolute left-4 top-4 z-10 max-w-[calc(100%-5rem)] rounded-lg border border-gray-500 bg-white px-3 py-2 text-xs font-medium text-gray-800 shadow-sm sm:top-24 sm:px-4 sm:text-sm",
     hoverTooltip: "absolute z-30 w-max max-w-64 -translate-y-full rounded-lg border border-darker-green bg-white px-3 py-1.5 text-xs font-medium text-darkest-green shadow-md",
-    mapLegend: "rounded-lg border border-lightest-green bg-white/95 p-3 text-xs text-gray-800 shadow-md backdrop-blur-xs sm:absolute sm:bottom-4 sm:left-4 sm:z-10 sm:w-64",
-    mobileLegendDrawer: "absolute bottom-5 left-2.5 right-16 z-20 max-h-56 overflow-y-auto rounded-xl border border-darker-green bg-white/95 p-3 text-xs text-gray-800 shadow-lg backdrop-blur-xs",
+    mapLegend: "rounded-lg border border-lightest-green bg-white/95 p-3 text-xs text-gray-800 shadow-md backdrop-blur-sm sm:absolute sm:bottom-4 sm:left-4 sm:z-10 sm:w-64",
+    mobileLegendDrawer: "absolute bottom-16 left-2.5 right-16 z-20 max-h-60 overflow-y-auto rounded-xl border border-darker-green bg-white/95 p-3 text-xs text-gray-800 shadow-lg backdrop-blur-sm",
     pinPopup: "absolute z-40 w-72 max-w-[calc(100%-1rem)] rounded-xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
-    mobilePinPopup: "fixed inset-x-3 bottom-3 z-50 max-h-[70dvh] overflow-y-auto rounded-2xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
+    mobilePinPopup: "fixed inset-x-3 bottom-3 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
     mapMessage: "absolute inset-x-4 bottom-4 z-20 rounded-lg border border-lightest-green bg-white px-4 py-3 text-sm text-darkest-green shadow-sm",
 };
 
@@ -625,7 +625,7 @@ function ClearButton({ label, onClick }: { label: string; onClick: () => void })
     return (
         <button
             aria-label={label}
-            className={`absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-700 transition hover:bg-lightest-green hover:text-darkest-green ${focusRing}`}
+            className={`absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-gray-700 transition hover:bg-lightest-green hover:text-darkest-green ${focusRing}`}
             onClick={onClick}
             type="button"
         >
@@ -722,7 +722,7 @@ function Tabs<T extends string>({
                     <button
                         aria-controls={`${idPrefix}-panel`}
                         aria-selected={selected}
-                        className={`min-h-9 flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition ${focusRing} ${
+                        className={`min-h-11 flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition ${focusRing} ${
                             selected
                                 ? "bg-white font-semibold text-darkest-green shadow-sm ring-2 ring-inset ring-darker-green"
                                 : "text-gray-700 hover:text-darkest-green"
@@ -841,7 +841,7 @@ function PolicyCard({ policy, terms, fallbackTitle }: { policy: MapPolicy; terms
     const sourceUrl = getPolicySourceUrl(policy);
     const title = getPolicyDisplayTitle(policy) || fallbackTitle;
     const date = formatPolicyDate(policy.last_action_date);
-    const className = `block rounded-lg border border-lightest-green bg-white px-3.5 py-2.5 text-sm text-darkest-green transition hover:bg-lightest-green ${focusRing}`;
+    const className = `block min-h-11 rounded-lg border border-lightest-green bg-white px-3.5 py-2.5 text-sm text-darkest-green transition hover:bg-lightest-green ${focusRing}`;
     const content = (
         <>
             <span className="block font-medium">
@@ -868,7 +868,7 @@ function MunicipalPolicyCard({
     terms: string[];
     onShowOnMap: (entry: PolicyEntry, opener: HTMLElement) => void;
 }) {
-    const actionClass = `inline-flex min-h-9 items-center rounded-md border border-darker-green bg-white px-3 py-1.5 text-xs font-semibold text-darker-green transition hover:bg-lightest-green ${focusRing}`;
+    const actionClass = `inline-flex min-h-11 items-center rounded-md border border-darker-green bg-white px-3 py-1.5 text-xs font-semibold text-darker-green transition hover:bg-lightest-green ${focusRing}`;
     return (
         <li className={`flex flex-col gap-2 rounded-lg border px-4 py-3 ${entry.isDemo ? "border-amber-700 bg-amber-50" : "border-lightest-green bg-background"}`}>
             <div className="flex min-w-0 flex-col gap-1">
@@ -943,6 +943,7 @@ export function Map() {
 
     // Mobile-specific UI state
     const [mobileSheetSnap, setMobileSheetSnap] = useState<MobileSheetSnap>("half");
+    const [isMobileMapFullscreen, setIsMobileMapFullscreen] = useState(false);
     const [isMobileLegendOpen, setIsMobileLegendOpen] = useState(false);
 
     // Sidebar organization
@@ -968,6 +969,7 @@ export function Map() {
     const mapSvgRef = useRef<SVGSVGElement | null>(null);
     const sidebarRef = useRef<HTMLElement | null>(null);
     const mobileScrollRef = useRef<HTMLDivElement | null>(null);
+    const mobileFullscreenButtonRef = useRef<HTMLButtonElement | null>(null);
     const popupRef = useRef<HTMLDivElement | null>(null);
     const popupOpenerRef = useRef<HTMLElement | SVGElement | null>(null);
     const levelHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -985,6 +987,7 @@ export function Map() {
         y: number;
     } | null>(null);
     const sheetDragStart = useRef<{ pointerId: number; startY: number } | null>(null);
+    const suppressSheetClick = useRef(false);
     const dragStart = useRef<{
         pointerId: number;
         clientX: number;
@@ -1086,18 +1089,24 @@ export function Map() {
             }
             if (isHelpOpen) {
                 setIsHelpOpen(false);
+                return;
             }
             if (isMobileLegendOpen) {
                 setIsMobileLegendOpen(false);
+                return;
             }
             if (openPinKey) {
                 closePolicyPopup();
+                return;
+            }
+            if (isMobileMapFullscreen) {
+                void exitMobileMapFullscreen();
             }
         }
         document.addEventListener("keydown", handleEscape);
         return () => document.removeEventListener("keydown", handleEscape);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [areaTooltip, isHelpOpen, isMobileLegendOpen, openPinKey]);
+    }, [areaTooltip, isHelpOpen, isMobileLegendOpen, openPinKey, isMobileMapFullscreen]);
 
     useEffect(() => {
         const animationFrame = window.requestAnimationFrame(() => {
@@ -1108,7 +1117,11 @@ export function Map() {
 
     useEffect(() => {
         function updateFullscreenState() {
-            setIsFullscreen(document.fullscreenElement === mapAppRef.current);
+            const active = document.fullscreenElement === mapAppRef.current;
+            setIsFullscreen(active);
+            if (!active) {
+                setIsMobileMapFullscreen(false);
+            }
         }
         document.addEventListener("fullscreenchange", updateFullscreenState);
         return () => document.removeEventListener("fullscreenchange", updateFullscreenState);
@@ -1474,7 +1487,7 @@ export function Map() {
         ? policyPins.find((pin) => pin.key === openPinKey) ?? null
         : null;
 
-    // Put the popup next to its pin on desktop. Mobile uses a fixed bottom card.
+    // Put the popup next to its pin on desktop. Mobile uses a fixed bottom modal card.
     useIsomorphicLayoutEffect(() => {
         if (!openPin || isMobile) {
             setPopupPos(null);
@@ -1520,6 +1533,17 @@ export function Map() {
             popupRef.current?.focus();
         }
     }, [openPinKey]);
+
+    // Isolate background map and bottom sheet from screen readers & keyboard while mobile modal is open
+    useEffect(() => {
+        const active = isMobile && Boolean(openPin);
+        if (mapStageRef.current) {
+            mapStageRef.current.inert = active;
+        }
+        if (sidebarRef.current) {
+            sidebarRef.current.inert = active;
+        }
+    }, [isMobile, openPin]);
 
     // Drop the popup if its pin disappears (for example the demo samples were switched off)
     useEffect(() => {
@@ -1732,7 +1756,7 @@ export function Map() {
             setSelectedMunicipality(null);
             setCountyTab(stateCounties.length > 0 ? "counties" : "policies");
             setMapTransform({ scale: 1, x: 0, y: 0 });
-            if (isMobile) {
+            if (isMobile && !isMobileMapFullscreen) {
                 setMobileSheetSnap("half");
             }
             setSidebarScroll(0);
@@ -1768,7 +1792,7 @@ export function Map() {
         setMuniTab("municipalities");
         setFocusMunicipalityId(null);
         setMapTransform({ scale: 1, x: 0, y: 0 });
-        if (isMobile) {
+        if (isMobile && !isMobileMapFullscreen) {
             setMobileSheetSnap("half");
         }
         const count = countyPolicyCounts[county.properties.id] ?? 0;
@@ -1786,7 +1810,7 @@ export function Map() {
         if (selectedMunicipality?.properties.id === place.properties.id && !isChangingCounty) {
             // Already selected: just make sure the policy list is showing.
             setMuniTab("policies");
-            if (isMobile) {
+            if (isMobile && !isMobileMapFullscreen) {
                 setMobileSheetSnap("half");
             }
             return;
@@ -1801,13 +1825,13 @@ export function Map() {
             setMunicipalitySearch("");
             setMapTransform({ scale: 1, x: 0, y: 0 });
         }
-        if (isMobile) {
+        if (isMobile && !isMobileMapFullscreen) {
             setMobileSheetSnap("half");
         }
         // The map zooms to the municipality as soon as the county's projection is ready.
         setFocusMunicipalityId(place.properties.id);
         const total = municipalityTotals[place.properties.id] ?? 0;
-        setScreenReaderAnnouncement(`Selected ${place.properties.name} in ${formatCountyLabel(county.properties.name)}, ${total} ${total === 1 ? "policy" : "policies"}. Showing its policies in the side panel.`);
+        setScreenReaderAnnouncement(`Selected ${place.properties.name} in ${formatCountyLabel(county.properties.name)}, ${total} ${total === 1 ? "policy" : "policies"}.`);
     }
 
     /** Zoom so the whole town fills most of the map, using the outline's real bounding box. */
@@ -2137,8 +2161,49 @@ export function Map() {
         }
     }
 
+    async function exitMobileMapFullscreen() {
+        setIsMobileMapFullscreen(false);
+        setScreenReaderAnnouncement("Exited full screen map.");
+        if (document.fullscreenElement) {
+            try {
+                await document.exitFullscreen();
+            } catch {
+                // Ignore if already exited
+            }
+        }
+        window.requestAnimationFrame(() => {
+            mobileFullscreenButtonRef.current?.focus();
+        });
+    }
+
+    async function toggleMobileMapFullscreen() {
+        if (isMobileMapFullscreen) {
+            await exitMobileMapFullscreen();
+            return;
+        }
+        setIsMobileMapFullscreen(true);
+        setScreenReaderAnnouncement("Map expanded to full screen.");
+        if (mapAppRef.current?.requestFullscreen && !document.fullscreenElement) {
+            try {
+                await mapAppRef.current.requestFullscreen();
+            } catch {
+                // iOS Safari does not support Element.requestFullscreen(); the 100dvh view still gives full screen.
+            }
+        }
+    }
+
     function cycleMobileSheetSnap() {
-        setMobileSheetSnap((current) => (current === "half" ? "full" : current === "full" ? "peek" : "half"));
+        setMobileSheetSnap((current) => {
+            const next = current === "half" ? "full" : current === "full" ? "peek" : "half";
+            setScreenReaderAnnouncement(
+                next === "full"
+                    ? "List panel expanded."
+                    : next === "peek"
+                        ? "List panel minimized to show more map."
+                        : "List panel set to half screen.",
+            );
+            return next;
+        });
     }
 
     function handleSheetPointerDown(event: PointerEvent<HTMLButtonElement>) {
@@ -2152,6 +2217,7 @@ export function Map() {
             return;
         }
         sheetDragStart.current = null;
+        suppressSheetClick.current = true;
         const deltaY = event.clientY - start.startY;
         if (Math.abs(deltaY) < 18) {
             cycleMobileSheetSnap();
@@ -2159,8 +2225,10 @@ export function Map() {
         }
         if (deltaY < 0) {
             setMobileSheetSnap((current) => (current === "peek" ? "half" : "full"));
+            setScreenReaderAnnouncement("List panel expanded.");
         } else {
             setMobileSheetSnap((current) => (current === "full" ? "half" : "peek"));
+            setScreenReaderAnnouncement("List panel minimized.");
         }
     }
 
@@ -2192,7 +2260,7 @@ export function Map() {
                     </select>
                 </label>
                 {emptyNoun && (
-                    <label className="flex items-center gap-2 text-xs text-gray-700">
+                    <label className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-gray-700">
                         <input
                             checked={showEmpty}
                             className="h-4 w-4 accent-darker-green"
@@ -2488,7 +2556,7 @@ export function Map() {
                             </li>
                         )}
                     </ul>
-                    <label className="mt-2 flex items-center gap-2 font-medium text-darkest-green">
+                    <label className="mt-2 flex min-h-11 md:min-h-9 items-center gap-2 font-medium text-darkest-green">
                         <input
                             checked={showDemo}
                             className="h-4 w-4 accent-darker-green"
@@ -2512,7 +2580,7 @@ export function Map() {
                             </li>
                         ))}
                     </ul>
-                    <label className="mt-2 flex items-center gap-2 font-medium text-darkest-green">
+                    <label className="mt-2 flex min-h-11 md:min-h-9 items-center gap-2 font-medium text-darkest-green">
                         <input
                             checked={showDemo}
                             className="h-4 w-4 accent-darker-green"
@@ -2805,7 +2873,7 @@ export function Map() {
         </svg>
     );
 
-    /** Shared policy popup dialog content (rendered as floating card on desktop, bottom modal sheet on mobile) */
+    /** Shared policy popup dialog content (rendered as floating card on desktop, accessible modal sheet on mobile) */
     const renderPolicyPopup = () => {
         if (!openPin) {
             return null;
@@ -2815,12 +2883,13 @@ export function Map() {
                 {isMobile && (
                     <div
                         aria-hidden="true"
-                        className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px]"
+                        className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[1px]"
                         onClick={() => closePolicyPopup(false)}
                     />
                 )}
                 <div
                     aria-labelledby="policy-popup-title"
+                    aria-modal={isMobile ? true : undefined}
                     className={isMobile ? styles.mobilePinPopup : styles.pinPopup}
                     id="policy-popup"
                     key={openPin.key}
@@ -2828,6 +2897,26 @@ export function Map() {
                         if (event.key === "Escape") {
                             event.stopPropagation();
                             closePolicyPopup();
+                            return;
+                        }
+                        if (isMobile && event.key === "Tab" && popupRef.current) {
+                            const focusables = Array.from(
+                                popupRef.current.querySelectorAll<HTMLElement>(
+                                    'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                                ),
+                            );
+                            if (focusables.length === 0) {
+                                return;
+                            }
+                            const first = focusables[0];
+                            const last = focusables[focusables.length - 1];
+                            if (event.shiftKey && document.activeElement === first) {
+                                event.preventDefault();
+                                last.focus();
+                            } else if (!event.shiftKey && document.activeElement === last) {
+                                event.preventDefault();
+                                first.focus();
+                            }
                         }
                     }}
                     ref={popupRef}
@@ -3158,7 +3247,7 @@ export function Map() {
                                             <li key={title} role="presentation">
                                                 <button
                                                     aria-selected={activeStatePolicySuggestion === index}
-                                                    className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green focus-visible:bg-lightest-green focus-visible:outline-none ${activeStatePolicySuggestion === index ? "bg-lightest-green" : ""}`}
+                                                    className={`min-h-11 w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green focus-visible:bg-lightest-green focus-visible:outline-none ${activeStatePolicySuggestion === index ? "bg-lightest-green" : ""}`}
                                                     id={`state-policy-suggestion-${index}`}
                                                     onClick={() => {
                                                         setStatePolicySearch(title);
@@ -3318,7 +3407,7 @@ export function Map() {
                                             Showing policies in{" "}
                                             <span className="font-semibold text-darkest-green">{selectedMunicipality.properties.name}</span>.
                                         </p>
-                                        <button className={`${styles.inlineAction} mt-1`} onClick={clearMunicipality} type="button">
+                                        <button className={`${styles.inlineAction} mt-1 min-h-11 md:min-h-9`} onClick={clearMunicipality} type="button">
                                             Show all municipal policies
                                         </button>
                                         <Link className={styles.searchNavButton} href={pinSearchHref}>
@@ -3403,11 +3492,13 @@ export function Map() {
 
     /* ---------- Mobile Viewport Layout (< 768px) ---------- */
     if (isMobile) {
-        const mobileMapHeightClass = mobileSheetSnap === "peek"
-            ? "h-[74dvh]"
-            : mobileSheetSnap === "full"
-                ? "h-[24dvh]"
-                : "h-[50dvh]";
+        const mobileMapHeightClass = isMobileMapFullscreen
+            ? "h-[100dvh]"
+            : mobileSheetSnap === "peek"
+                ? "h-[74dvh]"
+                : mobileSheetSnap === "full"
+                    ? "h-[24dvh]"
+                    : "h-[50dvh]";
 
         return (
             <section
@@ -3431,11 +3522,11 @@ export function Map() {
                 >
                     {/* Compact Floating Mobile Header Bar */}
                     <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-20 flex items-center justify-between gap-2">
-                        <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-xl border border-lightest-green bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-xs">
+                        <div className="pointer-events-auto flex min-w-0 items-center gap-2 rounded-xl border border-lightest-green bg-white/95 px-2.5 py-1 shadow-sm backdrop-blur-sm">
                             {level !== "states" && (
                                 <button
                                     aria-label={`Back to ${backTarget}`}
-                                    className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border border-darker-green bg-white px-2 text-xs font-semibold text-darker-green transition hover:bg-lightest-green ${focusRing}`}
+                                    className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg border border-darker-green bg-white px-2.5 text-xs font-semibold text-darker-green transition hover:bg-lightest-green ${focusRing}`}
                                     onClick={goBack}
                                     type="button"
                                 >
@@ -3443,7 +3534,7 @@ export function Map() {
                                     <span>Back</span>
                                 </button>
                             )}
-                            <h2 className="truncate text-sm font-bold text-darkest-green">
+                            <h2 className="truncate px-1 text-sm font-bold text-darkest-green">
                                 {level === "states"
                                     ? "Explore Policies by Place"
                                     : level === "counties"
@@ -3456,9 +3547,10 @@ export function Map() {
 
                         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
                             <button
+                                aria-controls="mobile-map-legend"
                                 aria-expanded={isMobileLegendOpen}
                                 aria-label={isMobileLegendOpen ? "Hide map legend" : "Show map legend"}
-                                className={`inline-flex h-9 items-center gap-1 rounded-xl border border-lightest-green bg-white/95 px-2.5 text-xs font-semibold text-darkest-green shadow-sm backdrop-blur-xs transition hover:bg-lightest-green ${focusRing}`}
+                                className={`inline-flex min-h-11 items-center gap-1 rounded-xl border border-lightest-green bg-white/95 px-3 text-xs font-semibold text-darkest-green shadow-sm backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`}
                                 onClick={() => setIsMobileLegendOpen((open) => !open)}
                                 type="button"
                             >
@@ -3468,7 +3560,7 @@ export function Map() {
                                 aria-controls="mobile-map-help-panel"
                                 aria-expanded={isHelpOpen}
                                 aria-label="Map controls help"
-                                className={`${styles.headerButton} h-9 w-9 rounded-xl shadow-sm`}
+                                className={`${styles.headerButton} rounded-xl shadow-sm`}
                                 onClick={() => setIsHelpOpen((open) => !open)}
                                 type="button"
                             >
@@ -3479,18 +3571,18 @@ export function Map() {
 
                     {isHelpOpen && (
                         <div
-                            className="absolute inset-x-2.5 top-14 z-30 rounded-xl border border-darker-green bg-white/95 p-3 text-xs leading-5 text-gray-800 shadow-lg backdrop-blur-xs"
+                            className="absolute inset-x-2.5 top-16 z-30 rounded-xl border border-darker-green bg-white/95 p-3 text-xs leading-5 text-gray-800 shadow-lg backdrop-blur-sm"
                             id="mobile-map-help-panel"
                         >
                             <div className="flex items-start justify-between gap-2">
-                                <p>Pinch with two fingers to zoom, drag with one finger to pan, tap a shaded state or county to drill in, or swipe the bottom panel up to browse the list.</p>
+                                <p>Pinch with two fingers to zoom, drag with one finger or use the arrow buttons to pan, tap a shaded state or county to drill in, or use the fullscreen button to expand the map.</p>
                                 <button
                                     aria-label="Close help"
                                     className={`${styles.headerButton} shrink-0`}
                                     onClick={() => setIsHelpOpen(false)}
                                     type="button"
                                 >
-                                    ×
+                                    <span aria-hidden="true" className="text-base font-bold">×</span>
                                 </button>
                             </div>
                         </div>
@@ -3498,19 +3590,61 @@ export function Map() {
 
                     {renderInteractiveSvg(styles.mobileMapSvg)}
 
-                    {/* Compact Mobile Zoom & Reset Controls */}
+                    {/* Compact Mobile Zoom, Pan, Reset & Fullscreen Controls */}
                     <div aria-label="Map controls" className={styles.mobileControlGroup} role="group">
                         <button aria-label="Zoom in" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1.4)} type="button">+</button>
                         <button aria-label="Zoom out" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1 / 1.4)} type="button">−</button>
+                        {isMobileMapFullscreen && (
+                            <>
+                                <button aria-label="Pan up" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, -1)} type="button">↑</button>
+                                <button aria-label="Pan down" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, 1)} type="button">↓</button>
+                                <button aria-label="Pan left" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(-1, 0)} type="button">←</button>
+                                <button aria-label="Pan right" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(1, 0)} type="button">→</button>
+                            </>
+                        )}
                         <button className={`${styles.controlButton} ${styles.resetControl}`} onClick={resetView} type="button">Reset</button>
+                        <button
+                            aria-label={isMobileMapFullscreen ? "Exit fullscreen map" : "View map fullscreen"}
+                            aria-pressed={isMobileMapFullscreen}
+                            className={`${styles.controlButton} ${styles.fullscreenControl}`}
+                            onClick={() => void toggleMobileMapFullscreen()}
+                            ref={mobileFullscreenButtonRef}
+                            type="button"
+                        >
+                            <svg aria-hidden="true" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                                {isMobileMapFullscreen ? (
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 3v6H3M15 3v6h6M3 15h6v6M15 21v-6h6" />
+                                ) : (
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" />
+                                )}
+                            </svg>
+                        </button>
                     </div>
 
+                    {/* Floating button to exit fullscreen and restore the bottom list */}
+                    {isMobileMapFullscreen && (
+                        <button
+                            aria-label="Exit fullscreen and show places and policies list"
+                            className={`absolute bottom-5 left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-darker-green bg-white/95 px-4 py-2 text-xs font-semibold text-darkest-green shadow-lg backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`}
+                            onClick={() => void exitMobileMapFullscreen()}
+                            type="button"
+                        >
+                            <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+                            </svg>
+                            <span>Show places &amp; policies</span>
+                        </button>
+                    )}
+
                     {level === "states" && unavailableStateName && (
-                        <div className="absolute bottom-5 left-2.5 right-16 z-20 flex items-center justify-between gap-2 rounded-lg border border-gray-500 bg-white/95 px-3 py-2 text-xs font-medium text-gray-800 shadow-sm">
+                        <div
+                            className={`absolute ${isMobileMapFullscreen ? "bottom-20" : "bottom-5"} left-2.5 right-16 z-20 flex items-center justify-between gap-2 rounded-lg border border-gray-500 bg-white/95 px-3 py-1 text-xs font-medium text-gray-800 shadow-sm`}
+                            role="status"
+                        >
                             <span>{unavailableStateName} currently has 0 policies in the database.</span>
                             <button
                                 aria-label="Dismiss notice"
-                                className="shrink-0 font-bold text-gray-600"
+                                className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-base font-bold text-gray-700 hover:bg-lightest-green ${focusRing}`}
                                 onClick={() => setUnavailableStateName(null)}
                                 type="button"
                             >
@@ -3528,14 +3662,15 @@ export function Map() {
                     {isMobileLegendOpen && (
                         <div
                             aria-label={level === "municipalities" ? "Policy pin legend" : "Policy count legend"}
-                            className={styles.mobileLegendDrawer}
+                            className={`${styles.mobileLegendDrawer} ${isMobileMapFullscreen ? "bottom-20" : ""}`}
+                            id="mobile-map-legend"
                             role="region"
                         >
-                            <div className="mb-1.5 flex items-center justify-between">
+                            <div className="mb-1 flex items-center justify-between">
                                 <span className="text-xs font-bold uppercase tracking-wide text-darker-green">Map Legend</span>
                                 <button
                                     aria-label="Close legend"
-                                    className="rounded px-1.5 py-0.5 text-xs font-semibold text-gray-700 hover:bg-lightest-green"
+                                    className={`inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-xs font-semibold text-gray-800 hover:bg-lightest-green ${focusRing}`}
                                     onClick={() => setIsMobileLegendOpen(false)}
                                     type="button"
                                 >
@@ -3553,30 +3688,40 @@ export function Map() {
                     )}
                 </div>
 
-                {/* Bottom Sheet Drawer for Places & Policies */}
-                <aside
-                    aria-label="Location and policy navigation"
-                    className={`${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
-                    id="map-sidebar"
-                    ref={sidebarRef}
-                >
-                    <button
-                        aria-label={`Resize panel (currently ${mobileSheetSnap === "full" ? "expanded" : mobileSheetSnap === "peek" ? "minimized" : "half screen"})`}
-                        className="flex w-full shrink-0 flex-col items-center justify-center gap-1 pb-1.5 pt-2.5 touch-none"
-                        onPointerDown={handleSheetPointerDown}
-                        onPointerUp={handleSheetPointerUp}
-                        type="button"
+                {/* Bottom Sheet Drawer for Places & Policies (hidden in fullscreen map mode) */}
+                {!isMobileMapFullscreen && (
+                    <aside
+                        aria-label="Location and policy navigation"
+                        className={`${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
+                        id="map-sidebar"
+                        ref={sidebarRef}
                     >
-                        <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-gray-300" />
-                        <span className="text-[11px] font-medium text-gray-500">
-                            {mobileSheetSnap === "full" ? "Tap or swipe down to show more map" : "Tap or swipe up to expand list"}
-                        </span>
-                    </button>
+                        <button
+                            aria-expanded={mobileSheetSnap !== "peek"}
+                            aria-label={`Resize panel (currently ${mobileSheetSnap === "full" ? "expanded" : mobileSheetSnap === "peek" ? "minimized" : "half screen"})`}
+                            className={`flex min-h-11 w-full shrink-0 flex-col items-center justify-center gap-1 pb-1.5 pt-2.5 touch-none ${focusRing}`}
+                            onClick={() => {
+                                if (suppressSheetClick.current) {
+                                    suppressSheetClick.current = false;
+                                    return;
+                                }
+                                cycleMobileSheetSnap();
+                            }}
+                            onPointerDown={handleSheetPointerDown}
+                            onPointerUp={handleSheetPointerUp}
+                            type="button"
+                        >
+                            <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-gray-400" />
+                            <span className="text-xs font-medium text-gray-700">
+                                {mobileSheetSnap === "full" ? "Tap or swipe down to show more map" : "Tap or swipe up to expand list"}
+                            </span>
+                        </button>
 
-                    <div className={styles.mobileSheetScroll} ref={mobileScrollRef}>
-                        {renderNavigationBody()}
-                    </div>
-                </aside>
+                        <div className={styles.mobileSheetScroll} ref={mobileScrollRef}>
+                            {renderNavigationBody()}
+                        </div>
+                    </aside>
+                )}
 
                 {renderPolicyPopup()}
             </section>
