@@ -50,18 +50,18 @@ async def get_user_session(
     return None
 
 
-async def is_user_admin(request: httpx.Request) -> bool:
-    session = await get_user_session(request)
-    if session is None:
-        return False
-
-    user_id = (
-        session.user_id
-        if isinstance(session, SessionAuthObjectV1)
-        else session.sub
-    )
-    if user_id is None:
-        return False
-
+async def is_user_dev(user_id: str) -> bool:
     user: User = _clerk_client().users.get(user_id=user_id)
-    return (user.public_metadata or {}).get("admin") is True
+    return (user.public_metadata or {}).get("auth") >= 3
+
+async def is_user_admin(user_id: str) -> bool:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    return (user.public_metadata or {}).get("auth") >= 2
+
+async def is_user_mod(user_id: str) -> bool:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    return (user.public_metadata or {}).get("auth") >= 1
+
+async def user_auth_level(user_id: str) -> int:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    return (user.public_metadata or {}).get("auth") or 0

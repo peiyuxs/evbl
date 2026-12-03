@@ -20,7 +20,7 @@ async def VerifyAdmin(request: Request):
     login = await clerk_lib.get_user_session(httpx_request)
     if login == None:
         raise HTTPException(status_code=401, detail="Unauthorized")
-    is_admin = await clerk_lib.is_user_admin(httpx_request)
+    is_admin = await clerk_lib.is_user_admin(login.user_id)
     if (not is_admin):
         raise HTTPException(status_code=403, detail="Forbidden")
     return login
