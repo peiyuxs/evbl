@@ -1,95 +1,61 @@
-from os import environ
-from typing import Any
-
+import httpx
+from bson import ObjectId
 from bson.errors import InvalidId
-from bson.objectid import ObjectId
-from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, Query
-from dao.bookmark_dao import BookmarkDAO
-from pydantic import ValidationError
+from clerk_backend_api.security.types import SessionAuthObjectV1
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, ConfigDict
 from schema import database_models
 
-load_dotenv(".env")
+import clerk_lib
 
 bookmark_router = APIRouter()
-bookmark_dao = BookmarkDAO(environ.get("LAW_URI"))
 
 
-def serialize_bookmark(bookmark: dict[str, Any] | None) -> dict[str, Any] | None:
-    if bookmark is None:
-        return None
+class UserBookmarkRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
-    def serialize_value(value: Any) -> Any:
-        if isinstance(value, ObjectId):
-            return str(value)
-        if isinstance(value, dict):
-            return {key: serialize_value(item) for key, item in value.items()}
-        if isinstance(value, list):
-            return [serialize_value(item) for item in value]
-        return value
+    policy_id: database_models.PyObjectId
 
-    return serialize_value(dict(bookmark))
+
+async def _get_authenticated_user_id(request: Request) -> str:
+    httpx_request: httpx.Request = await clerk_lib.FastAPIRequestToHttpx(request)
+    session = await clerk_lib.get_user_session(httpx_request)
+    if session is None:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    user_id = (
+        session.user_id
+        if isinstance(session, SessionAuthObjectV1)
+        else session.sub
+    )
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return user_id
 
 
 @bookmark_router.get("/bookmarks")
-async def list_bookmarks(
-    quantity: int = Query(default=10, ge=1),
-    page: int = Query(default=1, ge=1),
-):
-    """List bookmarks with optional pagination."""
-    bookmarks = bookmark_dao.list_bookmarks(quantity=quantity, page=page)
-    return [serialize_bookmark(bookmark) for bookmark in bookmarks]
+async def list_user_bookmarks(request: Request) -> list[str]:
+    user_id = await _get_authenticated_user_id(request)
+    return await clerk_lib.get_user_bookmarks(user_id)
 
 
 @bookmark_router.post("/bookmarks")
-async def create_bookmark(bookmark: database_models.Bookmark):
-    """Create a bookmark."""
-    try:
-        bookmark_id = bookmark_dao.insert_bookmark(bookmark)
-    except (ValidationError, TypeError, ValueError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    created = bookmark_dao.get_bookmark_by_id(str(bookmark_id))
-    if created is None:
-        return {"_id": str(bookmark_id)}
-    return serialize_bookmark(created)
+async def add_bookmark(
+    bookmark: UserBookmarkRequest,
+    request: Request,
+) -> dict[str, str]:
+    user_id = await _get_authenticated_user_id(request)
+    policy_id = str(bookmark.policy_id)
+    await clerk_lib.add_user_bookmark(user_id, policy_id)
+    return {"policy_id": policy_id}
 
 
-@bookmark_router.get("/bookmarks/{bookmark_id}")
-async def get_bookmark(bookmark_id: str):
-    """Get a bookmark by its ID."""
+@bookmark_router.delete("/bookmarks/{policy_id}", status_code=204)
+async def remove_bookmark(policy_id: str, request: Request) -> None:
     try:
-        bookmark = bookmark_dao.get_bookmark_by_id(bookmark_id)
+        policy_id = str(ObjectId(policy_id))
     except (InvalidId, TypeError):
-        raise HTTPException(status_code=400, detail="Invalid bookmark ID")
-    if bookmark is None:
-        raise HTTPException(status_code=404, detail="Bookmark not found")
-    return serialize_bookmark(bookmark)
+        raise HTTPException(status_code=400, detail="Invalid policy ID")
 
-
-@bookmark_router.put("/bookmarks/{bookmark_id}")
-async def update_bookmark(bookmark_id: str, update_data: dict[str, Any]):
-    """Update a bookmark by its ID."""
-    try:
-        existing = bookmark_dao.get_bookmark_by_id(bookmark_id)
-    except (InvalidId, TypeError):
-        raise HTTPException(status_code=400, detail="Invalid bookmark ID")
-    if existing is None:
-        raise HTTPException(status_code=404, detail="Bookmark not found")
-    update_data.pop("_id", None)
-    try:
-        bookmark_dao.update_bookmark(bookmark_id, update_data)
-    except (ValidationError, TypeError, ValueError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc))
-    bookmark = bookmark_dao.get_bookmark_by_id(bookmark_id)
-    return serialize_bookmark(bookmark)
-
-
-@bookmark_router.delete("/bookmarks/{bookmark_id}", status_code=204)
-async def delete_bookmark(bookmark_id: str):
-    """Delete a bookmark by its ID."""
-    try:
-        deleted = bookmark_dao.delete_bookmark(bookmark_id)
-    except (InvalidId, TypeError):
-        raise HTTPException(status_code=400, detail="Invalid bookmark ID")
-    if deleted == 0:
-        raise HTTPException(status_code=404, detail="Bookmark not found")
+    user_id = await _get_authenticated_user_id(request)
+    await clerk_lib.remove_user_bookmark(user_id, policy_id)

@@ -7,8 +7,9 @@ load_dotenv()
 import os
 
 # Initialize the client (automatically picks up GEMINI_API_KEY from environment)
-client = genai.Client(api_key=os.getenv("GEMINI_KEY"))
-model = "gemini-3.5-flash-lite"
+class ChatGPT:
+    client = genai.Client(api_key=os.getenv("GEMINI_KEY"))
+    model = "gemini-3.5-flash-lite"
 
 def _prompt(use_case: str) -> str:
     return (
@@ -19,15 +20,15 @@ def _prompt(use_case: str) -> str:
 
 def summary_b64(content_b64: str, use_case: str):
     content = base64.b64decode(content_b64)
-    return client.models.generate_content(
-        model=model,
+    return ChatGPT.client.models.generate_content(
+        model=ChatGPT.model,
         contents=[content, _prompt(use_case)]
     )
 
 
 def summary_raw(content: str, use_case: str):
-    return client.models.generate_content(
-        model=model,
+    return ChatGPT.client.models.generate_content(
+        model=ChatGPT.model,
         contents=[content, _prompt(use_case)]
     )
 
