@@ -1,6 +1,8 @@
 import { AdminButton } from '@/components/adminbutton';
 import Link from 'next/link';
 
+export const instant = false;
+
 export default function DemoPage() {
   return (
     <div style={{ padding: '2rem' }}>
