@@ -68,6 +68,7 @@ class Policy(BaseModel):
     identifiers: identifiers
     source: source
     data: Data | None = None
+    approved: bool | None = None
 
 
 class Summary(BaseModel):
@@ -77,6 +78,8 @@ class Summary(BaseModel):
     policy_id: PyObjectId
     usecase: str
     summary: str
+    approved: bool | None = None
+
 
 
 class Bookmark(BaseModel):

@@ -1,0 +1,105 @@
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import JSONResponse
+from fastapi.encoders import jsonable_encoder
+import requests
+import clerk_lib
+
+
+from os import environ
+from typing import Any
+
+from dotenv import load_dotenv
+from fastapi import APIRouter, HTTPException, Query
+from dao.bookmark_dao import BookmarkDAO
+from pydantic import ValidationError
+
+load_dotenv(".env")
+
+async def VerifyAdmin(request: Request):
+    httpx_request = await clerk_lib.FastAPIRequestToHttpx(request)
+    login = await clerk_lib.get_user_session(httpx_request)
+    if login == None:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    is_admin = await clerk_lib.is_user_admin(login.user_id)
+    if (not is_admin):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return login
+
+admin_router = APIRouter()
+
+
+def _raise_for_upstream_error(response: requests.Response):
+    if response.status_code >= 400:
+        raise HTTPException(
+            status_code=response.status_code,
+            detail=response.text or "Summary API request failed",
+        )
+
+
+@admin_router.get("/admin")
+async def read_root(request: Request):
+    login = await VerifyAdmin(request)
+    print(request.headers)
+    return {"message": f"Welcome to the admin panel, {login.user_id}!"}
+
+@admin_router.get("/admin/approve_policy/{policy_id}")
+async def approve_policy(request: Request, policy_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/approve{policy_id}"
+    response = requests.post(request_url)
+    return {"message": f"Policy {policy_id} approved by user {login.user_id}"}
+
+@admin_router.post("/admin/update_policy/{policy_id}")
+async def update_policy(request: Request, policy_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/update{policy_id}"
+    response = requests.put(request_url, json=request.json())
+    return {"message": f"Policy {policy_id} updated by user {login.user_id}"}
+
+@admin_router.delete("/admin/delete_policy/{policy_id}")
+async def delete_policy(request: Request, policy_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/delete{policy_id}"
+    response = requests.delete(request_url)
+    return {"message": f"Policy {policy_id} deleted by user {login.user_id}"}
+
+@admin_router.post("/admin/add_policy")
+async def add_policy(request: Request):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/policies/add"
+    response = requests.post(request_url, json=request.json())
+    return {"message": f"Policy added by user {login.user_id}"}
+
+@admin_router.get("/admin/approve_summary/{summary_id}")
+async def approve_summary(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries/approve/{summary_id}"
+    response = requests.get(request_url)
+    return {"message": f"Summary {summary_id} approved by user {login.user_id}"}
+
+
+@admin_router.post("/admin/update_summary/{summary_id}")
+async def update_summary(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries/{summary_id}"
+    response = requests.put(request_url, json=await request.json())
+    _raise_for_upstream_error(response)
+    return {"message": f"Summary {summary_id} updated by user {login.user_id}"}
+
+
+@admin_router.delete("/admin/delete_summary/{summary_id}")
+async def delete_summary(request: Request, summary_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries/{summary_id}"
+    response = requests.delete(request_url)
+    _raise_for_upstream_error(response)
+    return {"message": f"Summary {summary_id} deleted by user {login.user_id}"}
+
+
+@admin_router.post("/admin/add_summary")
+async def add_summary(request: Request):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/summaries"
+    response = requests.post(request_url, json=await request.json())
+    _raise_for_upstream_error(response)
+    return {"message": f"Summary added by user {login.user_id}"}

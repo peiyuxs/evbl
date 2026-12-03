@@ -5,3 +5,7 @@ pydantic
 python-dotenv
 uv
 fastapi[standard]
+fastapi-clerk-auth
+clerk-backend-api
+httpx
+requests
