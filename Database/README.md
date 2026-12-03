@@ -5,4 +5,6 @@ In order to launch the API server:
 2. Setup environment variables
 - There is an example .env file that you will fill out with the mongodb connection URI and rename to just `.env`
 3. Run the app with uvicorn
-- at this point you can just do `uv run fastapi dev server.py` from within Database and be ready to testcd
+- at this point you can just do `uv run fastapi dev server.py` from within Database and be ready to test
+
+To run the API route tests, run `python -m pytest` from within the Database folder.

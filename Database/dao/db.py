@@ -3,8 +3,10 @@ from pymongo import MongoClient
 db = None
 
 def ConnectMongo(uri):
+    global db
     try:
-        return MongoClient(uri)
+        db = MongoClient(uri)
+        return db
     except Exception as e:
         print(f"Error connection to {uri}:\n{e}")
         return None

@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f7f5;
+}
+
+@theme inline {
+  --color-darkest-green: #02542D;
+  --color-darker-green: #196b38;
+  --color-logo-green: #00bf63;
+  --color-lightest-green: #e7f2ea;
+  --color-background: var(--background);
+  --color-title: var(--color-darkest-green);
+  --color-button-dark: var(--color-darker-green);
+  --color-link: var(--color-darkest-green);
+  --color-button-light: var(--color-lightest-green);
+}
+
+@layer base {
+  h1 { @apply text-4xl sm:text-6xl; }
+  h2 { @apply text-3xl sm:text-5xl; }
+  h3 { @apply text-2xl sm:text-3xl; }
+}
+
+body {
+  background: var(--background);
+  color: black;
+  font-family: var(--font-inter);
+}
+
+nav, footer {
+  z-index: 10;
+  background-color: white;
+  padding: 1rem clamp(1rem, 2.5vw, 2rem);
+  box-shadow: 0 0 10px var(--color-lightest-green);
+  display: flex;
+  flex-direction: row;
+}
+
+a {
+  transition: ease 0.2s;
+}
+
+a:hover {
+  color: var(--color-button-dark);
+}
+
+button {
+  padding: 0.25rem 0.75rem 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  transition: ease 0.2s;
+}
+
+button.button-light {
+  background-color: var(--color-button-light);
+}
+
+button.button-light:hover {
+  background-color: var(--color-button-dark);
+  color: white;
+}
+
+button.button-dark {
+  background-color: var(--color-button-dark);
+  color: white;
+}
+
+button.button-dark:hover {
+  background-color: var(--color-button-light);
+  color: black;
+}
+
+@layer utilities {
+  :is(a, button, input, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-darkest-green);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 100;
+  translate: 0 calc(-100% - 1rem);
+  background: white;
+  color: var(--color-darkest-green);
+  padding: 0.75rem 1rem;
+  text-decoration: underline;
+}
+
+.skip-link:focus {
+  translate: 0;
+}
+
+.map-feature:is(:hover, :focus-visible),
+.map-pin:is(:hover, :focus-visible) > path {
+  stroke: #172b23;
+  stroke-width: 3px;
+}
+
+.map-feature:focus-visible,
+.map-pin:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-transition {
+  animation: page-enter 250ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none;
+  }
+}
