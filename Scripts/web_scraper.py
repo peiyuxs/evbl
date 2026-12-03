@@ -672,7 +672,7 @@ def format_law(law):
         "enacted_date": enacted_date,
         "review_status": "pending",
 
-        "jurisdiciton": {
+        "jurisdiction": {
             "level": "municipality",
             "state": law.get("state", ""),
             "county": law.get("county", ""),
