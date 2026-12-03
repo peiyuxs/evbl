@@ -4,6 +4,7 @@ from fastapi.encoders import jsonable_encoder
 from api.gemini_routes import convert_policy_endpoint, generate_summaries_endpoint, update_summary_endpoint
 import requests
 import clerk_lib
+from Scripts.gemini import ChatGPT
 
 
 from os import environ
@@ -160,3 +161,13 @@ async def get_users(request: Request):
         return {"users": user_list}
     except Exception as e:
         raise HTTPException(status_code=500, detail="Failed to retrieve users")
+
+@admin_router.get("/admin/change_model")
+async def change_model(request: Request, new_model: str):
+    login = await VerifyAdmin(request)
+    try:
+        # Change the model in the ChatGPT class
+        ChatGPT.model = new_model
+        return {"message": f"Model changed to {new_model} by admin {login.user_id}"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Failed to change model")
