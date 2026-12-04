@@ -157,7 +157,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                 )}
             </div>
 
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-3 pr-9">
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-3 sm:pr-9">
                 <div className="flex w-full min-w-0 flex-wrap items-start gap-2">
                     <Heading className="min-w-0 flex-1 break-words text-left text-xl font-bold text-title sm:text-2xl">
                         {displayTitle}
@@ -183,11 +183,11 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                     {policy.last_action_date && <span>Last action: {policy.last_action_date}</span>}
                 </div>
 
-                <div className="mt-auto flex flex-wrap gap-2">
+                <div className="mt-auto flex w-full flex-wrap gap-2 sm:w-auto">
                     {sourceUrl ? (
                         <a
                             aria-label={`Read ${displayTitle} (opens in a new tab)`}
-                            className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white max-sm:min-h-11 max-sm:flex-1"
                             href={sourceUrl}
                             rel="noreferrer"
                             target="_blank"
@@ -198,12 +198,12 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                             </svg>
                         </a>
                     ) : (
-                        <button className="button-light text-sm text-gray-500" disabled type="button">
+                        <button className="button-light text-sm text-gray-500 max-sm:min-h-11 max-sm:flex-1" disabled type="button">
                             Source unavailable
                         </button>
                     )}
                     {onDetails && (
-                        <button aria-label={`Details for ${displayTitle}`} className="button-dark text-sm" onClick={onDetails} type="button">
+                        <button aria-label={`Details for ${displayTitle}`} className="button-dark text-sm max-sm:min-h-11 max-sm:flex-1" onClick={onDetails} type="button">
                             Details
                         </button>
                     )}
@@ -214,7 +214,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
             <button
                 aria-label={`Bookmark ${displayTitle}`}
                 aria-pressed={isBookmarked}
-                className={`absolute right-4 top-4 min-h-8 min-w-8 p-1 ${isBookmarked ? "text-darkest-green" : "text-gray-600 hover:text-darker-green"}`}
+                className={`absolute right-4 top-4 flex min-h-8 min-w-8 items-center justify-center p-1 max-sm:right-6 max-sm:top-6 max-sm:size-11 max-sm:rounded-full! max-sm:bg-white/90 max-sm:p-0! max-sm:shadow ${isBookmarked ? "text-darkest-green" : "text-gray-600 hover:text-darker-green"}`}
                 onClick={() => {
                     if (onBookmark) {
                         onBookmark();
