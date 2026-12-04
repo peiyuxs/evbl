@@ -133,24 +133,26 @@ export default function UpdatesPage() {
         <section aria-labelledby="updates-heading" className="mx-auto max-w-7xl p-4 text-title md:p-6">
             <h1 id="updates-heading" className="sr-only">Policy updates</h1>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-                <div className="relative w-full max-w-lg md:w-5/12">
-                    <label className="sr-only" htmlFor="update-search">Search updates</label>
-                    <input
-                        className="w-full rounded-full border border-lightest-green bg-white py-2 pl-3 pr-10 text-sm placeholder:text-gray-600"
-                        id="update-search"
-                        onChange={(event) => changeSearchQuery(event.target.value)}
-                        placeholder="Search"
-                        type="search"
-                        value={searchQuery}
-                    />
-                    <button
-                        aria-label="Clear search"
-                        className="absolute inset-y-0 right-1 text-lg"
-                        onClick={() => changeSearchQuery("")}
-                        type="button"
-                    >
-                        ×
-                    </button>
+                <div className="w-full max-w-lg md:w-5/12">
+                    <label className="mb-1 block text-sm font-semibold" htmlFor="update-search">Search updates</label>
+                    <div className="relative">
+                        <input
+                            className="w-full rounded-full border border-gray-500 bg-white py-2 pl-3 pr-10 text-sm placeholder:text-gray-600"
+                            id="update-search"
+                            onChange={(event) => changeSearchQuery(event.target.value)}
+                            placeholder="Search"
+                            type="search"
+                            value={searchQuery}
+                        />
+                        <button
+                            aria-label="Clear search"
+                            className="absolute inset-y-0 right-1 text-lg"
+                            onClick={() => changeSearchQuery("")}
+                            type="button"
+                        >
+                            ×
+                        </button>
+                    </div>
                 </div>
 
                 <div aria-label="Sort updates" className="flex flex-wrap gap-2 text-sm" role="group">

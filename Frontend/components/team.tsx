@@ -29,7 +29,7 @@ export function TeamMarquee() {
               key={name}
               className={`flex ${isMoving ? "w-72 shrink-0" : "w-full max-w-72"} flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg`}
             >
-              {img && <Image src={img} alt="" className="mb-6 h-auto w-full max-w-full" />}
+              {img && <Image src={img} alt={`Portrait of ${name}`} className="mb-6 h-auto w-full max-w-full" />}
               <p className="text-lg leading-tight break-words">
                 <span className="font-semibold">{name}</span>
                 <br></br>

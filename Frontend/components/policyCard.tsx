@@ -42,6 +42,7 @@ type PolicyCardProps = {
     onDetails?: () => void;
     footerActions?: ReactNode;
     titleBadge?: ReactNode;
+    headingLevel?: "h2" | "h3";
 };
 
 function getThumbnailTitleLines(title: string) {
@@ -93,7 +94,7 @@ function getStatusLabel(status?: string | number) {
     return /^\d+$/.test(statusValue) ? "" : statusValue;
 }
 
-export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails, footerActions, titleBadge }: PolicyCardProps) {
+export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails, footerActions, titleBadge, headingLevel: Heading = "h2" }: PolicyCardProps) {
     const [localBookmark, setLocalBookmark] = useState(false);
     const isBookmarked = controlledBookmark ?? localBookmark;
     const jurisdiction = policy.jurisdiction;
@@ -158,9 +159,9 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
 
             <div className="flex min-w-0 flex-1 flex-col items-start gap-3 pr-9">
                 <div className="flex w-full min-w-0 flex-wrap items-start gap-2">
-                    <h2 className="min-w-0 flex-1 break-words text-left text-xl font-bold text-title sm:text-2xl">
+                    <Heading className="min-w-0 flex-1 break-words text-left text-xl font-bold text-title sm:text-2xl">
                         {displayTitle}
-                    </h2>
+                    </Heading>
                 </div>
 
                 {titleBadge && <div>{titleBadge}</div>}

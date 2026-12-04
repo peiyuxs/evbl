@@ -162,7 +162,7 @@ export function LatestLegislation() {
                                             inert={index !== selectedSlide}
                                             key={policy.policy_id ?? policy._id ?? policy.title}
                                         >
-                                            <PolicyCard policy={policy} />
+                                            <PolicyCard headingLevel="h3" policy={policy} />
                                         </div>
                                     ))}
                                 </div>
@@ -192,7 +192,7 @@ export function LatestLegislation() {
                         </p>
 
                         {carouselApi && carouselApi.scrollSnapList().length > 1 && (
-                            <div aria-label="Choose a legislation card" className="flex justify-center gap-2" role="group">
+                            <div aria-label="Choose a legislation card" className="flex flex-wrap justify-center gap-2" role="group">
                                 {carouselApi.scrollSnapList().map((_, index) => (
                                     <button
                                         aria-label={`Go to legislation ${index + 1}`}

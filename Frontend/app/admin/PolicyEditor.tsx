@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { PolicySchema } from "@/lib/policySchema";
 
 const policyFields = [
@@ -32,7 +32,7 @@ const sourceFields = [
 ] as const;
 
 const inputClassName =
-  "w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800";
+  "w-full rounded-lg border border-gray-500 bg-white px-3 py-2 text-sm text-gray-800";
 
 type PolicyTextField = (typeof policyFields)[number][0];
 
@@ -43,6 +43,7 @@ type PolicyEditorProps = {
 };
 
 export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
+  const summaryHelpId = useId();
   const [draft, setDraft] = useState<PolicySchema>(() => ({
     ...policy,
     jurisdiction: { ...policy.jurisdiction },
@@ -91,9 +92,13 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
 
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-gray-700">
-          Description / summary
+          Policy summary
+        </span>
+        <span className="mb-1 block text-sm text-gray-700" id={summaryHelpId}>
+          Use plain language to explain what the policy does and who it affects.
         </span>
         <textarea
+          aria-describedby={summaryHelpId}
           rows={4}
           value={draft.description}
           onChange={(event) =>

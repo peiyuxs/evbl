@@ -400,14 +400,15 @@ export function AdminDashboard() {
                   </label>
                   <label>
                     <span className="mb-1 block text-sm font-medium text-gray-700">
-                      Query
+                      Legislation search terms (required)
                     </span>
                     <input
+                      required
                       type="search"
                       value={legiScanQuery}
                       onChange={(event) => setLegiScanQuery(event.target.value)}
                       placeholder="Search legislation..."
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-600"
                     />
                   </label>
                   <button
@@ -442,7 +443,7 @@ export function AdminDashboard() {
                       value={policySearchQuery}
                       onChange={(event) => setPolicySearchQuery(event.target.value)}
                       placeholder="Search title, summary, jurisdiction..."
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-600"
                     />
                   </label>
                   <label>
@@ -520,6 +521,7 @@ export function AdminDashboard() {
                   visiblePolicies.map((policy) => (
                   <div key={policy.id} className="space-y-3">
                     <PolicyCard
+                      headingLevel="h3"
                       policy={policy}
                       titleBadge={
                         <span
@@ -611,16 +613,18 @@ export function AdminDashboard() {
                       htmlFor="new-update-title"
                       className="mb-1 block text-sm font-medium text-darkest-green"
                     >
-                      Update title
+                      Update title (required)
                     </label>
+                    <p className="mb-1 text-sm text-gray-700" id="new-update-title-help">Up to 120 characters.</p>
                     <input
                       id="new-update-title"
+                      aria-describedby="new-update-title-help"
                       type="text"
                       required
                       maxLength={120}
                       value={newUpdateTitle}
                       onChange={(event) => setNewUpdateTitle(event.target.value)}
-                      className="w-full rounded-lg border border-lightest-green bg-gray-50 px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-sm text-gray-800"
                     />
                   </div>
                   <div>
@@ -628,16 +632,18 @@ export function AdminDashboard() {
                       htmlFor="new-update-text"
                       className="mb-1 block text-sm font-medium text-darkest-green"
                     >
-                      Update text
+                      Update text (required)
                     </label>
+                    <p className="mb-1 text-sm text-gray-700" id="new-update-text-help">Up to 2,000 characters. Use short paragraphs and plain language.</p>
                     <textarea
                       id="new-update-text"
+                      aria-describedby="new-update-text-help"
                       rows={5}
                       required
                       maxLength={2000}
                       value={newUpdateText}
                       onChange={(event) => setNewUpdateText(event.target.value)}
-                      className="w-full rounded-lg border border-lightest-green bg-gray-50 px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-sm text-gray-800"
                     />
                   </div>
                   {updateError && (

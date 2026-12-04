@@ -78,14 +78,14 @@ export function NavBar() {
     }, [pathname]);
 
     return (
-        <nav aria-label="Primary" className="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <nav aria-label="Primary" className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <div className="flex shrink-0">
-                    <Link aria-label="EVBL Index home" href="/">
-                        <Image src="/evbl_logo.png" alt="" width={80} height={80} className="w-20 h-auto" />
+                    <Link href="/">
+                        <Image src="/evbl_logo.png" alt="Electric Vehicle Battery Lifecycle Index home" width={80} height={80} className="w-20 h-auto" />
                     </Link>
                 </div>
 
-                <div className="flex flex-1 flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     {navItems.map(({ label, href }) => {
                         const sectionId = href.startsWith('/#') ? href.slice(2) : null;
                         const isActive = sectionId
