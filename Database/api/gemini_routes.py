@@ -1,9 +1,9 @@
 from os import environ
 
-from Scripts.gemini import convert_policy, upload_summary, generate_summaries
+from Scripts.gemini import ChatGPT, convert_policy, upload_summary, generate_summaries
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request
-from summary_routes import get_summary, update_summary
+from .summary_routes import get_summary, update_summary
 
 load_dotenv(".env")
 
@@ -59,5 +59,14 @@ async def update_summary_endpoint(request: Request) -> dict[str, bool]:
     try:
         updated_summary = update_summary(summary_id, new_summary)
         return updated_summary
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@gemini_router.get("/gemini/list_models")
+async def list_models_endpoint(request: Request) -> dict[str, list[str]]:
+    """List available Gemini models."""
+    try:
+        models = ChatGPT.client.models.list()
+        return {"models": [model.name for model in models]}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

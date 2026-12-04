@@ -12,6 +12,7 @@ node_modules./
 
 # testing
 /coverage
+/app/adminTest/
 
 # next.js
 /.next/

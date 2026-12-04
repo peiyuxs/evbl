@@ -18,7 +18,7 @@ export function TeamMarquee() {
     { name: "Anish Patel", img: teamHeadshots.anish, title: "PhD Student" },
   ];
   return (
-    <Marquee label="team">
+    <Marquee label="team" title="Our Team">
       {(isMoving) => (
         <ul
           className={`flex ${isMoving ? "w-max flex-nowrap px-3" : "w-full flex-wrap"} justify-center gap-6`}

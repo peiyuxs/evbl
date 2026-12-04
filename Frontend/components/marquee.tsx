@@ -16,9 +16,11 @@ const getReducedMotion = () =>
 export function Marquee({
     children,
     label,
+    title,
 }: {
     children: (isMoving: boolean, isAccessible: boolean) => ReactNode;
     label: string;
+    title: string;
 }) {
     const trackId = useId();
     const [paused, setPaused] = useState(false);
@@ -34,19 +36,22 @@ export function Marquee({
 
     return (
         <div className="w-full min-w-0">
-            <button
-                aria-controls={trackId}
-                className="button-light mx-auto mb-4 hidden min-h-10 motion-safe:block"
-                onClick={() => setPaused((value) => !value)}
-                type="button"
-            >
-                {paused ? "Resume" : "Pause"} {label} scrolling
-            </button>
+            <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-4">
+                <h2 className="font-bold text-left text-title">{title}</h2>
+                <button
+                    aria-controls={trackId}
+                    className="button-light ml-auto hidden min-h-10 shrink-0 motion-safe:block"
+                    onClick={() => setPaused((value) => !value)}
+                    type="button"
+                >
+                    {paused ? "Resume" : "Pause"} {label} scrolling
+                </button>
+            </div>
             <div id={trackId}>
                 <div aria-hidden="true">
                     <div className={isMoving ? undefined : "hidden"}>
                         <div
-                            className="mx-auto max-w-4xl"
+                            className="w-full"
                             onMouseEnter={() => {
                                 if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
                                     setHoverPaused(true);

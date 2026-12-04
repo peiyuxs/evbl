@@ -14,7 +14,7 @@ export default function Home() {
       </section>
       <Map />
       <LatestLegislation />
-      <section className="bg-white flex h-fit flex-col p-10 gap-5 items-center justify-center text-center" id="objectives">
+      <section className="scroll-mt-28 bg-white flex h-fit flex-col p-10 gap-5 justify-center" id="objectives">
         <h2 className="font-bold text-title">
           Our Objectives
         </h2>
@@ -37,8 +37,7 @@ export default function Home() {
         </p>
         <Objectives />
       </section>
-      <section className="flex flex-col items-center gap-8 px-4 py-12 text-center" id="partners">
-        <h2 className="font-bold text-title">Partners</h2>
+      <section className="scroll-mt-28 flex flex-col gap-8 px-4 py-12" id="partners">
         <PartnersMarquee />
       </section>
     </div>
