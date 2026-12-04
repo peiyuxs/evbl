@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 from bson.errors import InvalidId
 from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer, WithJsonSchema
@@ -46,6 +46,12 @@ class source(BaseModel):
     source_type: str
     source_url: str
 
+class AIReview(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    decision: Literal["relevant", "irrelevant", "uncertain"]
+    reason: str
+
 class Data(BaseModel):
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
@@ -57,16 +63,19 @@ class Policy(BaseModel):
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
     policy_id: PyObjectId | None = None
+    source_key: str | None = None
     doc_type: str
     title: str
     description: str
     status: str
-    last_action_date: str
-    effective_date: str
-    enacted_date: str
+    last_action_date: str | None = None
+    effective_date: str | None = None
+    enacted_date: str | None = None
     jurisdiction: jurisdiction
     identifiers: identifiers
     source: source
+    ai_review: AIReview | None = None
+    review_status: str | None = None
     data: Data | None = None
     approved: bool | None = None
 
