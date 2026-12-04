@@ -5,8 +5,8 @@ from clerk_backend_api.security.types import SessionAuthObjectV1
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 from schema import database_models
-from policy_routes import get_policy, search_policies
-from summary_routes import get_summaries_by_policy
+from api.policy_routes import get_policy, search_policies
+from api.summary_routes import get_summaries_by_policy
 
 import clerk_lib
 
@@ -65,7 +65,7 @@ async def remove_bookmark(policy_id: str, request: Request) -> None:
 @bookmark_router.get("/bookmarks/policies")
 async def list_user_bookmarks_full(request: Request) -> list[database_models.Policy]:
     user_id = await _get_authenticated_user_id(request)
-    bookmarks = clerk_lib.get_user_bookmarks(user_id)
+    bookmarks = await clerk_lib.get_user_bookmarks(user_id)
     policies = []
     for bookmark in bookmarks:
         policies.append(get_policy(bookmark))
@@ -74,7 +74,7 @@ async def list_user_bookmarks_full(request: Request) -> list[database_models.Pol
 @bookmark_router.get("/bookmarks/summaries")
 async def list_user_bookmarks_full(request: Request) -> list[database_models.Policy]:
     user_id = await _get_authenticated_user_id(request)
-    bookmarks = clerk_lib.get_user_bookmarks(user_id)
+    bookmarks = await clerk_lib.get_user_bookmarks(user_id)
     summaries = []
     for bookmark in bookmarks:
         summaries.append(get_summaries_by_policy(bookmark))
@@ -86,7 +86,7 @@ async def search_user_bookmarks_full(
     search_criteria: dict,
 ) -> list[database_models.Policy]:
     user_id = await _get_authenticated_user_id(request)
-    bookmarks = clerk_lib.get_user_bookmarks(user_id)
+    bookmarks = await clerk_lib.get_user_bookmarks(user_id)
     policies = []
     search_criteria["policy_id"] = {"$in": bookmarks}
     for bookmark in bookmarks:
@@ -99,7 +99,7 @@ async def search_user_bookmarks_full(
     search_criteria: dict,
 ) -> list[database_models.Policy]:
     user_id = await _get_authenticated_user_id(request)
-    bookmarks = clerk_lib.get_user_bookmarks(user_id)
+    bookmarks = await clerk_lib.get_user_bookmarks(user_id)
     policies = []
     search_criteria["policy_id"] = {"$in": bookmarks}
     for bookmark in bookmarks:
