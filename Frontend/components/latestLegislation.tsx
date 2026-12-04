@@ -107,22 +107,22 @@ export function LatestLegislation() {
         >
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
                 <h2
-                    className="text-center text-4xl font-bold text-title sm:text-6xl"
+                    className="text-left text-4xl font-bold text-title sm:text-6xl"
                     id="latest-legislation-title"
                 >
                     Latest Legislation
                 </h2>
 
                 {isLoading && (
-                    <p aria-live="polite" className="text-center" role="status">
+                    <p aria-live="polite" role="status">
                         Loading latest legislation...
                     </p>
                 )}
                 {!isLoading && errorMessage && (
-                    <p className="text-center" role="alert">{errorMessage}</p>
+                    <p role="alert">{errorMessage}</p>
                 )}
                 {!isLoading && !errorMessage && legislation.length === 0 && (
-                    <p className="text-center">
+                    <p>
                         No legislation is available yet.
                     </p>
                 )}

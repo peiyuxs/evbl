@@ -304,7 +304,7 @@ export function AdminDashboard() {
     <div className="min-h-[calc(100vh-12rem)] bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8">
-          <h1 className="text-title">Admin Dashboard</h1>
+          <h1 className="text-title font-semibold">Admin Dashboard</h1>
           <p className="mt-3 max-w-2xl text-gray-600">
             Manage site data and review usage statistics.
           </p>
