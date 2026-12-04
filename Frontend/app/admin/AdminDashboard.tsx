@@ -526,20 +526,20 @@ export function AdminDashboard() {
             aria-label="Admin sections"
             className="h-fit rounded-xl border border-lightest-green bg-white p-4 shadow-sm"
           >
-            <div className="mb-4 border-b border-lightest-green px-2 pb-4">
+            <div className="mb-4 hidden border-b border-lightest-green px-2 pb-4 md:block">
               <p className="font-semibold text-darkest-green">Control Panel</p>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-6 max-md:flex max-md:flex-wrap max-md:gap-x-8 max-md:gap-y-4 max-md:space-y-0">
               {navigationGroups.map((group) => (
                 <section key={group.title} aria-labelledby={`group-${group.title}`}>
                   <h2
                     id={`group-${group.title}`}
-                    className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-500"
+                    className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-600"
                   >
                     {group.title}
                   </h2>
-                  <ul className="space-y-1">
+                  <ul className="space-y-1 max-md:flex max-md:flex-wrap max-md:gap-2 max-md:space-y-0">
                     {group.items.map((item) => {
                       const isActive = item === activeSection;
 
@@ -549,7 +549,7 @@ export function AdminDashboard() {
                             type="button"
                             aria-current={isActive ? "page" : undefined}
                             onClick={() => setActiveSection(item)}
-                            className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium ${
+                            className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium max-md:min-h-11 max-md:w-auto ${
                               isActive
                                 ? "bg-lightest-green text-darkest-green"
                                 : "bg-transparent text-gray-700 hover:bg-gray-50"
@@ -568,7 +568,7 @@ export function AdminDashboard() {
 
           <section
             aria-labelledby="section-heading"
-            className="min-h-80 rounded-xl border border-lightest-green bg-white p-6 shadow-sm sm:p-8"
+            className="min-h-80 rounded-xl border border-lightest-green bg-white p-4 shadow-sm sm:p-8"
           >
             <div className="border-b border-lightest-green pb-5">
               <p className="text-sm font-medium text-darker-green">
@@ -586,7 +586,7 @@ export function AdminDashboard() {
             {activeSection === "Policies" ? (
               <div className="space-y-5 pt-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-600">
                     Search LegiScan to import new policies, or review, edit,
                     approve, and delete stored policies.
                   </p>
@@ -613,7 +613,7 @@ export function AdminDashboard() {
                       onChange={(event) =>
                         setLegiScanState(event.target.value as LegiScanState)
                       }
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm"
                     >
                       <option value="NJ">New Jersey (NJ)</option>
                       <option value="CA">California (CA)</option>
@@ -629,7 +629,7 @@ export function AdminDashboard() {
                       value={legiScanQuery}
                       onChange={(event) => setLegiScanQuery(event.target.value)}
                       placeholder="Search legislation..."
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-600"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm placeholder:text-gray-600"
                     />
                   </label>
                   <button
@@ -664,7 +664,7 @@ export function AdminDashboard() {
                       value={policySearchQuery}
                       onChange={(event) => setPolicySearchQuery(event.target.value)}
                       placeholder="Search title, summary, jurisdiction..."
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800 placeholder:text-gray-600"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm placeholder:text-gray-600"
                     />
                   </label>
                   <label>
@@ -676,7 +676,7 @@ export function AdminDashboard() {
                       onChange={(event) =>
                         setReviewFilter(event.target.value as ReviewFilter)
                       }
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm"
                     >
                       <option value="all">All statuses</option>
                       <option value="pending">Pending</option>
@@ -692,7 +692,7 @@ export function AdminDashboard() {
                       onChange={(event) =>
                         setJurisdictionFilter(event.target.value)
                       }
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm"
                     >
                       <option value="all">All jurisdictions</option>
                       {jurisdictions.map((jurisdiction) => (
@@ -711,7 +711,7 @@ export function AdminDashboard() {
                       onChange={(event) =>
                         setSortOrder(event.target.value as PolicySortOrder)
                       }
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm"
                     >
                       <option value="newest">Newest first</option>
                       <option value="oldest">Oldest first</option>
@@ -724,7 +724,7 @@ export function AdminDashboard() {
                     <select
                       value={stageFilter}
                       onChange={(event) => setStageFilter(event.target.value)}
-                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-base text-gray-800 md:text-sm"
                     >
                       <option value="all">All stages</option>
                       {legislativeStages.map((stage) => (
@@ -735,7 +735,7 @@ export function AdminDashboard() {
                     </select>
                   </label>
                 </div>
-                <p className="text-sm text-gray-500" aria-live="polite">
+                <p className="text-sm text-gray-600" aria-live="polite">
                   {isLoadingPolicies
                     ? "Loading policies from backend..."
                     : `Showing ${visiblePolicies.length} of ${policies.length} policies`}
@@ -884,7 +884,7 @@ export function AdminDashboard() {
               </div>
             ) : activeSection === "Updates" ? (
               <div className="space-y-5 pt-6">
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-gray-600">
                   Create an update to display in the public Updates feed. Updates
                   are saved in this browser only; no backend is connected.
                 </p>
@@ -908,7 +908,7 @@ export function AdminDashboard() {
                       maxLength={120}
                       value={newUpdateTitle}
                       onChange={(event) => setNewUpdateTitle(event.target.value)}
-                      className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-base text-gray-800 md:text-sm"
                     />
                   </div>
                   <div>
@@ -927,7 +927,7 @@ export function AdminDashboard() {
                       maxLength={2000}
                       value={newUpdateText}
                       onChange={(event) => setNewUpdateText(event.target.value)}
-                      className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-sm text-gray-800"
+                      className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-base text-gray-800 md:text-sm"
                     />
                   </div>
                   {updateError && (
@@ -955,7 +955,7 @@ export function AdminDashboard() {
                   <p className="font-medium text-gray-800">
                     {activeSection} tools will appear here
                   </p>
-                  <p className="mt-2 max-w-md text-sm text-gray-500">
+                  <p className="mt-2 max-w-md text-sm text-gray-600">
                     This section is ready to be connected to its management
                     interface and data.
                   </p>

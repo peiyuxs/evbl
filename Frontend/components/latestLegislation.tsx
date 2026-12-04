@@ -13,6 +13,10 @@ type Legislation = PolicyCardData & {
 
 const latestLegislationUrl = "/api/latest-legistlation";
 
+// Phone-only prev/next buttons (the big side arrows are hidden below `sm`).
+// `p-0!` beats the unlayered global `button { padding }` rule.
+const mobileArrowClass = "inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-lightest-green p-0! text-darker-green sm:hidden";
+
 export function LatestLegislation() {
     const [legislation, setLegislation] = useState<Legislation[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -110,7 +114,7 @@ export function LatestLegislation() {
         >
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
                 <h2
-                    className="text-left text-4xl font-bold text-title sm:text-6xl"
+                    className="text-left font-bold text-title"
                     id="latest-legislation-title"
                 >
                     Latest Legislation
@@ -140,7 +144,7 @@ export function LatestLegislation() {
                         <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
                             <button
                                 aria-label="Previous legislation"
-                                className="shrink-0 bg-transparent p-1 text-darker-green hover:text-darkest-green"
+                                className="hidden shrink-0 bg-transparent p-1 text-darker-green hover:text-darkest-green sm:block"
                                 onClick={() => carouselApi?.scrollPrev()}
                                 type="button"
                             >
@@ -187,7 +191,7 @@ export function LatestLegislation() {
 
                             <button
                                 aria-label="Next legislation"
-                                className="shrink-0 bg-transparent p-1 text-darker-green hover:text-darkest-green"
+                                className="hidden shrink-0 bg-transparent p-1 text-darker-green hover:text-darkest-green sm:block"
                                 onClick={() => carouselApi?.scrollNext()}
                                 type="button"
                             >
@@ -209,21 +213,45 @@ export function LatestLegislation() {
                         </p>
 
                         {carouselApi && carouselApi.scrollSnapList().length > 1 && (
-                            <div aria-label="Choose a legislation card" className="flex flex-wrap justify-center gap-2" role="group">
-                                {carouselApi.scrollSnapList().map((_, index) => (
-                                    <button
-                                        aria-label={`Go to legislation ${index + 1}`}
-                                        aria-pressed={selectedSlide === index}
-                                        className={`size-6 rounded-full border border-darker-green transition-colors ${
-                                            selectedSlide === index
-                                                ? "bg-darker-green"
-                                                : "bg-lightest-green hover:bg-darker-green"
-                                        }`}
-                                        key={index}
-                                        onClick={() => carouselApi.scrollTo(index)}
-                                        type="button"
-                                    />
-                                ))}
+                            <div className="flex items-center justify-center gap-3">
+                                <button
+                                    aria-label="Previous legislation"
+                                    className={mobileArrowClass}
+                                    onClick={() => carouselApi.scrollPrev()}
+                                    type="button"
+                                >
+                                    <svg aria-hidden="true" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                                    </svg>
+                                </button>
+
+                                <div aria-label="Choose a legislation card" className="flex flex-wrap justify-center gap-2" role="group">
+                                    {carouselApi.scrollSnapList().map((_, index) => (
+                                        <button
+                                            aria-label={`Go to legislation ${index + 1}`}
+                                            aria-pressed={selectedSlide === index}
+                                            className={`size-6 rounded-full border border-darker-green transition-colors ${
+                                                selectedSlide === index
+                                                    ? "bg-darker-green"
+                                                    : "bg-lightest-green hover:bg-darker-green"
+                                            }`}
+                                            key={index}
+                                            onClick={() => carouselApi.scrollTo(index)}
+                                            type="button"
+                                        />
+                                    ))}
+                                </div>
+
+                                <button
+                                    aria-label="Next legislation"
+                                    className={mobileArrowClass}
+                                    onClick={() => carouselApi.scrollNext()}
+                                    type="button"
+                                >
+                                    <svg aria-hidden="true" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                                    </svg>
+                                </button>
                             </div>
                         )}
                     </div>

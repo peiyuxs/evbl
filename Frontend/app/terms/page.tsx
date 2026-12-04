@@ -8,7 +8,7 @@ export default function TermsPage() {
     return (
         <section className="mx-auto max-w-3xl space-y-4 px-4 py-12">
             <h1 className="font-bold text-title">Terms of Service</h1>
-            <p className="text-sm text-gray-500">Last updated: December 2026</p>
+            <p className="text-sm text-gray-600">Last updated: December 2026</p>
 
             <p>
                 Welcome to the Electric Vehicle Battery Lifecycle Index (&quot;the Service&quot;). By accessing or using
