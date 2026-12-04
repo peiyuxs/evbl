@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAdminUpdates, type AdminUpdate } from "@/lib/adminUpdates";
+import { useBookmarks } from "@/lib/useBookmarks";
 
 const updates = [
     {
@@ -77,7 +78,7 @@ export default function UpdatesPage() {
     const [searchQuery, setSearchQuery] = useState("");
     const [sort, setSort] = useState<SortOption>("New");
     const [activePage, setActivePage] = useState(1);
-    const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+    const { bookmarkedIds, bookmarkError, toggleBookmark } = useBookmarks();
     const [readCounts, setReadCounts] = useState<Record<string, number>>({});
     const [selectedUpdate, setSelectedUpdate] = useState<Update | null>(null);
     const detailsDialog = useRef<HTMLDialogElement>(null);
@@ -110,14 +111,6 @@ export default function UpdatesPage() {
     function changeSearchQuery(value: string) {
         setSearchQuery(value);
         setActivePage(1);
-    }
-
-    function toggleBookmark(id: string) {
-        setBookmarkedIds((currentIds) =>
-            currentIds.includes(id)
-                ? currentIds.filter((currentId) => currentId !== id)
-                : [...currentIds, id],
-        );
     }
 
     useEffect(() => {
@@ -184,6 +177,11 @@ export default function UpdatesPage() {
                     Locally saved admin updates could not be loaded from this browser.
                 </p>
             )}
+            {bookmarkError && (
+                <p className="mb-3 text-sm text-red-700" role="alert">
+                    {bookmarkError}
+                </p>
+            )}
 
             <ul className="space-y-2">
                 {visibleUpdates.map((update) => {
@@ -210,7 +208,7 @@ export default function UpdatesPage() {
                                             aria-label={`Bookmark ${update.title}`}
                                             aria-pressed={isBookmarked}
                                             className="shrink-0 hover:text-darker-green max-md:min-h-11"
-                                            onClick={() => toggleBookmark(update.id)}
+                                            onClick={() => void toggleBookmark(update.id)}
                                             type="button"
                                         >
                                             <svg

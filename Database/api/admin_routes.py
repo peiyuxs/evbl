@@ -145,9 +145,11 @@ async def update_summary_endpoint_admin(request: Request, summary_id: str):
 
 @admin_router.get("/admin/change_permissions/{user_id}/{new_permission_level}", tags=["User Management"])
 async def change_permissions(request: Request, user_id: str, new_permission_level: int):
-    login = await GetUserSession(request)
+    login = await VerifyAdmin(request)
     caller_id = _get_session_user_id(login)
-    if (await clerk_lib.user_auth_level(caller_id)) >= new_permission_level:
+    if new_permission_level < 0:
+        raise HTTPException(status_code=400, detail="Permission level must be non-negative")
+    if new_permission_level > (await clerk_lib.user_auth_level(caller_id)):
         raise HTTPException(status_code=403, detail="Cannot change permissions to a level higher than your own")
     try:
         await clerk_lib.change_user_auth_level(user_id, new_permission_level)
