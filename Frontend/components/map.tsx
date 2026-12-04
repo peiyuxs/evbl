@@ -11,6 +11,7 @@ import {
     type PointerEvent,
     type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import {
     createMapProjection,
     getFeatureCenter,
@@ -69,8 +70,9 @@ const localHeatBins = [
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkest-green";
 
 const styles = {
-    mapApp: "relative box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
-    mobileMapApp: "box-border relative flex h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-background text-gray-800",
+    mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
+    // Positioning (relative vs fixed) and height are chosen in the mobile <section> so the two never conflict.
+    mobileMapApp: "box-border flex w-full min-w-0 flex-col overflow-hidden bg-background text-gray-800",
     // No padding on the scroll container itself so sticky children sit flush at the top. Sections add their own px-5.
     sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto scroll-pt-40 rounded-xl border border-lightest-green bg-white shadow-sm md:w-80 lg:w-96",
     mobileSheet: "relative z-20 -mt-3 flex min-h-0 flex-1 flex-col rounded-t-2xl border-t border-lightest-green bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.08)] transition-[max-height] duration-200 ease-out motion-reduce:transition-none",
@@ -98,13 +100,13 @@ const styles = {
     mobileMapStage: "relative w-full shrink-0 overflow-hidden bg-background transition-[height] duration-200 ease-out motion-reduce:transition-none",
     mapSvg: "block h-full min-h-80 w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     mobileMapSvg: "block h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
-    availableArea: "map-feature cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
+    availableArea: "cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
     unavailableArea: "cursor-default fill-gray-200 stroke-gray-500 stroke-[0.75] outline-none focus:outline-none focus-visible:outline-none",
     outerBoundary: "pointer-events-none fill-none stroke-black stroke-[1.25]",
-    townArea: "map-feature cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
+    townArea: "cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
     backButton: `inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-darker-green bg-white/95 px-3 py-1.5 text-sm font-semibold text-darker-green shadow-sm backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`,
     controlGroup: "absolute right-3 top-3 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md sm:right-4 sm:top-4",
-    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex max-h-[calc(100%-4rem)] flex-col divide-y divide-lightest-green overflow-y-auto rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
+    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
     controlButton: "rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     squareControl: "h-11 w-11 px-0 py-0 text-xl sm:h-10 sm:w-auto",
     resetControl: "h-11 min-w-14 px-2.5 py-0 text-xs sm:h-10 sm:min-w-20 sm:px-3 sm:text-sm",
@@ -715,7 +717,7 @@ function Tabs<T extends string>({
     }
 
     return (
-        <div aria-label={label} className="flex flex-wrap gap-1 rounded-lg bg-background p-1" onKeyDown={handleKeyDown} role="tablist">
+        <div aria-label={label} className="flex gap-1 rounded-lg bg-background p-1" onKeyDown={handleKeyDown} role="tablist">
             {options.map((option) => {
                 const selected = option.value === value;
                 return (
@@ -1117,19 +1119,31 @@ export function Map() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [areaTooltip, isHelpOpen, isMobileLegendOpen, openPinKey, isMobileMapFullscreen, isFullscreenListOpen]);
 
-    // While the mobile map is full screen, stop the page behind it from scrolling.
+    // While the mobile map is full screen, freeze the page behind it.
+    // `overflow: hidden` alone is unreliable on iOS Safari, so the body is pinned in place
+    // and the scroll position is restored when fullscreen ends.
     useEffect(() => {
         if (!isMobileMapFullscreen) {
             return;
         }
-        const html = document.documentElement;
-        const previousHtmlOverflow = html.style.overflow;
-        const previousBodyOverflow = document.body.style.overflow;
-        html.style.overflow = "hidden";
-        document.body.style.overflow = "hidden";
+        const scrollY = window.scrollY;
+        const body = document.body;
+        const previous = {
+            position: body.style.position,
+            top: body.style.top,
+            width: body.style.width,
+            overflow: body.style.overflow,
+        };
+        body.style.position = "fixed";
+        body.style.top = `-${scrollY}px`;
+        body.style.width = "100%";
+        body.style.overflow = "hidden";
         return () => {
-            html.style.overflow = previousHtmlOverflow;
-            document.body.style.overflow = previousBodyOverflow;
+            body.style.position = previous.position;
+            body.style.top = previous.top;
+            body.style.width = previous.width;
+            body.style.overflow = previous.overflow;
+            window.scrollTo(0, scrollY);
         };
     }, [isMobileMapFullscreen]);
 
@@ -1142,33 +1156,31 @@ export function Map() {
 
     useEffect(() => {
         function updateFullscreenState() {
-            const active = document.fullscreenElement === mapAppRef.current;
-            setIsFullscreen(active);
-            if (!active) {
+            const fullscreenElement = document.fullscreenElement;
+            // Desktop: the map section itself is the native fullscreen element.
+            setIsFullscreen(fullscreenElement === mapAppRef.current);
+            // Mobile: the map is a portaled overlay, and native fullscreen (where the browser supports it)
+            // is requested on <html> so the overlay can re-mount without dropping it. Only leaving native
+            // fullscreen entirely (back gesture, system exit) should close the overlay; entering it must not.
+            if (!fullscreenElement) {
                 setIsMobileMapFullscreen(false);
+                setIsFullscreenListOpen(false);
             }
         }
         document.addEventListener("fullscreenchange", updateFullscreenState);
         return () => document.removeEventListener("fullscreenchange", updateFullscreenState);
     }, []);
 
+    // Re-attaches when the SVG is remounted (switching mobile/desktop, or entering/leaving the portaled fullscreen view).
     useEffect(() => {
-        const svg = mapSvgRef.current;
-        if (!svg) {
-            return;
-        }
-
-        function handleWheel(event: WheelEvent) {
-            if (!event.ctrlKey && !event.metaKey) {
-                return;
+        if (!isMobile && isMobileMapFullscreen) {
+            setIsMobileMapFullscreen(false);
+            setIsFullscreenListOpen(false);
+            if (document.fullscreenElement === document.documentElement) {
+                void document.exitFullscreen().catch(() => {});
             }
-            event.preventDefault();
-            zoomMap(event.deltaY < 0 ? 1.12 : 1 / 1.12, event.clientX, event.clientY);
         }
-
-        svg.addEventListener("wheel", handleWheel, { passive: false });
-        return () => svg.removeEventListener("wheel", handleWheel);
-    }, [isMobile]);
+    }, [isMobile, isMobileMapFullscreen]);
 
     // Reset "show more" whenever the (debounced) policy search changes
     useEffect(() => {
@@ -1626,10 +1638,10 @@ export function Map() {
     const mapTextSummary = level === "states"
         ? statesWithPolicies.length === 0
             ? "No states have policies in the database yet."
-            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policies in the database. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 database policies. New Jersey and California may still be selected to explore local boundaries. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
+            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policies in the database. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 policies and cannot be selected. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
         : `${mapAriaLabel} The side panel lists the same places and policies as text.`;
 
-    const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, using the Pan controls, or pressing the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
+    const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, with the arrow buttons, or with the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
 
     const sortLabel = sortMode === "count" ? "most policies first" : "A to Z";
     let resultsAnnouncement = "";
@@ -2276,6 +2288,12 @@ export function Map() {
         });
     }
 
+    // Mobile "fullscreen" is a fixed, portaled overlay that covers the whole viewport no matter where the page is
+    // scrolled (the page behind it is frozen while it is open). On browsers that support the Fullscreen API
+    // (Android Chrome, iPadOS), the browser's own fullscreen is requested on <html> as well, so the address bar
+    // and system UI hide too. It is deliberately NOT requested on the map section: that element is re-mounted into
+    // document.body when this turns on, so a request on the old element would be dropped mid-toggle. iPhone Safari
+    // has no Fullscreen API for regular elements, so there the overlay (sized with 100dvh) is the full screen view.
     async function toggleMobileMapFullscreen() {
         if (isMobileMapFullscreen) {
             await exitMobileMapFullscreen();
@@ -2283,11 +2301,13 @@ export function Map() {
         }
         setIsMobileMapFullscreen(true);
         setScreenReaderAnnouncement("Map expanded to full screen.");
-        if (mapAppRef.current?.requestFullscreen && !document.fullscreenElement) {
+        // Must be called synchronously from the tap so the browser accepts it as a user gesture.
+        const root = document.documentElement;
+        if (document.fullscreenEnabled && typeof root.requestFullscreen === "function") {
             try {
-                await mapAppRef.current.requestFullscreen();
+                await root.requestFullscreen({ navigationUI: "hide" });
             } catch {
-                // iOS Safari does not support Element.requestFullscreen(); the 100dvh view still gives full screen.
+                // Native fullscreen was refused; the overlay already fills the viewport, so nothing else to do.
             }
         }
     }
@@ -2523,7 +2543,7 @@ export function Map() {
                                 aria-expanded={isOpen}
                                 aria-haspopup="dialog"
                                 aria-label={`${pin.title}. ${pin.placeName}${pin.isDemo ? ". Demo sample, fictional" : ""}. Activate to open summary`}
-                                className="map-pin cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+                                className="cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
                                 data-pin-key={pin.key}
                                 key={pin.key}
                                 onBlur={() => {
@@ -2583,7 +2603,7 @@ export function Map() {
     const captionText = (
         <>
             {level === "states"
-                ? "Select a state on the map or browse policy counts in the States list."
+                ? "Select any shaded state to view its MongoDB policy records."
                 : level === "counties"
                     ? hasLocalBoundaries
                         ? showDemo
@@ -2617,7 +2637,7 @@ export function Map() {
                         ))}
                     </ul>
                     <p className="mt-2">
-                        Use the States list to read exact policy counts for each state.
+                        {isMobile ? "Tap any green state to view its MongoDB policy count and records." : "Hover over or focus a state to see its MongoDB policy count."}
                     </p>
                 </>
             ) : level === "municipalities" ? (
@@ -2693,7 +2713,7 @@ export function Map() {
                         {showDemo
                             ? "County fill uses database policies plus fictional demo samples to preview the count bands. "
                             : "County fill uses database policies only. "}
-                        The Counties list shows the exact counts for each county.
+                        Pin color and size show database policy counts.
                     </p>
                 </>
             )}
@@ -3599,10 +3619,14 @@ export function Map() {
                     ? "h-[24dvh]"
                     : "h-[50dvh]";
 
-        return (
+        const mobileView = (
             <section
                 aria-label="Explore Policies by Place"
-                className={`${styles.mobileMapApp} ${isMobileMapFullscreen ? "fixed inset-0 z-[100] h-[100dvh] w-screen overscroll-none" : ""}`}
+                className={`${styles.mobileMapApp} ${
+                    isMobileMapFullscreen
+                        ? "fixed inset-0 z-[100] h-[100dvh] overscroll-none"
+                        : "relative h-[100dvh]"
+                }`}
                 ref={mapAppRef}
             >
                 <div aria-atomic="true" aria-live="polite" className="sr-only">
@@ -3613,20 +3637,6 @@ export function Map() {
                 </div>
                 <p className="sr-only" id="map-text-summary">{mapTextSummary}</p>
                 <p className="sr-only" id="map-keyboard-instructions">{keyboardInstructions}</p>
-                <button
-                    className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:text-darkest-green"
-                    onClick={() => {
-                        if (isMobileMapFullscreen) {
-                            openFullscreenList();
-                        } else {
-                            setMobileSheetSnap("full");
-                            window.requestAnimationFrame(() => sidebarRef.current?.focus());
-                        }
-                    }}
-                    type="button"
-                >
-                    Skip map and go to the places and policies list
-                </button>
 
                 {/* Top Interactive Map Viewport */}
                 <div
@@ -3709,18 +3719,18 @@ export function Map() {
                         aria-label="Map controls"
                         className={styles.mobileControlGroup}
                         role="group"
+                        style={isMobileMapFullscreen ? { maxHeight: "calc(100dvh - 5.5rem)", overflowY: "auto" } : undefined}
                     >
                         <button aria-label="Zoom in" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1.4)} type="button">+</button>
                         <button aria-label="Zoom out" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1 / 1.4)} type="button">−</button>
-                        <details>
-                            <summary className="cursor-pointer px-2 py-2 text-xs font-semibold text-darkest-green focus-visible:outline-offset-[-2px]">Pan</summary>
-                            <div className="grid grid-cols-2" aria-label="Pan map" role="group">
+                        {isMobileMapFullscreen && (
+                            <>
                                 <button aria-label="Pan up" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, -1)} type="button">↑</button>
                                 <button aria-label="Pan down" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, 1)} type="button">↓</button>
                                 <button aria-label="Pan left" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(-1, 0)} type="button">←</button>
                                 <button aria-label="Pan right" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(1, 0)} type="button">→</button>
-                            </div>
-                        </details>
+                            </>
+                        )}
                         <button className={`${styles.controlButton} ${styles.resetControl}`} onClick={resetView} type="button">Reset</button>
                         <button
                             aria-label={isMobileMapFullscreen ? "Exit fullscreen map" : "View map fullscreen"}
@@ -3816,7 +3826,11 @@ export function Map() {
                             : `${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
                         id="map-sidebar"
                         ref={sidebarRef}
-                        style={isMobileMapFullscreen ? { height: `${fullscreenListHeight ?? Math.round(window.innerHeight * 0.5)}px` } : undefined}
+                        style={
+                            isMobileMapFullscreen
+                                ? { height: fullscreenListHeight !== null ? `${fullscreenListHeight}px` : "50dvh" }
+                                : undefined
+                        }
                         tabIndex={-1}
                     >
                         {isMobileMapFullscreen ? (
@@ -3897,6 +3911,19 @@ export function Map() {
                 {renderPolicyPopup()}
             </section>
         );
+
+        // In fullscreen, render the section straight into <body> so no ancestor (transform, filter,
+        // backdrop-filter, contain...) can trap `position: fixed`. The spacer keeps the page layout
+        // from collapsing while the section is out of the normal flow.
+        if (isMobileMapFullscreen) {
+            return (
+                <>
+                    <div aria-hidden="true" className="h-[100dvh]" />
+                    {createPortal(mobileView, document.body)}
+                </>
+            );
+        }
+        return mobileView;
     }
 
     /* ---------- Desktop Viewport Layout (>= 768px) ---------- */
@@ -3921,11 +3948,7 @@ export function Map() {
                 href="#map-sidebar"
                 onClick={(event) => {
                     event.preventDefault();
-                    if (isSidebarCollapsed) {
-                        setSidebarCollapsed(false);
-                    } else {
-                        sidebarRef.current?.focus();
-                    }
+                    sidebarRef.current?.focus();
                 }}
             >
                 Skip map and go to the places and policies list
