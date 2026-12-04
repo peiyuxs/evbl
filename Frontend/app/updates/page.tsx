@@ -137,7 +137,7 @@ export default function UpdatesPage() {
                     <label className="mb-1 block text-sm font-semibold" htmlFor="update-search">Search updates</label>
                     <div className="relative">
                         <input
-                            className="w-full rounded-full border border-gray-500 bg-white py-2 pl-3 pr-10 text-sm placeholder:text-gray-600"
+                            className="min-h-11 w-full rounded-full border border-gray-500 bg-white py-2 pl-4 pr-11 text-base placeholder:text-gray-600 md:min-h-0 md:pl-3 md:text-sm"
                             id="update-search"
                             onChange={(event) => changeSearchQuery(event.target.value)}
                             placeholder="Search"
@@ -146,7 +146,7 @@ export default function UpdatesPage() {
                         />
                         <button
                             aria-label="Clear search"
-                            className="absolute inset-y-0 right-1 text-lg"
+                            className="absolute inset-y-0 right-1 min-w-10 text-lg"
                             onClick={() => changeSearchQuery("")}
                             type="button"
                         >
@@ -159,7 +159,7 @@ export default function UpdatesPage() {
                     {sortOptions.map((option) => (
                         <button
                             aria-pressed={sort === option}
-                            className={sort === option ? "button-dark" : "button-light"}
+                            className={`${sort === option ? "button-dark" : "button-light"} max-md:min-h-11`}
                             key={option}
                             onClick={() => {
                                 setSort(option);
@@ -192,15 +192,15 @@ export default function UpdatesPage() {
                     return (
                         <li key={update.id}>
                             <article className="flex flex-col gap-4 rounded-lg border border-lightest-green bg-white p-4 sm:flex-row">
-                                <div className="shrink-0 rounded bg-lightest-green px-5 py-4 sm:w-1/4 md:px-7">
+                                <div className="shrink-0 rounded bg-lightest-green px-4 py-3 sm:w-1/4 sm:px-5 sm:py-4 md:px-7">
                                     <p className="text-xs font-bold text-darker-green">
                                         {update.sourceType === "Admin-created update" ? "ADMIN UPDATE" : "SAMPLE LOG"}
                                     </p>
                                     <time className="mt-2 block font-bold uppercase" dateTime={update.date}>
-                                        <span className="block text-5xl">{update.date.slice(-2)}</span>
+                                        <span className="block text-4xl sm:text-5xl">{update.date.slice(-2)}</span>
                                         {monthAndYear.format(new Date(update.date))}
                                     </time>
-                                    <p className="mt-5 text-sm text-darker-green">{update.event}</p>
+                                    <p className="mt-2 text-sm text-darker-green sm:mt-5">{update.event}</p>
                                 </div>
 
                                 <div className="min-w-0 flex-1">
@@ -209,7 +209,7 @@ export default function UpdatesPage() {
                                         <button
                                             aria-label={`Bookmark ${update.title}`}
                                             aria-pressed={isBookmarked}
-                                            className="shrink-0 hover:text-darker-green"
+                                            className="shrink-0 hover:text-darker-green max-md:min-h-11"
                                             onClick={() => toggleBookmark(update.id)}
                                             type="button"
                                         >
@@ -229,7 +229,7 @@ export default function UpdatesPage() {
                                         {update.id} · {jurisdiction} · {update.event}
                                     </p>
                                     <p className="mt-2 max-w-md text-sm text-gray-600">{update.description}</p>
-                                    <button aria-label={`Read ${update.title}`} className="button-dark mt-3 text-sm" onClick={() => readUpdate(update)} type="button">
+                                    <button aria-label={`Read ${update.title}`} className="button-dark mt-3 text-sm max-md:min-h-11" onClick={() => readUpdate(update)} type="button">
                                         Read <span aria-hidden="true">→</span>
                                     </button>
                                     <p className="mt-2 text-sm font-bold">{update.status}</p>
@@ -249,7 +249,7 @@ export default function UpdatesPage() {
             {pageCount > 0 && (
                 <div aria-label="Updates pagination" className="mt-6 flex items-center justify-center gap-2 text-sm" role="group">
                     <button
-                        className="hover:bg-lightest-green disabled:text-gray-500"
+                        className="hover:bg-lightest-green disabled:text-gray-500 max-md:min-h-11"
                         disabled={activePage === 1}
                         onClick={() => setActivePage((page) => page - 1)}
                         type="button"
@@ -260,7 +260,7 @@ export default function UpdatesPage() {
                         {activePage}
                     </span>
                     <button
-                        className="hover:bg-lightest-green disabled:text-gray-500"
+                        className="hover:bg-lightest-green disabled:text-gray-500 max-md:min-h-11"
                         disabled={activePage === pageCount}
                         onClick={() => setActivePage((page) => page + 1)}
                         type="button"
@@ -270,7 +270,7 @@ export default function UpdatesPage() {
                 </div>
             )}
 
-            <dialog aria-labelledby="update-details-heading" className="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-lg border border-lightest-green bg-white p-6 text-title backdrop:bg-black/60" onClose={() => setSelectedUpdate(null)} ref={detailsDialog}>
+            <dialog aria-labelledby="update-details-heading" className="m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-lg border border-lightest-green bg-white p-5 text-title backdrop:bg-black/60 sm:p-6" onClose={() => setSelectedUpdate(null)} ref={detailsDialog}>
                 <h2 className="text-xl font-bold" id="update-details-heading">{selectedUpdate?.title}</h2>
                 {selectedUpdate && (
                     <div className="mt-3 space-y-2 text-sm">
@@ -284,7 +284,7 @@ export default function UpdatesPage() {
                     </div>
                 )}
                 <form className="mt-4" method="dialog">
-                    <button className="button-dark" type="submit">Close</button>
+                    <button className="button-dark max-md:min-h-11" type="submit">Close</button>
                 </form>
             </dialog>
         </section>

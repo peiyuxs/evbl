@@ -32,7 +32,7 @@ const sourceFields = [
 ] as const;
 
 const inputClassName =
-  "w-full rounded-lg border border-gray-500 bg-white px-3 py-2 text-sm text-gray-800";
+  "w-full rounded-lg border border-gray-500 bg-white px-3 py-2 text-base text-gray-800 md:text-sm";
 
 type PolicyTextField = (typeof policyFields)[number][0];
 
@@ -69,7 +69,7 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
     >
       <div>
         <h3 className="font-semibold text-darkest-green">Edit Policy</h3>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-gray-600">
           Changes are held in this page only and are not saved to the backend.
         </p>
       </div>

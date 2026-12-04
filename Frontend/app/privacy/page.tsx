@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     return (
         <section className="mx-auto max-w-3xl space-y-4 px-4 py-12">
             <h1 className="font-bold text-title">Privacy Policy</h1>
-            <p className="text-sm text-gray-500">Last updated: December 2026</p>
+            <p className="text-sm text-gray-600">Last updated: December 2026</p>
 
             <p>
                 Electric Vehicle Battery Lifecycle Index (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates this website.
