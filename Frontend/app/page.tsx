@@ -4,7 +4,7 @@ export default function Home() {
   return (
     <div className="flex flex-1 w-full flex-col h-full">
       <section className="flex min-h-[65svh] flex-col items-center justify-center gap-5 px-4 py-12 text-center">
-        <h1 className="font-bold text-title">
+        <h1 className="font-bold text-balance text-title">
           Electric Vehicle Battery Lifecycle Index
         </h1>
         <p className="max-w-2xl text-xl text-title">
@@ -14,7 +14,7 @@ export default function Home() {
       </section>
       <Map />
       <LatestLegislation />
-      <section className="scroll-mt-28 bg-white flex h-fit flex-col p-10 gap-5 justify-center" id="objectives">
+      <section className="bg-white flex h-fit flex-col px-4 py-10 gap-5 justify-center sm:px-10 [&>p]:max-w-3xl [&>p]:leading-relaxed" id="objectives">
         <h2 className="font-bold text-title">
           Our Objectives
         </h2>
@@ -24,12 +24,16 @@ export default function Home() {
           end of life (EOL). In many municipalities, however,
           regulation and policy governing battery recycling and
           disposal remain minimal or nonexistent.
+        </p>
+        <p>
           The Electric Vehicle Battery Lifecycle Policy Index
           (EVBL Index) will address this gap as a national framework
           designed to track, classify, and analyze state and
           municipal policy responses to the growing lifecycle management
-          challenges associated with EV batteries. In particular,
-          it will systematically track how state legislatures,
+          challenges associated with EV batteries.
+        </p>
+        <p>
+          The index will track how state legislatures,
           municipal governments, and zoning boards regulate EV battery
           lifecycles, especially EOL, and will provide the public
           with an open-access, quantitative research database and
@@ -37,7 +41,7 @@ export default function Home() {
         </p>
         <Objectives />
       </section>
-      <section className="scroll-mt-28 flex flex-col gap-8 px-4 py-12" id="partners">
+      <section className="flex flex-col gap-8 px-4 py-12" id="partners">
         <PartnersMarquee />
       </section>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { PolicySchema } from "@/lib/policySchema";
 
 const policyFields = [
@@ -32,23 +32,52 @@ const sourceFields = [
 ] as const;
 
 const inputClassName =
-  "w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800";
+  "w-full rounded-lg border border-gray-500 bg-white px-3 py-2 text-base text-gray-800 md:text-sm";
 
 type PolicyTextField = (typeof policyFields)[number][0];
 
 type PolicyEditorProps = {
   policy: PolicySchema;
+  isSaving?: boolean;
+  saveError?: string;
   onCancel: () => void;
-  onSave: (policy: PolicySchema) => void;
+  onSave: (policy: PolicySchema) => void | Promise<void>;
 };
 
-export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
+export function PolicyEditor({
+  policy,
+  isSaving = false,
+  saveError = "",
+  onCancel,
+  onSave,
+}: PolicyEditorProps) {
+  const summaryHelpId = useId();
   const [draft, setDraft] = useState<PolicySchema>(() => ({
     ...policy,
-    jurisdiction: { ...policy.jurisdiction },
-    identifiers: { ...policy.identifiers },
-    source: { ...policy.source },
-    data: policy.data ? { ...policy.data } : policy.data,
+    doc_type: policy.doc_type ?? "",
+    title: policy.title ?? "",
+    description: policy.description ?? "",
+    status: String(policy.status ?? ""),
+    last_action_date: policy.last_action_date ?? "",
+    effective_date: policy.effective_date ?? "",
+    enacted_date: policy.enacted_date ?? "",
+    jurisdiction: {
+      level: policy.jurisdiction?.level ?? "",
+      state: policy.jurisdiction?.state ?? "",
+      county: policy.jurisdiction?.county ?? "",
+      municipality: policy.jurisdiction?.municipality ?? "",
+    },
+    identifiers: {
+      official_num: policy.identifiers?.official_num ?? "",
+      bill_num: policy.identifiers?.bill_num ?? "",
+      regulation_num: policy.identifiers?.regulation_num ?? "",
+    },
+    source: {
+      source_name: policy.source?.source_name ?? "",
+      source_type: policy.source?.source_type ?? "",
+      source_url: policy.source?.source_url ?? "",
+    },
+    data: policy.data ? { ...policy.data } : null,
   }));
 
   function updateTextField(
@@ -68,7 +97,7 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
     >
       <div>
         <h3 className="font-semibold text-darkest-green">Edit Policy</h3>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-gray-600">
           Changes are held in this page only and are not saved to the backend.
         </p>
       </div>
@@ -91,9 +120,13 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
 
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-gray-700">
-          Description / summary
+          Policy summary
+        </span>
+        <span className="mb-1 block text-sm text-gray-700" id={summaryHelpId}>
+          Use plain language to explain what the policy does and who it affects.
         </span>
         <textarea
+          aria-describedby={summaryHelpId}
           rows={4}
           value={draft.description}
           onChange={(event) =>
@@ -190,12 +223,82 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
         </div>
       </fieldset>
 
+      <fieldset className="rounded-lg border border-lightest-green bg-white p-4">
+        <legend className="px-1 text-sm font-semibold text-darkest-green">
+          Policy data
+        </legend>
+        <label className="flex items-center gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            checked={Boolean(draft.data)}
+            onChange={(event) =>
+              setDraft((current) => ({
+                ...current,
+                data: event.target.checked
+                  ? current.data ?? { text: null, mime: "" }
+                  : null,
+              }))
+            }
+          />
+          Include attached policy data
+        </label>
+        {draft.data && (
+          <div className="mt-4 grid gap-3">
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium text-gray-700">
+                Data text
+              </span>
+              <textarea
+                rows={5}
+                value={draft.data.text ?? ""}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    data: current.data
+                      ? { ...current.data, text: event.target.value }
+                      : current.data,
+                  }))
+                }
+                className={inputClassName}
+              />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm font-medium text-gray-700">
+                MIME type
+              </span>
+              <input
+                type="text"
+                value={draft.data.mime}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    data: current.data
+                      ? { ...current.data, mime: event.target.value }
+                      : current.data,
+                  }))
+                }
+                className={inputClassName}
+              />
+            </label>
+          </div>
+        )}
+      </fieldset>
+
       <div className="flex justify-end gap-2">
-        <button className="button-light" onClick={onCancel} type="button">
+        <button
+          className="button-light disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSaving}
+          onClick={onCancel}
+          type="button"
+        >
           Cancel
         </button>
-        <button className="button-dark" type="submit">
-          Save policy
+        <button
+          className="button-dark disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSaving}
+          type="submit"
+        >
+          {isSaving ? "Saving..." : "Save policy"}
         </button>
       </div>
     </form>

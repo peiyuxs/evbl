@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PolicyCard, type PolicyCardData } from "@/components/policyCard";
+import { getPolicyObjectId } from "@/lib/policyId";
 import { getPolicySourceUrl } from "@/lib/policySource";
 import { getPolicyDisplayTitle } from "@/lib/policyTitle";
+import { useBookmarks } from "@/lib/useBookmarks";
 import {
     getPolicyStatusLabel,
     getPolicyStatusSearchCriteria,
@@ -147,7 +149,12 @@ function createSearchCriteria(filters: SearchFilters) {
 }
 
 function getPolicyId(policy: PolicyResult) {
-    return policy.policy_id ?? policy._id ?? `${policy.title}-${policy.source?.source_url ?? ""}`;
+    return (
+        getPolicyObjectId(policy) ??
+        policy.policy_id ??
+        policy._id ??
+        `${policy.title}-${policy.source?.source_url ?? ""}`
+    );
 }
 
 type PolicyDetailsProps = {
@@ -177,7 +184,7 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
     return (
         <dialog
             aria-labelledby="policy-details-title"
-            className="m-auto max-h-[85dvh] w-11/12 max-w-xl overflow-y-auto rounded-xl border border-lightest-green bg-white p-6 shadow-xl backdrop:bg-black/60"
+            className="m-auto max-h-[85dvh] w-11/12 max-w-xl overflow-y-auto rounded-xl border border-lightest-green bg-white p-5 shadow-xl backdrop:bg-black/60 sm:p-6"
             onClose={(event) => {
                 if (!event.currentTarget.open) onClose();
             }}
@@ -186,7 +193,7 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
             <div className="relative">
                 <button
                     aria-label="Close policy details"
-                    className="absolute right-0 top-0 min-h-8 min-w-8 text-2xl text-title"
+                    className="absolute right-0 top-0 min-h-11 min-w-11 text-2xl text-title md:min-h-8 md:min-w-8"
                     onClick={() => dialog.current?.close()}
                     type="button"
                 >
@@ -196,7 +203,14 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
                 <h2 className="mb-3 pr-12 text-xl font-semibold text-title" id="policy-details-title">
                     {displayTitle}
                 </h2>
-                {policy.description && <p className="mb-4 text-sm text-gray-700">{policy.description}</p>}
+                {policy.description?.trim() && (
+                    <section aria-labelledby="policy-summary-heading" className="mb-4 space-y-2">
+                        <h3 className="text-sm font-semibold text-title" id="policy-summary-heading">Policy summary</h3>
+                        {policy.description.trim().split(/\n\s*\n/).map((paragraph, index) => (
+                            <p className="text-sm text-gray-700" key={index}>{paragraph}</p>
+                        ))}
+                    </section>
+                )}
 
                 <div className="mb-5 flex flex-wrap gap-3 text-sm text-gray-600">
                     {status && <span>Legislative stage: {status}</span>}
@@ -207,7 +221,7 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
 
                 {sourceUrl && (
                     <a
-                        className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white"
+                        className="inline-flex items-center gap-2 rounded-lg bg-button-light px-3 py-2 text-sm transition-colors hover:bg-button-dark hover:text-white max-md:min-h-11"
                         href={sourceUrl}
                         rel="noreferrer"
                         target="_blank"
@@ -226,12 +240,15 @@ export default function SearchPage() {
     const [jurisdiction, setJurisdiction] = useState("all");
     const [topic, setTopic] = useState("all");
     const [status, setStatus] = useState("all");
-    const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+    const { bookmarkedIds, bookmarkError, toggleBookmark } = useBookmarks();
     const [activePage, setActivePage] = useState(1);
     const [selectedPolicy, setSelectedPolicy] = useState<PolicyResult | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
     const [isAutocompleteOpen, setIsAutocompleteOpen] = useState(false);
+    // On phones the filters are collapsed behind a toggle; from `md` up they are always shown.
+    const [filtersOpen, setFiltersOpen] = useState(false);
+    const activeFilterCount = [jurisdiction, topic, status].filter((value) => value !== "all").length;
     const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
 
     const autocompleteSuggestions = !isLoading && searchQuery.trim()
@@ -330,14 +347,6 @@ export default function SearchPage() {
         setActivePage(1);
     }
 
-    function toggleBookmark(policyId: string) {
-        setBookmarkedIds((currentIds) =>
-            currentIds.includes(policyId)
-                ? currentIds.filter((id) => id !== policyId)
-                : [...currentIds, policyId],
-        );
-    }
-
     function changeSearchQuery(value: string) {
         setSearchQuery(value);
         setActivePage(1);
@@ -378,14 +387,39 @@ export default function SearchPage() {
 
             <h1 className="px-4 pt-4 text-2xl font-bold text-title md:px-6">Policies</h1>
             <div className="flex w-full flex-col gap-6 p-4 md:flex-row md:p-6">
-                <aside className="w-full shrink-0 pt-2 md:w-1/4 md:max-w-xs">
-                    <div className="rounded-xl border border-lightest-green bg-lightest-green p-4">
-                        <h2 className="mb-4 text-lg font-semibold text-title">Filters</h2>
+                <aside className="w-full shrink-0 md:w-1/4 md:max-w-xs md:pt-2">
+                    <button
+                        aria-controls="policy-filters"
+                        aria-expanded={filtersOpen}
+                        className="flex min-h-11 w-full items-center justify-between rounded-xl! border border-lightest-green bg-lightest-green px-4! font-semibold text-title md:hidden"
+                        onClick={() => setFiltersOpen((open) => !open)}
+                        type="button"
+                    >
+                        <span>
+                            Filters
+                            {activeFilterCount > 0 && <span className="ml-2 font-normal text-darker-green">({activeFilterCount} applied)</span>}
+                        </span>
+                        <svg
+                            aria-hidden="true"
+                            className={`h-5 w-5 transition-transform motion-reduce:transition-none ${filtersOpen ? "rotate-180" : ""}`}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                        >
+                            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </button>
+                    <div
+                        className={`${filtersOpen ? "mt-2 block" : "hidden"} rounded-xl border border-lightest-green bg-lightest-green p-4 md:mt-0 md:block`}
+                        id="policy-filters"
+                    >
+                        <h2 className="mb-4 hidden text-lg font-semibold text-title md:block">Filters</h2>
 
                         <label className="mb-4 block text-sm" htmlFor="jurisdiction">
                             <span className="mb-1 block font-medium">Jurisdiction</span>
                             <select
-                                className="w-full rounded border border-lightest-green bg-white px-2 py-2"
+                                className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
                                 id="jurisdiction"
                                 onChange={(event) => changeJurisdiction(event.target.value)}
                                 value={jurisdiction}
@@ -400,7 +434,7 @@ export default function SearchPage() {
                         <label className="mb-4 block text-sm" htmlFor="policy-topic">
                             <span className="mb-1 block font-medium">Topic words</span>
                             <select
-                                className="w-full rounded border border-lightest-green bg-white px-2 py-2"
+                                className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
                                 id="policy-topic"
                                 onChange={(event) => changeTopic(event.target.value)}
                                 value={topic}
@@ -415,7 +449,7 @@ export default function SearchPage() {
                         <label className="block text-sm" htmlFor="policy-status">
                             <span className="mb-1 block font-medium">Legislative stage</span>
                             <select
-                                className="w-full rounded border border-lightest-green bg-white px-2 py-2"
+                                className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
                                 id="policy-status"
                                 onChange={(event) => changeStatus(event.target.value)}
                                 value={status}
@@ -433,14 +467,14 @@ export default function SearchPage() {
 
                 <section aria-label="Policy search results" className="flex min-w-0 flex-1 flex-col pt-2">
                     <div className="relative mb-4" role="search">
-                        <label className="sr-only" htmlFor="policy-search">Search policies</label>
+                        <label className="mb-1 block text-sm font-semibold text-title" htmlFor="policy-search">Search policies</label>
                         <input
                             aria-activedescendant={isAutocompleteOpen && activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length ? `policy-suggestion-${activeSuggestionIndex}` : undefined}
                             aria-autocomplete="list"
                             role="combobox"
                             aria-controls={isAutocompleteOpen && autocompleteSuggestions.length > 0 ? "policy-search-suggestions" : undefined}
                             aria-expanded={isAutocompleteOpen && autocompleteSuggestions.length > 0}
-                            className="w-full rounded border border-lightest-green bg-white px-3 py-2 placeholder:text-gray-600 md:w-2/3 xl:w-1/2"
+                            className="min-h-11 w-full rounded border border-gray-500 bg-white px-3 py-2 placeholder:text-gray-600 md:min-h-0 md:w-2/3 xl:w-1/2"
                             id="policy-search"
                             onBlur={() => setIsAutocompleteOpen(false)}
                             onChange={(event) => changeSearchQuery(event.target.value)}
@@ -466,7 +500,7 @@ export default function SearchPage() {
                                 }
                             }}
                             autoComplete="off"
-                            placeholder="Search policies..."
+                            placeholder="Enter a policy title or keyword"
                             spellCheck={false}
                             type="search"
                             value={searchQuery}
@@ -481,7 +515,7 @@ export default function SearchPage() {
                                 {autocompleteSuggestions.map((title, index) => (
                                     <li key={title} role="presentation">
                                         <button
-                                            className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green ${activeSuggestionIndex === index ? "bg-lightest-green" : ""}`}
+                                            className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green max-md:min-h-11 ${activeSuggestionIndex === index ? "bg-lightest-green" : ""}`}
                                             id={`policy-suggestion-${index}`}
                                             onMouseDown={(event) => event.preventDefault()}
                                             onClick={() => selectSuggestion(title)}
@@ -498,14 +532,14 @@ export default function SearchPage() {
                         )}
                     </div>
 
-                    <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
+                    <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <p role="status">
                             {isLoading ? "Searching policies..." : errorMessage ? "" :
                                 policies.length ? `${policies.length} policies on page ${activePage}` : "No matching policies found."}
                         </p>
                         {(searchQuery || jurisdiction !== "all" || topic !== "all" || status !== "all") && (
                             <button
-                                className="rounded px-3 py-1 text-sm text-darker-green hover:bg-lightest-green"
+                                className="rounded px-3 py-1 text-sm text-darker-green hover:bg-lightest-green max-md:min-h-11"
                                 onClick={() => {
                                     clearFilters();
                                     document.getElementById("policy-search")?.focus();
@@ -518,6 +552,11 @@ export default function SearchPage() {
                     </div>
 
                     <div className="flex-1">
+                        {bookmarkError && (
+                            <p className="mb-3 text-sm text-red-700" role="alert">
+                                {bookmarkError}
+                            </p>
+                        )}
                         {!isLoading && errorMessage && <p className="py-8 text-center" role="alert">{errorMessage}</p>}
 
                         {!isLoading && !errorMessage && policies.length > 0 && (
@@ -529,7 +568,7 @@ export default function SearchPage() {
                                         <li key={policyId}>
                                             <PolicyCard
                                                 isBookmarked={bookmarkedIds.includes(policyId)}
-                                                onBookmark={() => toggleBookmark(policyId)}
+                                                onBookmark={() => void toggleBookmark(policyId)}
                                                 onDetails={() => setSelectedPolicy(policy)}
                                                 policy={policy}
                                             />
@@ -542,7 +581,7 @@ export default function SearchPage() {
 
                     <div aria-label="Policy results pagination" className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm" role="group">
                         <button
-                            className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600"
+                            className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600 max-md:min-h-11 max-md:min-w-24"
                             aria-disabled={activePage === 1 || isLoading}
                             onClick={() => { if (!isLoading && activePage > 1) setActivePage(activePage - 1); }}
                             type="button"
@@ -551,7 +590,7 @@ export default function SearchPage() {
                         </button>
                         <span>Page {activePage}</span>
                         <button
-                            className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600"
+                            className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600 max-md:min-h-11 max-md:min-w-24"
                             aria-disabled={!hasNextPage || isLoading}
                             onClick={() => { if (!isLoading && hasNextPage) setActivePage(activePage + 1); }}
                             type="button"

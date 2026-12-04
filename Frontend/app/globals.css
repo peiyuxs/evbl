@@ -32,6 +32,29 @@ html {
   scroll-behavior: smooth;
 }
 
+main {
+  overflow-wrap: anywhere;
+}
+
+/* Keep the header pinned on every screen size, as long as the viewport is tall
+   enough that it won't eat too much of the page (short landscape phones skip it). */
+@media (min-height: 40rem) {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  nav[aria-label="Primary"] {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (min-width: 64rem) and (min-height: 40rem) {
+  html {
+    scroll-padding-top: 7rem;
+  }
+}
+
 nav, footer {
   z-index: 10;
   background-color: white;
@@ -41,12 +64,28 @@ nav, footer {
   flex-direction: row;
 }
 
+/* Tighter bar on phones/tablets, where the hamburger menu is used. Sits above the
+   map's popups (z-40) but below its fullscreen mode and modal popups (z-50+). */
+nav[aria-label="Primary"] {
+  z-index: 45;
+}
+
+@media (max-width: 63.999rem) {
+  nav[aria-label="Primary"] {
+    padding-block: 0.5rem;
+  }
+}
+
 a {
   transition: ease 0.2s;
 }
 
-a:hover {
-  color: var(--color-button-dark);
+/* Hover styles only on devices that can really hover, so a tap on a phone
+   doesn't leave links stuck in their hover colour. */
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-button-dark);
+  }
 }
 
 button {
@@ -59,9 +98,11 @@ button.button-light {
   background-color: var(--color-button-light);
 }
 
-button.button-light:hover {
-  background-color: var(--color-button-dark);
-  color: white;
+@media (hover: hover) {
+  button.button-light:hover {
+    background-color: var(--color-button-dark);
+    color: white;
+  }
 }
 
 button.button-dark {
@@ -69,13 +110,15 @@ button.button-dark {
   color: white;
 }
 
-button.button-dark:hover {
-  background-color: var(--color-button-light);
-  color: black;
+@media (hover: hover) {
+  button.button-dark:hover {
+    background-color: var(--color-button-light);
+    color: black;
+  }
 }
 
 @layer utilities {
-  :is(a, button, input, select, summary, [tabindex]):focus-visible {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--color-darkest-green);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px white;
@@ -125,5 +168,9 @@ button.button-dark:hover {
 
   .page-transition {
     animation: none;
+  }
+
+  :is(a, button) {
+    transition: none;
   }
 }
