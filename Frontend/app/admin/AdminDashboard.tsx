@@ -1,15 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PolicyCard } from "@/components/policyCard";
 import { PolicyEditor } from "./PolicyEditor";
+import { UsersPanel } from "./UsersPanel";
 import {
   ADMIN_UPDATES_STORAGE_KEY,
   parseAdminUpdates,
   saveAdminUpdates,
   type AdminUpdate,
 } from "@/lib/adminUpdates";
+import {
+  extractApiErrorMessage,
+  getPolicyObjectId,
+  readApiPayload,
+} from "@/lib/policyId";
 import type { PolicySchema } from "@/lib/policySchema";
+import { useBookmarks } from "@/lib/useBookmarks";
 
 const navigationGroups = [
   {
@@ -34,99 +41,60 @@ type AdminPolicy = PolicySchema & {
   reviewStatus: ReviewStatus;
 };
 
-const samplePolicies: AdminPolicy[] = [
-  {
-    id: "demo-001",
-    policy_id: null,
-    doc_type: "Bill",
-    title: "New Jersey Senate Bill S646",
-    description:
-      "Requires manufacturers of electric vehicles to establish and implement electric vehicle battery management plans.",
-    status: "Introduced",
-    last_action_date: "2026-01-13",
-    effective_date: "",
-    enacted_date: "",
+function toAdminPolicy(policy: PolicySchema, index: number): AdminPolicy {
+  const objectId = getPolicyObjectId(policy);
+  return {
+    ...policy,
+    id: objectId ?? `${policy.title || "policy"}-${index}`,
+    reviewStatus: policy.approved === true ? "Approved" : "Pending",
+  };
+}
+
+function buildPolicyUpdatePayload(policy: PolicySchema) {
+  return {
+    doc_type: policy.doc_type ?? "",
+    title: policy.title ?? "",
+    description: policy.description ?? "",
+    status: String(policy.status ?? ""),
+    last_action_date: policy.last_action_date ?? "",
+    effective_date: policy.effective_date ?? "",
+    enacted_date: policy.enacted_date ?? "",
     jurisdiction: {
-      level: "State",
-      state: "New Jersey",
-      county: "",
-      municipality: "",
+      level: policy.jurisdiction?.level ?? "",
+      state: policy.jurisdiction?.state ?? "",
+      county: policy.jurisdiction?.county ?? "",
+      municipality: policy.jurisdiction?.municipality ?? "",
     },
     identifiers: {
-      official_num: "S646",
-      bill_num: "S646",
-      regulation_num: "",
+      official_num: policy.identifiers?.official_num ?? "",
+      bill_num: policy.identifiers?.bill_num ?? "",
+      regulation_num: policy.identifiers?.regulation_num ?? "",
     },
     source: {
-      source_name: "Illustrative record",
-      source_type: "Bill text",
-      source_url: "",
+      source_name: policy.source?.source_name ?? "",
+      source_type: policy.source?.source_type ?? "",
+      source_url: policy.source?.source_url ?? "",
     },
-    data: null,
-    reviewStatus: "Pending",
-  },
-  {
-    id: "demo-002",
-    policy_id: null,
-    doc_type: "Policy",
-    title: "Battery collection and recycling",
-    description:
-      "Collection and responsible handling of retired electric vehicle batteries.",
-    status: "Introduced",
-    last_action_date: "2026-02-04",
-    effective_date: "",
-    enacted_date: "",
-    jurisdiction: {
-      level: "State",
-      state: "New Jersey",
-      county: "",
-      municipality: "",
-    },
-    identifiers: { official_num: "", bill_num: "", regulation_num: "" },
-    source: {
-      source_name: "Illustrative record",
-      source_type: "Policy record",
-      source_url: "",
-    },
-    data: null,
-    reviewStatus: "Pending",
-  },
-  {
-    id: "demo-003",
-    policy_id: null,
-    doc_type: "Policy",
-    title: "Second-life battery applications",
-    description:
-      "Assessing retired batteries for use in stationary energy storage.",
-    status: "Draft",
-    last_action_date: "2026-02-18",
-    effective_date: "",
-    enacted_date: "",
-    jurisdiction: {
-      level: "State",
-      state: "California",
-      county: "",
-      municipality: "",
-    },
-    identifiers: { official_num: "", bill_num: "", regulation_num: "" },
-    source: {
-      source_name: "Illustrative record",
-      source_type: "Policy record",
-      source_url: "",
-    },
-    data: null,
-    reviewStatus: "Approved",
-  },
-];
+    data: policy.data ?? null,
+  };
+}
 
 export function AdminDashboard() {
   const [activeSection, setActiveSection] = useState<AdminSection>("Policies");
-  const [policies, setPolicies] = useState(samplePolicies);
+  const [policies, setPolicies] = useState<AdminPolicy[]>([]);
+  const [isLoadingPolicies, setIsLoadingPolicies] = useState(true);
+  const [policiesError, setPoliciesError] = useState("");
+  const [policyActionMessage, setPolicyActionMessage] = useState("");
+  const [policyActionError, setPolicyActionError] = useState("");
+  const [updatingPolicyId, setUpdatingPolicyId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
   const [newUpdateText, setNewUpdateText] = useState("");
   const [updateMessage, setUpdateMessage] = useState("");
   const [updateError, setUpdateError] = useState("");
   const [editingPolicyId, setEditingPolicyId] = useState<string | null>(null);
+  const [isSavingPolicy, setIsSavingPolicy] = useState(false);
+  const [editorSaveError, setEditorSaveError] = useState("");
   const [policySearchQuery, setPolicySearchQuery] = useState("");
   const [reviewFilter, setReviewFilter] = useState<ReviewFilter>("all");
   const [jurisdictionFilter, setJurisdictionFilter] = useState("all");
@@ -138,6 +106,85 @@ export function AdminDashboard() {
     useState(false);
   const [legiScanMessage, setLegiScanMessage] = useState("");
   const [legiScanError, setLegiScanError] = useState("");
+  const { bookmarkedIds, bookmarkError, toggleBookmark } = useBookmarks();
+
+  const fetchPoliciesData = useCallback(async (signal?: AbortSignal) => {
+    const response = await fetch("/api/admin/policies", {
+      method: "GET",
+      cache: "no-store",
+      signal,
+    });
+    const payload = await readApiPayload(response);
+
+    if (!response.ok) {
+      throw new Error(
+        extractApiErrorMessage(
+          payload,
+          `Could not load policies (status ${response.status}).`,
+        ),
+      );
+    }
+
+    if (!Array.isArray(payload)) {
+      throw new Error("The admin policies response was not a list.");
+    }
+
+    return (payload as PolicySchema[]).map((policy, index) =>
+      toAdminPolicy(policy, index),
+    );
+  }, []);
+
+  const loadPolicies = useCallback(async () => {
+    setIsLoadingPolicies(true);
+    setPoliciesError("");
+
+    try {
+      const nextPolicies = await fetchPoliciesData();
+      setPolicies(nextPolicies);
+    } catch (error) {
+      setPoliciesError(
+        error instanceof Error ? error.message : "Could not load policies.",
+      );
+      setPolicies([]);
+    } finally {
+      setIsLoadingPolicies(false);
+    }
+  }, [fetchPoliciesData]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let isActive = true;
+
+    async function loadInitialPolicies() {
+      try {
+        const nextPolicies = await fetchPoliciesData(controller.signal);
+        if (isActive) {
+          setPolicies(nextPolicies);
+          setPoliciesError("");
+        }
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") {
+          return;
+        }
+        if (isActive) {
+          setPoliciesError(
+            error instanceof Error ? error.message : "Could not load policies.",
+          );
+          setPolicies([]);
+        }
+      } finally {
+        if (isActive) {
+          setIsLoadingPolicies(false);
+        }
+      }
+    }
+
+    void loadInitialPolicies();
+    return () => {
+      isActive = false;
+      controller.abort();
+    };
+  }, [fetchPoliciesData]);
 
   function publishUpdate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -199,41 +246,43 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ state: legiScanState, query }),
       });
-      const responseText = await response.text();
-      let responseBody: unknown;
+      const responseBody = await readApiPayload(response);
+      const hasBackendError =
+        typeof responseBody === "object" &&
+        responseBody !== null &&
+        "error" in responseBody &&
+        typeof responseBody.error === "string" &&
+        responseBody.error.trim().length > 0;
 
-      if (responseText) {
-        try {
-          responseBody = JSON.parse(responseText);
-        } catch {
-          responseBody = responseText;
-        }
-      }
-
-      const responseMessage =
-        typeof responseBody === "string"
-          ? responseBody
-          : typeof responseBody === "object" &&
-              responseBody !== null &&
-              "detail" in responseBody &&
-              typeof responseBody.detail === "string"
-            ? responseBody.detail
-            : typeof responseBody === "object" &&
-                responseBody !== null &&
-                "message" in responseBody &&
-                typeof responseBody.message === "string"
-              ? responseBody.message
-              : "";
-
-      if (!response.ok) {
+      if (!response.ok || hasBackendError) {
         throw new Error(
-          responseMessage || `The request failed with status ${response.status}.`,
+          extractApiErrorMessage(
+            responseBody,
+            `The request failed with status ${response.status}.`,
+          ),
         );
       }
 
+      const generatedCount =
+        typeof responseBody === "object" &&
+        responseBody !== null &&
+        "policies_generated" in responseBody &&
+        typeof responseBody.policies_generated === "number"
+          ? responseBody.policies_generated
+          : null;
+
       setLegiScanMessage(
-        responseMessage || "The backend completed the policy request.",
+        generatedCount !== null
+          ? `Fetched ${generatedCount} ${generatedCount === 1 ? "policy" : "policies"} from LegiScan.`
+          : extractApiErrorMessage(
+              responseBody,
+              "The backend completed the policy request.",
+            ),
       );
+
+      if (generatedCount === null || generatedCount > 0) {
+        await loadPolicies();
+      }
     } catch (error) {
       setLegiScanError(
         error instanceof Error
@@ -242,6 +291,168 @@ export function AdminDashboard() {
       );
     } finally {
       setIsSubmittingLegiScanQuery(false);
+    }
+  }
+
+  async function togglePolicyApproval(policy: AdminPolicy) {
+    const objectId = getPolicyObjectId(policy);
+    if (!objectId) {
+      setPolicyActionError("This policy does not have a valid database ID.");
+      return;
+    }
+
+    const nextApproved = policy.reviewStatus !== "Approved";
+    setUpdatingPolicyId(policy.id);
+    setPolicyActionMessage("");
+    setPolicyActionError("");
+
+    try {
+      const response = nextApproved
+        ? await fetch(
+            `/api/admin/policies/${encodeURIComponent(objectId)}/approve`,
+            { method: "POST", cache: "no-store" },
+          )
+        : await fetch(`/api/admin/policies/${encodeURIComponent(objectId)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ approved: false }),
+            cache: "no-store",
+          });
+      const payload = await readApiPayload(response);
+
+      if (!response.ok) {
+        throw new Error(
+          extractApiErrorMessage(
+            payload,
+            `Could not update approval status (status ${response.status}).`,
+          ),
+        );
+      }
+
+      setPolicies((currentPolicies) =>
+        currentPolicies.map((currentPolicy) =>
+          currentPolicy.id === policy.id
+            ? {
+                ...currentPolicy,
+                approved: nextApproved,
+                reviewStatus: nextApproved ? "Approved" : "Pending",
+              }
+            : currentPolicy,
+        ),
+      );
+      setPolicyActionMessage(
+        nextApproved
+          ? `Approved "${policy.title}".`
+          : `Marked "${policy.title}" as pending.`,
+      );
+    } catch (error) {
+      setPolicyActionError(
+        error instanceof Error
+          ? error.message
+          : "Could not update policy status.",
+      );
+    } finally {
+      setUpdatingPolicyId(null);
+    }
+  }
+
+  async function saveEditedPolicy(policyId: string, updatedPolicy: PolicySchema) {
+    const objectId = getPolicyObjectId(updatedPolicy) ?? (getPolicyObjectId({ _id: policyId }) ?? null);
+    if (!objectId) {
+      setEditorSaveError("This policy does not have a valid database ID.");
+      return;
+    }
+
+    setIsSavingPolicy(true);
+    setEditorSaveError("");
+    setPolicyActionMessage("");
+    setPolicyActionError("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/policies/${encodeURIComponent(objectId)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildPolicyUpdatePayload(updatedPolicy)),
+          cache: "no-store",
+        },
+      );
+      const payload = await readApiPayload(response);
+
+      if (!response.ok) {
+        throw new Error(
+          extractApiErrorMessage(
+            payload,
+            `Could not save policy changes (status ${response.status}).`,
+          ),
+        );
+      }
+
+      const savedRecord =
+        typeof payload === "object" && payload !== null
+          ? (payload as PolicySchema)
+          : updatedPolicy;
+
+      setPolicies((currentPolicies) =>
+        currentPolicies.map((currentPolicy, index) =>
+          currentPolicy.id === policyId
+            ? toAdminPolicy({ ...currentPolicy, ...savedRecord }, index)
+            : currentPolicy,
+        ),
+      );
+      setEditingPolicyId(null);
+      setPolicyActionMessage(`Saved changes to "${savedRecord.title ?? updatedPolicy.title}".`);
+    } catch (error) {
+      setEditorSaveError(
+        error instanceof Error ? error.message : "Could not save policy changes.",
+      );
+    } finally {
+      setIsSavingPolicy(false);
+    }
+  }
+
+  async function deletePolicy(policy: AdminPolicy) {
+    const objectId = getPolicyObjectId(policy);
+    if (!objectId) {
+      setPolicyActionError("This policy does not have a valid database ID.");
+      return;
+    }
+
+    setUpdatingPolicyId(policy.id);
+    setPolicyActionMessage("");
+    setPolicyActionError("");
+
+    try {
+      const response = await fetch(
+        `/api/admin/policies/${encodeURIComponent(objectId)}`,
+        { method: "DELETE", cache: "no-store" },
+      );
+
+      if (!response.ok) {
+        const payload = await readApiPayload(response);
+        throw new Error(
+          extractApiErrorMessage(
+            payload,
+            `Could not delete policy (status ${response.status}).`,
+          ),
+        );
+      }
+
+      setPolicies((currentPolicies) =>
+        currentPolicies.filter((current) => current.id !== policy.id),
+      );
+      if (editingPolicyId === policy.id) {
+        setEditingPolicyId(null);
+      }
+      setConfirmDeleteId(null);
+      setPolicyActionMessage(`Deleted "${policy.title}".`);
+    } catch (error) {
+      setPolicyActionError(
+        error instanceof Error ? error.message : "Could not delete policy.",
+      );
+    } finally {
+      setUpdatingPolicyId(null);
     }
   }
 
@@ -374,10 +585,20 @@ export function AdminDashboard() {
             </div>
             {activeSection === "Policies" ? (
               <div className="space-y-5 pt-6">
-                <p className="text-sm text-gray-600">
-                  Search the backend for LegiScan policies, or use the filters
-                  below to review the illustrative sample records.
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-gray-600">
+                    Search LegiScan to import new policies, or review, edit,
+                    approve, and delete stored policies.
+                  </p>
+                  <button
+                    className="button-light text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                    disabled={isLoadingPolicies}
+                    onClick={() => void loadPolicies()}
+                    type="button"
+                  >
+                    {isLoadingPolicies ? "Refreshing..." : "Refresh policies"}
+                  </button>
+                </div>
                 <form
                   aria-label="Search LegiScan policies"
                   className="grid gap-3 rounded-xl border border-lightest-green bg-gray-50 p-4 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-end"
@@ -515,86 +736,149 @@ export function AdminDashboard() {
                   </label>
                 </div>
                 <p className="text-sm text-gray-600" aria-live="polite">
-                  Showing {visiblePolicies.length} of {policies.length} policies
+                  {isLoadingPolicies
+                    ? "Loading policies from backend..."
+                    : `Showing ${visiblePolicies.length} of ${policies.length} policies`}
                 </p>
-                {visiblePolicies.length > 0 ? (
-                  visiblePolicies.map((policy) => (
-                  <div key={policy.id} className="space-y-3">
-                    <PolicyCard
-                      headingLevel="h3"
-                      policy={policy}
-                      titleBadge={
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-medium ${
-                            policy.reviewStatus === "Approved"
-                              ? "bg-lightest-green text-darkest-green"
-                              : "bg-amber-50 text-amber-800"
-                          }`}
-                        >
-                          {policy.reviewStatus}
-                        </span>
-                      }
-                      footerActions={
-                        <>
-                          <button
-                            type="button"
-                            className="button-light text-sm"
-                            onClick={() => setEditingPolicyId(policy.id)}
-                          >
-                            Edit Policy
-                          </button>
-                          <button
-                            type="button"
-                            className={
-                              policy.reviewStatus === "Approved"
-                                ? "button-light text-sm"
-                                : "button-dark text-sm"
+                {policiesError && (
+                  <p className="text-sm text-red-700" role="alert">
+                    {policiesError}
+                  </p>
+                )}
+                {policyActionError && (
+                  <p className="text-sm text-red-700" role="alert">
+                    {policyActionError}
+                  </p>
+                )}
+                {bookmarkError && (
+                  <p className="text-sm text-red-700" role="alert">
+                    {bookmarkError}
+                  </p>
+                )}
+                {policyActionMessage && (
+                  <p className="text-sm text-darker-green" role="status">
+                    {policyActionMessage}
+                  </p>
+                )}
+                {isLoadingPolicies ? (
+                  <p className="rounded-xl border border-lightest-green bg-white px-4 py-8 text-center text-sm text-gray-500">
+                    Loading policies...
+                  </p>
+                ) : visiblePolicies.length > 0 ? (
+                  visiblePolicies.map((policy) => {
+                    const policyObjectId = getPolicyObjectId(policy);
+                    const isUpdating = updatingPolicyId === policy.id;
+                    const isConfirmingDelete = confirmDeleteId === policy.id;
+
+                    return (
+                      <div key={policy.id} className="space-y-3">
+                        <PolicyCard
+                          headingLevel="h3"
+                          isBookmarked={
+                            policyObjectId
+                              ? bookmarkedIds.includes(policyObjectId)
+                              : undefined
+                          }
+                          onBookmark={
+                            policyObjectId
+                              ? () => void toggleBookmark(policyObjectId)
+                              : undefined
+                          }
+                          policy={policy}
+                          titleBadge={
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-medium ${
+                                policy.reviewStatus === "Approved"
+                                  ? "bg-lightest-green text-darkest-green"
+                                  : "bg-amber-50 text-amber-800"
+                              }`}
+                            >
+                              {policy.reviewStatus}
+                            </span>
+                          }
+                          footerActions={
+                            <>
+                              <button
+                                type="button"
+                                className="button-light text-sm"
+                                onClick={() => {
+                                  setEditorSaveError("");
+                                  setEditingPolicyId(policy.id);
+                                }}
+                              >
+                                Edit Policy
+                              </button>
+                              <button
+                                type="button"
+                                disabled={isUpdating}
+                                className={
+                                  policy.reviewStatus === "Approved"
+                                    ? "button-light text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                                    : "button-dark text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                                }
+                                onClick={() => void togglePolicyApproval(policy)}
+                              >
+                                {isUpdating
+                                  ? "Updating..."
+                                  : policy.reviewStatus === "Approved"
+                                    ? "Mark Pending"
+                                    : "Approve"}
+                              </button>
+                              {isConfirmingDelete ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={isUpdating}
+                                    className="rounded-lg bg-red-700 px-3 py-2 text-sm text-white hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                    onClick={() => void deletePolicy(policy)}
+                                  >
+                                    {isUpdating ? "Deleting..." : "Confirm delete"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isUpdating}
+                                    className="button-light text-sm"
+                                    onClick={() => setConfirmDeleteId(null)}
+                                  >
+                                    Cancel
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={isUpdating}
+                                  className="rounded-lg border border-red-300 bg-white px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                  onClick={() => setConfirmDeleteId(policy.id)}
+                                >
+                                  Delete
+                                </button>
+                              )}
+                            </>
+                          }
+                        />
+                        {editingPolicyId === policy.id && (
+                          <PolicyEditor
+                            key={policy.id}
+                            policy={policy}
+                            isSaving={isSavingPolicy}
+                            saveError={editorSaveError}
+                            onCancel={() => {
+                              setEditorSaveError("");
+                              setEditingPolicyId(null);
+                            }}
+                            onSave={(updatedPolicy) =>
+                              saveEditedPolicy(policy.id, updatedPolicy)
                             }
-                            onClick={() =>
-                              setPolicies((currentPolicies) =>
-                                currentPolicies.map((currentPolicy) =>
-                                  currentPolicy.id === policy.id
-                                    ? {
-                                        ...currentPolicy,
-                                        reviewStatus:
-                                          currentPolicy.reviewStatus === "Approved"
-                                            ? "Pending"
-                                            : "Approved",
-                                      }
-                                    : currentPolicy,
-                                ),
-                              )
-                            }
-                          >
-                            {policy.reviewStatus === "Approved"
-                              ? "Mark Pending"
-                              : "Approve"}
-                          </button>
-                        </>
-                      }
-                    />
-                    {editingPolicyId === policy.id && (
-                      <PolicyEditor
-                        key={policy.id}
-                        policy={policy}
-                        onCancel={() => setEditingPolicyId(null)}
-                        onSave={(updatedPolicy) => {
-                          setPolicies((currentPolicies) =>
-                            currentPolicies.map((currentPolicy) =>
-                              currentPolicy.id === policy.id
-                                ? { ...currentPolicy, ...updatedPolicy }
-                                : currentPolicy,
-                            ),
-                          );
-                          setEditingPolicyId(null);
-                        }}
-                      />
-                    )}
-                  </div>
-                  ))
+                          />
+                        )}
+                      </div>
+                    );
+                  })
                 ) : (
-                  <p className="rounded-xl border border-lightest-green bg-white px-4 py-8 text-center text-sm text-gray-600">
-                    No policies match your search and filters.
+                  <p className="rounded-xl border border-lightest-green bg-white px-4 py-8 text-center text-sm text-gray-500">
+                    {policiesError
+                      ? "Policies could not be loaded from the backend."
+                      : "No policies match your search and filters."}
                   </p>
                 )}
               </div>
@@ -663,6 +947,8 @@ export function AdminDashboard() {
                   </div>
                 </form>
               </div>
+            ) : activeSection === "Users" ? (
+              <UsersPanel />
             ) : (
               <div className="flex min-h-56 items-center justify-center py-8 text-center">
                 <div>

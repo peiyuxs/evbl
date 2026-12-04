@@ -38,18 +38,46 @@ type PolicyTextField = (typeof policyFields)[number][0];
 
 type PolicyEditorProps = {
   policy: PolicySchema;
+  isSaving?: boolean;
+  saveError?: string;
   onCancel: () => void;
-  onSave: (policy: PolicySchema) => void;
+  onSave: (policy: PolicySchema) => void | Promise<void>;
 };
 
-export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
+export function PolicyEditor({
+  policy,
+  isSaving = false,
+  saveError = "",
+  onCancel,
+  onSave,
+}: PolicyEditorProps) {
   const summaryHelpId = useId();
   const [draft, setDraft] = useState<PolicySchema>(() => ({
     ...policy,
-    jurisdiction: { ...policy.jurisdiction },
-    identifiers: { ...policy.identifiers },
-    source: { ...policy.source },
-    data: policy.data ? { ...policy.data } : policy.data,
+    doc_type: policy.doc_type ?? "",
+    title: policy.title ?? "",
+    description: policy.description ?? "",
+    status: String(policy.status ?? ""),
+    last_action_date: policy.last_action_date ?? "",
+    effective_date: policy.effective_date ?? "",
+    enacted_date: policy.enacted_date ?? "",
+    jurisdiction: {
+      level: policy.jurisdiction?.level ?? "",
+      state: policy.jurisdiction?.state ?? "",
+      county: policy.jurisdiction?.county ?? "",
+      municipality: policy.jurisdiction?.municipality ?? "",
+    },
+    identifiers: {
+      official_num: policy.identifiers?.official_num ?? "",
+      bill_num: policy.identifiers?.bill_num ?? "",
+      regulation_num: policy.identifiers?.regulation_num ?? "",
+    },
+    source: {
+      source_name: policy.source?.source_name ?? "",
+      source_type: policy.source?.source_type ?? "",
+      source_url: policy.source?.source_url ?? "",
+    },
+    data: policy.data ? { ...policy.data } : null,
   }));
 
   function updateTextField(
@@ -256,12 +284,27 @@ export function PolicyEditor({ policy, onCancel, onSave }: PolicyEditorProps) {
         )}
       </fieldset>
 
+      {saveError && (
+        <p className="text-sm text-red-700" role="alert">
+          {saveError}
+        </p>
+      )}
+
       <div className="flex justify-end gap-2">
-        <button className="button-light" onClick={onCancel} type="button">
+        <button
+          className="button-light disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSaving}
+          onClick={onCancel}
+          type="button"
+        >
           Cancel
         </button>
-        <button className="button-dark" type="submit">
-          Save policy
+        <button
+          className="button-dark disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={isSaving}
+          type="submit"
+        >
+          {isSaving ? "Saving..." : "Save policy"}
         </button>
       </div>
     </form>

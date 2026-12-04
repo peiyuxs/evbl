@@ -1,5 +1,7 @@
 export type PolicySchema = {
+  _id?: string | null;
   policy_id?: string | null;
+  approved?: boolean | null;
   doc_type: string;
   title: string;
   description: string;

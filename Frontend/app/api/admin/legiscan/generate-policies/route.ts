@@ -1,4 +1,9 @@
 import { getDatabaseApiUrl } from "@/lib/databaseApi";
+import {
+  forwardBackendResponse,
+  getClerkAuthHeaders,
+  unauthorizedJsonResponse,
+} from "@/lib/backendProxy";
 
 type GeneratePoliciesRequest = {
   state: "NJ" | "CA";
@@ -20,6 +25,11 @@ function isGeneratePoliciesRequest(
 }
 
 export async function POST(request: Request) {
+  const authHeaders = await getClerkAuthHeaders();
+  if (!authHeaders) {
+    return unauthorizedJsonResponse("Sign in with an admin account to fetch policies.");
+  }
+
   let body: unknown;
 
   try {
@@ -39,27 +49,17 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstreamResponse = await fetch(
-      getDatabaseApiUrl("/admin/legiscan/generate_policies/"),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          state: body.state,
-          query: body.query.trim(),
-        }),
-        cache: "no-store",
-      },
-    );
+    const upstreamUrl = getDatabaseApiUrl("/admin/legiscan/generate_policies");
+    upstreamUrl.searchParams.set("state", body.state);
+    upstreamUrl.searchParams.set("query", body.query.trim());
 
-    return new Response(upstreamResponse.body, {
-      status: upstreamResponse.status,
-      headers: {
-        "Content-Type":
-          upstreamResponse.headers.get("Content-Type") ?? "application/json",
-        "Cache-Control": "no-store",
-      },
+    const upstreamResponse = await fetch(upstreamUrl, {
+      method: "GET",
+      headers: authHeaders,
+      cache: "no-store",
     });
+
+    return forwardBackendResponse(upstreamResponse);
   } catch (error) {
     console.error("Could not reach the LegiScan policy API:", error);
     return Response.json(

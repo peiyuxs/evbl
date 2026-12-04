@@ -169,7 +169,7 @@ def test_admin_route_allows_v2_admin_without_updating_existing_auth(monkeypatch)
     assert update_calls == []
 
 
-def test_change_permissions_initializes_missing_caller_auth_and_updates_target(
+def test_change_permissions_initializes_missing_caller_auth_and_forbids(
     monkeypatch,
 ):
     users_store = {
@@ -180,13 +180,49 @@ def test_change_permissions_initializes_missing_caller_auth_and_updates_target(
 
     response = test_client.get("/admin/change_permissions/target_1/2")
 
+    assert response.status_code == 403
+    assert users_store["user_123"].public_metadata == {"auth": 0}
+    assert users_store["target_1"].public_metadata == {}
+    assert update_calls == [("user_123", {"auth": 0})]
+
+
+@pytest.mark.parametrize("target_level", [0, 1, 2])
+def test_change_permissions_allows_admin_up_to_own_level(monkeypatch, target_level):
+    users_store = {
+        "user_123": SimpleNamespace(id="user_123", public_metadata={"auth": 2}),
+        "target_1": SimpleNamespace(id="target_1", public_metadata={"bookmarks": []}),
+    }
+    test_client, update_calls = _auth_test_client(monkeypatch, users_store)
+
+    response = test_client.get(f"/admin/change_permissions/target_1/{target_level}")
+
     assert response.status_code == 200
     assert response.json() == {
-        "message": "Permissions for user target_1 changed to level 2 by admin user_123"
+        "message": f"Permissions for user target_1 changed to level {target_level} by admin user_123"
     }
-    assert users_store["user_123"].public_metadata == {"auth": 0}
-    assert users_store["target_1"].public_metadata == {"auth": 2}
-    assert update_calls == [("user_123", {"auth": 0}), ("target_1", {"auth": 2})]
+    assert users_store["target_1"].public_metadata == {
+        "bookmarks": [],
+        "auth": target_level,
+    }
+    assert update_calls == [("target_1", {"bookmarks": [], "auth": target_level})]
+
+
+def test_change_permissions_rejects_level_higher_than_caller(monkeypatch):
+    users_store = {
+        "user_123": SimpleNamespace(id="user_123", public_metadata={"auth": 2}),
+        "target_1": SimpleNamespace(id="target_1", public_metadata={"auth": 1}),
+    }
+    test_client, update_calls = _auth_test_client(monkeypatch, users_store)
+
+    response = test_client.get("/admin/change_permissions/target_1/3")
+
+    assert response.status_code == 403
+    assert (
+        response.json()["detail"]
+        == "Cannot change permissions to a level higher than your own"
+    )
+    assert users_store["target_1"].public_metadata == {"auth": 1}
+    assert update_calls == []
 
 
 def test_get_users_initializes_missing_auth_for_returned_users(monkeypatch):
