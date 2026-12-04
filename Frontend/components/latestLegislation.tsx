@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import { getPolicyObjectId } from "@/lib/policyId";
+import { useBookmarks } from "@/lib/useBookmarks";
 import { PolicyCard, type PolicyCardData } from "./policyCard";
 
 type Legislation = PolicyCardData & {
@@ -17,6 +19,7 @@ export function LatestLegislation() {
     const [errorMessage, setErrorMessage] = useState("");
     const [carouselRef, carouselApi] = useEmblaCarousel({ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } });
     const [selectedSlide, setSelectedSlide] = useState(0);
+    const { bookmarkedIds, bookmarkError, toggleBookmark } = useBookmarks();
 
     useEffect(() => {
         let isMounted = true;
@@ -129,6 +132,11 @@ export function LatestLegislation() {
 
                 {!isLoading && !errorMessage && legislation.length > 0 && (
                     <div className="flex w-full min-w-0 flex-col gap-4">
+                        {bookmarkError && (
+                            <p className="text-sm text-red-700" role="alert">
+                                {bookmarkError}
+                            </p>
+                        )}
                         <div className="flex w-full min-w-0 items-center gap-2 sm:gap-4">
                             <button
                                 aria-label="Previous legislation"
@@ -156,15 +164,24 @@ export function LatestLegislation() {
                                 role="region"
                             >
                                 <div className="flex touch-pan-y">
-                                    {legislation.map((policy, index) => (
-                                        <div
-                                            className="min-w-0 shrink-0 grow-0 basis-full px-1"
-                                            inert={index !== selectedSlide}
-                                            key={policy.policy_id ?? policy._id ?? policy.title}
-                                        >
-                                            <PolicyCard headingLevel="h3" policy={policy} />
-                                        </div>
-                                    ))}
+                                    {legislation.map((policy, index) => {
+                                        const policyId = getPolicyObjectId(policy);
+
+                                        return (
+                                            <div
+                                                className="min-w-0 shrink-0 grow-0 basis-full px-1"
+                                                inert={index !== selectedSlide}
+                                                key={policy.policy_id ?? policy._id ?? policy.title}
+                                            >
+                                                <PolicyCard
+                                                    headingLevel="h3"
+                                                    isBookmarked={policyId ? bookmarkedIds.includes(policyId) : undefined}
+                                                    onBookmark={policyId ? () => void toggleBookmark(policyId) : undefined}
+                                                    policy={policy}
+                                                />
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             </div>
 

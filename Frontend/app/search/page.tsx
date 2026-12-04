@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PolicyCard, type PolicyCardData } from "@/components/policyCard";
+import { getPolicyObjectId } from "@/lib/policyId";
 import { getPolicySourceUrl } from "@/lib/policySource";
 import { getPolicyDisplayTitle } from "@/lib/policyTitle";
+import { useBookmarks } from "@/lib/useBookmarks";
 import {
     getPolicyStatusLabel,
     getPolicyStatusSearchCriteria,
@@ -147,7 +149,12 @@ function createSearchCriteria(filters: SearchFilters) {
 }
 
 function getPolicyId(policy: PolicyResult) {
-    return policy.policy_id ?? policy._id ?? `${policy.title}-${policy.source?.source_url ?? ""}`;
+    return (
+        getPolicyObjectId(policy) ??
+        policy.policy_id ??
+        policy._id ??
+        `${policy.title}-${policy.source?.source_url ?? ""}`
+    );
 }
 
 type PolicyDetailsProps = {
@@ -233,7 +240,7 @@ export default function SearchPage() {
     const [jurisdiction, setJurisdiction] = useState("all");
     const [topic, setTopic] = useState("all");
     const [status, setStatus] = useState("all");
-    const [bookmarkedIds, setBookmarkedIds] = useState<string[]>([]);
+    const { bookmarkedIds, bookmarkError, toggleBookmark } = useBookmarks();
     const [activePage, setActivePage] = useState(1);
     const [selectedPolicy, setSelectedPolicy] = useState<PolicyResult | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -335,14 +342,6 @@ export default function SearchPage() {
         setTopic("all");
         setStatus("all");
         setActivePage(1);
-    }
-
-    function toggleBookmark(policyId: string) {
-        setBookmarkedIds((currentIds) =>
-            currentIds.includes(policyId)
-                ? currentIds.filter((id) => id !== policyId)
-                : [...currentIds, policyId],
-        );
     }
 
     function changeSearchQuery(value: string) {
@@ -525,6 +524,11 @@ export default function SearchPage() {
                     </div>
 
                     <div className="flex-1">
+                        {bookmarkError && (
+                            <p className="mb-3 text-sm text-red-700" role="alert">
+                                {bookmarkError}
+                            </p>
+                        )}
                         {!isLoading && errorMessage && <p className="py-8 text-center" role="alert">{errorMessage}</p>}
 
                         {!isLoading && !errorMessage && policies.length > 0 && (
@@ -536,7 +540,7 @@ export default function SearchPage() {
                                         <li key={policyId}>
                                             <PolicyCard
                                                 isBookmarked={bookmarkedIds.includes(policyId)}
-                                                onBookmark={() => toggleBookmark(policyId)}
+                                                onBookmark={() => void toggleBookmark(policyId)}
                                                 onDetails={() => setSelectedPolicy(policy)}
                                                 policy={policy}
                                             />
