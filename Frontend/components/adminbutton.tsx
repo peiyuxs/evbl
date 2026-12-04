@@ -1,17 +1,26 @@
-import { auth } from '@clerk/nextjs/server';
+"use client";
+
+import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
-export async function AdminButton() {
-  const { sessionClaims } = await auth();
+export function AdminButton() {
+  const { isLoaded, user } = useUser();
+  const pathname = usePathname();
+  const authLevel = Number(user?.publicMetadata.auth ?? 0);
 
-  // Hide completely for signed-out users and non-admins.
-  if (sessionClaims?.metadata?.role !== 'admin') {
+  if (!isLoaded || !user || !Number.isFinite(authLevel) || authLevel < 1) {
     return null;
   }
 
+  const isCurrentPage = pathname === '/admin' || pathname.startsWith('/admin/');
+  const appearance = isCurrentPage
+    ? 'bg-button-light text-black'
+    : 'bg-button-dark text-white hover:bg-button-light hover:text-black';
+
   return (
-    <button className="hover:bg-button-light">
-      <Link href="/admin">Admin</Link>
-    </button>
+    <Link aria-current={isCurrentPage ? 'page' : undefined} className={`rounded-lg px-3 py-2 ${appearance}`} href="/admin">
+      Admin
+    </Link>
   );
 }
