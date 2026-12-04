@@ -71,3 +71,25 @@ async def change_user_auth_level(user_id: str, new_level: int) -> None:
     public_metadata = user.public_metadata or {}
     public_metadata["auth"] = new_level
     _clerk_client().users.update(user_id=user_id, public_metadata=public_metadata)
+
+async def get_user_bookmarks(user_id: str) -> list[str]:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    return (user.public_metadata or {}).get("bookmarks") or []
+
+async def add_user_bookmark(user_id: str, bookmark: str) -> None:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    public_metadata = user.public_metadata or {}
+    bookmarks = public_metadata.get("bookmarks") or []
+    if bookmark not in bookmarks:
+        bookmarks.append(bookmark)
+    public_metadata["bookmarks"] = bookmarks
+    _clerk_client().users.update(user_id=user_id, public_metadata=public_metadata)
+
+async def remove_user_bookmark(user_id: str, bookmark: str) -> None:
+    user: User = _clerk_client().users.get(user_id=user_id)
+    public_metadata = user.public_metadata or {}
+    bookmarks = public_metadata.get("bookmarks") or []
+    if bookmark in bookmarks:
+        bookmarks.remove(bookmark)
+    public_metadata["bookmarks"] = bookmarks
+    _clerk_client().users.update(user_id=user_id, public_metadata=public_metadata)

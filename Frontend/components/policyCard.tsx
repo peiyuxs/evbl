@@ -1,14 +1,17 @@
 'use client';
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { getPolicySourceUrl } from "@/lib/policySource";
 import { getPolicyDisplayTitle } from "@/lib/policyTitle";
 
 export type PolicyCardData = {
+    policy_id?: string | null;
+    doc_type?: string;
     title: string;
     description?: string;
     status?: string | number;
     effective_date?: string;
+    enacted_date?: string;
     last_action_date?: string;
     jurisdiction?: {
         level?: string;
@@ -18,16 +21,18 @@ export type PolicyCardData = {
     };
     source?: {
         source_name?: string;
+        source_type?: string;
         source_url?: string;
     };
     identifiers?: {
         bill_num?: string;
         official_num?: string;
+        regulation_num?: string;
     };
     data?: {
         text?: string | null;
         mime?: string;
-    };
+    } | null;
 };
 
 type PolicyCardProps = {
@@ -35,6 +40,8 @@ type PolicyCardProps = {
     isBookmarked?: boolean;
     onBookmark?: () => void;
     onDetails?: () => void;
+    footerActions?: ReactNode;
+    titleBadge?: ReactNode;
 };
 
 function getThumbnailTitleLines(title: string) {
@@ -86,7 +93,7 @@ function getStatusLabel(status?: string | number) {
     return /^\d+$/.test(statusValue) ? "" : statusValue;
 }
 
-export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails }: PolicyCardProps) {
+export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails, footerActions, titleBadge }: PolicyCardProps) {
     const [localBookmark, setLocalBookmark] = useState(false);
     const isBookmarked = controlledBookmark ?? localBookmark;
     const jurisdiction = policy.jurisdiction;
@@ -156,6 +163,8 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                     </h2>
                 </div>
 
+                {titleBadge && <div>{titleBadge}</div>}
+
                 {policy.description && (
                     <p className="line-clamp-3 text-left text-sm leading-relaxed text-gray-700 sm:text-base">
                         {policy.description}
@@ -197,6 +206,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                             Details
                         </button>
                     )}
+                    {footerActions}
                 </div>
             </div>
 

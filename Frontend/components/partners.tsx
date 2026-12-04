@@ -11,7 +11,7 @@ export function PartnersMarquee() {
     { name: "New Jersey Department of Environmental Protection", logo: partnerLogos.njdep, href: "https://dep.nj.gov/" },
   ];
   return (
-    <Marquee label="partner">
+    <Marquee label="partner" title="Partners">
       {(isMoving, isAccessible) => (
         <ul
           className={`flex ${isMoving ? "w-max flex-nowrap px-3" : "w-full flex-wrap"} justify-center gap-6`}

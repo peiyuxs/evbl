@@ -28,6 +28,10 @@ body {
   font-family: var(--font-inter);
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 nav, footer {
   z-index: 10;
   background-color: white;
@@ -115,6 +119,10 @@ button.button-dark:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .page-transition {
     animation: none;
   }
