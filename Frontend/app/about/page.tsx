@@ -12,7 +12,7 @@ export default function AboutPage() {
         <div className="flex flex-1 w-full flex-col h-full">
             <section className="flex flex-col p-4 py-12 md:p-12">
                 <div className="flex flex-col gap-8 md:flex-row">
-                    <div className="min-w-0 md:w-1/2">
+                    <div className="min-w-0 space-y-4 md:w-1/2">
                         <h1 className="font-bold text-title mb-5">
                             About
                         </h1>
@@ -21,13 +21,14 @@ export default function AboutPage() {
                             is an ongoing project initially developed as part of the
                             Fall 2026 Senior Capstone course at the New Jersey Institute
                             of Technology’s (NJIT) Ying Wu College of Computing (YWCC).
+                        </p>
+                        <p>
                             It was initiated and sponsored by NJIT’s Department of Chemistry,
                             Sustainability, and the Circular Economy, which plans to expand
                             the project and establish it as a national precedent for
                             end-of-life electric vehicle battery management.
-                            <br></br><br></br>
-                            The Capstone team&apos;s deliverables included:
                         </p>
+                        <h2 className="text-xl font-semibold text-title">Capstone project deliverables</h2>
                         <ul className="list-disc pl-10 space-y-1">
                             <li>a frontend developed with the Next.js framework;</li>
                             <li>two backend components and a MongoDB database;</li>

@@ -22,9 +22,13 @@ export function PartnersMarquee() {
               key={name}
               className={`flex ${isMoving ? "w-72 shrink-0" : "w-full max-w-72"} flex-col items-center justify-center rounded-2xl border border-lightest-green bg-lightest-green px-8 py-8 text-center font-semibold text-title shadow-lg`}
             >
-              <a aria-label={`Visit ${name} website (opens in a new tab)`} className="mb-6 block w-full rounded-sm" href={href} rel="noopener noreferrer" tabIndex={isAccessible ? 0 : -1} target="_blank">
-                <Image src={logo} alt="" className="h-auto w-full" />
-              </a>
+              {isAccessible ? (
+                <a aria-label={`Visit ${name} website (opens in a new tab)`} className="mb-6 block w-full rounded-sm" href={href} rel="noopener noreferrer" target="_blank">
+                  <Image src={logo} alt={`${name} logo`} className="h-auto w-full" />
+                </a>
+              ) : (
+                <Image src={logo} alt="" className="mb-6 h-auto w-full" />
+              )}
               <span className="text-lg font-semibold leading-tight break-words">{name}</span>
             </li>
           ))}

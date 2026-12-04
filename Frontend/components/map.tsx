@@ -69,7 +69,7 @@ const localHeatBins = [
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkest-green";
 
 const styles = {
-    mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
+    mapApp: "relative box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
     mobileMapApp: "box-border relative flex h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-background text-gray-800",
     // No padding on the scroll container itself so sticky children sit flush at the top. Sections add their own px-5.
     sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto scroll-pt-40 rounded-xl border border-lightest-green bg-white shadow-sm md:w-80 lg:w-96",
@@ -98,13 +98,13 @@ const styles = {
     mobileMapStage: "relative w-full shrink-0 overflow-hidden bg-background transition-[height] duration-200 ease-out motion-reduce:transition-none",
     mapSvg: "block h-full min-h-80 w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     mobileMapSvg: "block h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
-    availableArea: "cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
+    availableArea: "map-feature cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
     unavailableArea: "cursor-default fill-gray-200 stroke-gray-500 stroke-[0.75] outline-none focus:outline-none focus-visible:outline-none",
     outerBoundary: "pointer-events-none fill-none stroke-black stroke-[1.25]",
-    townArea: "cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
+    townArea: "map-feature cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
     backButton: `inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-darker-green bg-white/95 px-3 py-1.5 text-sm font-semibold text-darker-green shadow-sm backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`,
     controlGroup: "absolute right-3 top-3 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md sm:right-4 sm:top-4",
-    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
+    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex max-h-[calc(100%-4rem)] flex-col divide-y divide-lightest-green overflow-y-auto rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
     controlButton: "rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     squareControl: "h-11 w-11 px-0 py-0 text-xl sm:h-10 sm:w-auto",
     resetControl: "h-11 min-w-14 px-2.5 py-0 text-xs sm:h-10 sm:min-w-20 sm:px-3 sm:text-sm",
@@ -715,7 +715,7 @@ function Tabs<T extends string>({
     }
 
     return (
-        <div aria-label={label} className="flex gap-1 rounded-lg bg-background p-1" onKeyDown={handleKeyDown} role="tablist">
+        <div aria-label={label} className="flex flex-wrap gap-1 rounded-lg bg-background p-1" onKeyDown={handleKeyDown} role="tablist">
             {options.map((option) => {
                 const selected = option.value === value;
                 return (
@@ -944,6 +944,11 @@ export function Map() {
     // Mobile-specific UI state
     const [mobileSheetSnap, setMobileSheetSnap] = useState<MobileSheetSnap>("half");
     const [isMobileMapFullscreen, setIsMobileMapFullscreen] = useState(false);
+    const [isFullscreenListOpen, setIsFullscreenListOpen] = useState(false);
+    // Height in px of the places list panel while the mobile map is full screen (null = default height)
+    const [fullscreenListHeight, setFullscreenListHeight] = useState<number | null>(null);
+    const fullscreenListDrag = useRef<{ pointerId: number; startY: number; startHeight: number; moved: boolean } | null>(null);
+    const suppressFullscreenListClick = useRef(false);
     const [isMobileLegendOpen, setIsMobileLegendOpen] = useState(false);
 
     // Sidebar organization
@@ -1099,6 +1104,10 @@ export function Map() {
                 closePolicyPopup();
                 return;
             }
+            if (isFullscreenListOpen) {
+                closeFullscreenList();
+                return;
+            }
             if (isMobileMapFullscreen) {
                 void exitMobileMapFullscreen();
             }
@@ -1106,7 +1115,23 @@ export function Map() {
         document.addEventListener("keydown", handleEscape);
         return () => document.removeEventListener("keydown", handleEscape);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [areaTooltip, isHelpOpen, isMobileLegendOpen, openPinKey, isMobileMapFullscreen]);
+    }, [areaTooltip, isHelpOpen, isMobileLegendOpen, openPinKey, isMobileMapFullscreen, isFullscreenListOpen]);
+
+    // While the mobile map is full screen, stop the page behind it from scrolling.
+    useEffect(() => {
+        if (!isMobileMapFullscreen) {
+            return;
+        }
+        const html = document.documentElement;
+        const previousHtmlOverflow = html.style.overflow;
+        const previousBodyOverflow = document.body.style.overflow;
+        html.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+        return () => {
+            html.style.overflow = previousHtmlOverflow;
+            document.body.style.overflow = previousBodyOverflow;
+        };
+    }, [isMobileMapFullscreen]);
 
     useEffect(() => {
         const animationFrame = window.requestAnimationFrame(() => {
@@ -1589,12 +1614,22 @@ export function Map() {
         : "";
 
     const mapAriaLabel = level === "states"
-        ? "Interactive United States policy map. States shaded green have policies in the database and can be selected."
+        ? "Interactive United States policy map. States with policies in the database can be selected. Shading shows how many policies each state has; the legend and the side panel list the exact counts."
         : selectedCounty
             ? `Interactive map of ${formatCountyLabel(selectedCounty.properties.name)}, ${stateName}, with ${allCountyMunicipalities.length} municipalities and ${policyPins.length} policy ${policyPins.length === 1 ? "pin" : "pins"}. Activate a municipality to zoom in; each pin is one policy, and activating it opens its summary.`
             : `Interactive map of ${stateName}.`;
 
-    const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, with the arrow buttons, or with the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
+    const statesWithPolicies = projectionFeatures
+        .map((state) => ({ name: state.properties.name, count: policyCounts[state.properties.id] ?? 0 }))
+        .filter((state) => state.count > 0)
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    const mapTextSummary = level === "states"
+        ? statesWithPolicies.length === 0
+            ? "No states have policies in the database yet."
+            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policies in the database. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 database policies. New Jersey and California may still be selected to explore local boundaries. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
+        : `${mapAriaLabel} The side panel lists the same places and policies as text.`;
+
+    const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, using the Pan controls, or pressing the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
 
     const sortLabel = sortMode === "count" ? "most policies first" : "A to Z";
     let resultsAnnouncement = "";
@@ -2161,8 +2196,73 @@ export function Map() {
         }
     }
 
+    function openFullscreenList() {
+        setIsFullscreenListOpen(true);
+        setScreenReaderAnnouncement("Places and policies list opened over the full screen map.");
+        window.requestAnimationFrame(() => {
+            sidebarRef.current?.focus();
+        });
+    }
+
+    function clampFullscreenListHeight(height: number) {
+        const maxHeight = Math.round(window.innerHeight * 0.9);
+        return Math.min(Math.max(height, 140), maxHeight);
+    }
+
+    function handleFullscreenListPointerDown(event: PointerEvent<HTMLButtonElement>) {
+        const startHeight = sidebarRef.current?.getBoundingClientRect().height ?? window.innerHeight * 0.5;
+        fullscreenListDrag.current = { pointerId: event.pointerId, startY: event.clientY, startHeight, moved: false };
+        event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
+    function handleFullscreenListPointerMove(event: PointerEvent<HTMLButtonElement>) {
+        const drag = fullscreenListDrag.current;
+        if (!drag || drag.pointerId !== event.pointerId) {
+            return;
+        }
+        const deltaY = event.clientY - drag.startY;
+        if (!drag.moved && Math.abs(deltaY) < 6) {
+            return;
+        }
+        drag.moved = true;
+        setFullscreenListHeight(clampFullscreenListHeight(drag.startHeight - deltaY));
+    }
+
+    function handleFullscreenListPointerUp(event: PointerEvent<HTMLButtonElement>) {
+        const drag = fullscreenListDrag.current;
+        if (!drag || drag.pointerId !== event.pointerId) {
+            return;
+        }
+        fullscreenListDrag.current = null;
+        // A drag resizes the panel; a plain tap falls through to the click handler, which hides it.
+        suppressFullscreenListClick.current = drag.moved;
+    }
+
+    function resizeFullscreenList(delta: number) {
+        const current = sidebarRef.current?.getBoundingClientRect().height ?? window.innerHeight * 0.5;
+        setFullscreenListHeight(clampFullscreenListHeight(current + delta));
+        setScreenReaderAnnouncement(delta > 0 ? "List panel taller." : "List panel shorter.");
+    }
+
+    function handleFullscreenListHandleKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+        if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+            return;
+        }
+        event.preventDefault();
+        resizeFullscreenList(event.key === "ArrowUp" ? 48 : -48);
+    }
+
+    function closeFullscreenList() {
+        setIsFullscreenListOpen(false);
+        setScreenReaderAnnouncement("Places and policies list closed. Map is still full screen.");
+        window.requestAnimationFrame(() => {
+            mobileFullscreenButtonRef.current?.focus();
+        });
+    }
+
     async function exitMobileMapFullscreen() {
         setIsMobileMapFullscreen(false);
+        setIsFullscreenListOpen(false);
         setScreenReaderAnnouncement("Exited full screen map.");
         if (document.fullscreenElement) {
             try {
@@ -2423,7 +2523,7 @@ export function Map() {
                                 aria-expanded={isOpen}
                                 aria-haspopup="dialog"
                                 aria-label={`${pin.title}. ${pin.placeName}${pin.isDemo ? ". Demo sample, fictional" : ""}. Activate to open summary`}
-                                className="cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+                                className="map-pin cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
                                 data-pin-key={pin.key}
                                 key={pin.key}
                                 onBlur={() => {
@@ -2483,7 +2583,7 @@ export function Map() {
     const captionText = (
         <>
             {level === "states"
-                ? "Select any shaded state to view its MongoDB policy records."
+                ? "Select a state on the map or browse policy counts in the States list."
                 : level === "counties"
                     ? hasLocalBoundaries
                         ? showDemo
@@ -2517,7 +2617,7 @@ export function Map() {
                         ))}
                     </ul>
                     <p className="mt-2">
-                        {isMobile ? "Tap any green state to view its MongoDB policy count and records." : "Hover over or focus a state to see its MongoDB policy count."}
+                        Use the States list to read exact policy counts for each state.
                     </p>
                 </>
             ) : level === "municipalities" ? (
@@ -2593,7 +2693,7 @@ export function Map() {
                         {showDemo
                             ? "County fill uses database policies plus fictional demo samples to preview the count bands. "
                             : "County fill uses database policies only. "}
-                        Pin color and size show database policy counts.
+                        The Counties list shows the exact counts for each county.
                     </p>
                 </>
             )}
@@ -2613,7 +2713,7 @@ export function Map() {
     /** Shared interactive map canvas (SVG + layers) used by both mobile and desktop layouts */
     const renderInteractiveSvg = (svgClassName: string) => (
         <svg
-            aria-describedby="map-keyboard-instructions"
+            aria-describedby="map-text-summary map-keyboard-instructions"
             aria-label={mapAriaLabel}
             className={`${svgClassName} ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
             onClickCapture={(event) => {
@@ -2656,9 +2756,8 @@ export function Map() {
                     if (!isAvailable) {
                         return (
                             <path
-                                aria-label={`${stateNameForFeature}: 0 database policies`}
+                                aria-hidden="true"
                                 className={styles.unavailableArea}
-                                role="img"
                                 d={getFeaturePath(state, project)}
                                 key={id}
                                 onClick={() => {
@@ -3503,7 +3602,7 @@ export function Map() {
         return (
             <section
                 aria-label="Explore Policies by Place"
-                className={styles.mobileMapApp}
+                className={`${styles.mobileMapApp} ${isMobileMapFullscreen ? "fixed inset-0 z-[100] h-[100dvh] w-screen overscroll-none" : ""}`}
                 ref={mapAppRef}
             >
                 <div aria-atomic="true" aria-live="polite" className="sr-only">
@@ -3512,7 +3611,22 @@ export function Map() {
                 <div aria-atomic="true" className="sr-only" role="status">
                     {debouncedResultsAnnouncement}
                 </div>
+                <p className="sr-only" id="map-text-summary">{mapTextSummary}</p>
                 <p className="sr-only" id="map-keyboard-instructions">{keyboardInstructions}</p>
+                <button
+                    className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:text-darkest-green"
+                    onClick={() => {
+                        if (isMobileMapFullscreen) {
+                            openFullscreenList();
+                        } else {
+                            setMobileSheetSnap("full");
+                            window.requestAnimationFrame(() => sidebarRef.current?.focus());
+                        }
+                    }}
+                    type="button"
+                >
+                    Skip map and go to the places and policies list
+                </button>
 
                 {/* Top Interactive Map Viewport */}
                 <div
@@ -3591,17 +3705,22 @@ export function Map() {
                     {renderInteractiveSvg(styles.mobileMapSvg)}
 
                     {/* Compact Mobile Zoom, Pan, Reset & Fullscreen Controls */}
-                    <div aria-label="Map controls" className={styles.mobileControlGroup} role="group">
+                    <div
+                        aria-label="Map controls"
+                        className={styles.mobileControlGroup}
+                        role="group"
+                    >
                         <button aria-label="Zoom in" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1.4)} type="button">+</button>
                         <button aria-label="Zoom out" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1 / 1.4)} type="button">−</button>
-                        {isMobileMapFullscreen && (
-                            <>
+                        <details>
+                            <summary className="cursor-pointer px-2 py-2 text-xs font-semibold text-darkest-green focus-visible:outline-offset-[-2px]">Pan</summary>
+                            <div className="grid grid-cols-2" aria-label="Pan map" role="group">
                                 <button aria-label="Pan up" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, -1)} type="button">↑</button>
                                 <button aria-label="Pan down" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, 1)} type="button">↓</button>
                                 <button aria-label="Pan left" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(-1, 0)} type="button">←</button>
                                 <button aria-label="Pan right" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(1, 0)} type="button">→</button>
-                            </>
-                        )}
+                            </div>
+                        </details>
                         <button className={`${styles.controlButton} ${styles.resetControl}`} onClick={resetView} type="button">Reset</button>
                         <button
                             aria-label={isMobileMapFullscreen ? "Exit fullscreen map" : "View map fullscreen"}
@@ -3621,12 +3740,12 @@ export function Map() {
                         </button>
                     </div>
 
-                    {/* Floating button to exit fullscreen and restore the bottom list */}
-                    {isMobileMapFullscreen && (
+                    {/* Opens the places and policies list over the map without leaving full screen */}
+                    {isMobileMapFullscreen && !isFullscreenListOpen && (
                         <button
-                            aria-label="Exit fullscreen and show places and policies list"
+                            aria-expanded={false}
                             className={`absolute bottom-5 left-1/2 z-20 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-darker-green bg-white/95 px-4 py-2 text-xs font-semibold text-darkest-green shadow-lg backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`}
-                            onClick={() => void exitMobileMapFullscreen()}
+                            onClick={openFullscreenList}
                             type="button"
                         >
                             <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -3638,7 +3757,7 @@ export function Map() {
 
                     {level === "states" && unavailableStateName && (
                         <div
-                            className={`absolute ${isMobileMapFullscreen ? "bottom-20" : "bottom-5"} left-2.5 right-16 z-20 flex items-center justify-between gap-2 rounded-lg border border-gray-500 bg-white/95 px-3 py-1 text-xs font-medium text-gray-800 shadow-sm`}
+                            className={`absolute bottom-5 left-2.5 right-16 z-20 flex items-center justify-between gap-2 rounded-lg border border-gray-500 bg-white/95 px-3 py-1 text-xs font-medium text-gray-800 shadow-sm`}
                             role="status"
                         >
                             <span>{unavailableStateName} currently has 0 policies in the database.</span>
@@ -3662,7 +3781,7 @@ export function Map() {
                     {isMobileLegendOpen && (
                         <div
                             aria-label={level === "municipalities" ? "Policy pin legend" : "Policy count legend"}
-                            className={`${styles.mobileLegendDrawer} ${isMobileMapFullscreen ? "bottom-20" : ""}`}
+                            className={`${styles.mobileLegendDrawer}`}
                             id="mobile-map-legend"
                             role="region"
                         >
@@ -3689,13 +3808,64 @@ export function Map() {
                 </div>
 
                 {/* Bottom Sheet Drawer for Places & Policies (hidden in fullscreen map mode) */}
-                {!isMobileMapFullscreen && (
+                {(!isMobileMapFullscreen || isFullscreenListOpen) && (
                     <aside
                         aria-label="Location and policy navigation"
-                        className={`${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
+                        className={isMobileMapFullscreen
+                            ? `absolute inset-x-0 bottom-0 z-30 flex max-h-[90dvh] min-h-0 flex-col rounded-t-2xl border-t border-lightest-green bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.08)] ${isSidebarVisible ? "opacity-100" : "opacity-0"}`
+                            : `${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
                         id="map-sidebar"
                         ref={sidebarRef}
+                        style={isMobileMapFullscreen ? { height: `${fullscreenListHeight ?? Math.round(window.innerHeight * 0.5)}px` } : undefined}
+                        tabIndex={-1}
                     >
+                        {isMobileMapFullscreen ? (
+                            <div className="flex shrink-0 items-center gap-1 px-2">
+                                <button
+                                    aria-controls="map-sidebar"
+                                    aria-expanded={true}
+                                    aria-label="Hide places and policies. Drag, or use the up and down arrow keys, to resize the list."
+                                    className={`flex min-h-11 min-w-0 flex-1 cursor-grab touch-none flex-col items-center justify-center gap-1 pb-1.5 pt-2.5 ${focusRing}`}
+                                    onClick={() => {
+                                        if (suppressFullscreenListClick.current) {
+                                            suppressFullscreenListClick.current = false;
+                                            return;
+                                        }
+                                        closeFullscreenList();
+                                    }}
+                                    onKeyDown={handleFullscreenListHandleKeyDown}
+                                    onPointerCancel={handleFullscreenListPointerUp}
+                                    onPointerDown={handleFullscreenListPointerDown}
+                                    onPointerMove={handleFullscreenListPointerMove}
+                                    onPointerUp={handleFullscreenListPointerUp}
+                                    type="button"
+                                >
+                                    <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-gray-400" />
+                                    <span aria-hidden="true" className="text-xs font-medium text-gray-700">Hide places and policies</span>
+                                </button>
+                                {/* Single-tap alternatives to dragging the handle */}
+                                <button
+                                    aria-label="Make places and policies list shorter"
+                                    className={styles.headerButton}
+                                    onClick={() => resizeFullscreenList(-96)}
+                                    type="button"
+                                >
+                                    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                                    </svg>
+                                </button>
+                                <button
+                                    aria-label="Make places and policies list taller"
+                                    className={styles.headerButton}
+                                    onClick={() => resizeFullscreenList(96)}
+                                    type="button"
+                                >
+                                    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
+                                    </svg>
+                                </button>
+                            </div>
+                        ) : (
                         <button
                             aria-expanded={mobileSheetSnap !== "peek"}
                             aria-label={`Resize panel (currently ${mobileSheetSnap === "full" ? "expanded" : mobileSheetSnap === "peek" ? "minimized" : "half screen"})`}
@@ -3716,6 +3886,7 @@ export function Map() {
                                 {mobileSheetSnap === "full" ? "Tap or swipe down to show more map" : "Tap or swipe up to expand list"}
                             </span>
                         </button>
+                        )}
 
                         <div className={styles.mobileSheetScroll} ref={mobileScrollRef}>
                             {renderNavigationBody()}
@@ -3742,13 +3913,30 @@ export function Map() {
             <div aria-atomic="true" className="sr-only" role="status">
                 {debouncedResultsAnnouncement}
             </div>
+            <p className="sr-only" id="map-text-summary">{mapTextSummary}</p>
             <p className="sr-only" id="map-keyboard-instructions">{keyboardInstructions}</p>
+
+            <a
+                className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-darkest-green"
+                href="#map-sidebar"
+                onClick={(event) => {
+                    event.preventDefault();
+                    if (isSidebarCollapsed) {
+                        setSidebarCollapsed(false);
+                    } else {
+                        sidebarRef.current?.focus();
+                    }
+                }}
+            >
+                Skip map and go to the places and policies list
+            </a>
 
             <aside
                 aria-label="Location and policy navigation"
                 className={`${styles.sidebar} transition-opacity duration-200 ease-out motion-reduce:transition-none ${isSidebarVisible ? "opacity-100" : "opacity-0"} ${isSidebarCollapsed ? "md:hidden" : ""}`}
                 id="map-sidebar"
                 ref={sidebarRef}
+                tabIndex={-1}
             >
                 <header className={styles.sidebarHeader}>
                     <div className="flex items-start justify-between gap-2">
@@ -3857,7 +4045,7 @@ export function Map() {
                     )}
 
                     {level === "states" && unavailableStateName && (
-                        <p className={styles.mapHoverNotice} role="status">
+                        <p aria-hidden="true" className={styles.mapHoverNotice}>
                             {unavailableStateName} currently has 0 policies in the database.
                         </p>
                     )}

@@ -196,7 +196,14 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
                 <h2 className="mb-3 pr-12 text-xl font-semibold text-title" id="policy-details-title">
                     {displayTitle}
                 </h2>
-                {policy.description && <p className="mb-4 text-sm text-gray-700">{policy.description}</p>}
+                {policy.description?.trim() && (
+                    <section aria-labelledby="policy-summary-heading" className="mb-4 space-y-2">
+                        <h3 className="text-sm font-semibold text-title" id="policy-summary-heading">Policy summary</h3>
+                        {policy.description.trim().split(/\n\s*\n/).map((paragraph, index) => (
+                            <p className="text-sm text-gray-700" key={index}>{paragraph}</p>
+                        ))}
+                    </section>
+                )}
 
                 <div className="mb-5 flex flex-wrap gap-3 text-sm text-gray-600">
                     {status && <span>Legislative stage: {status}</span>}
@@ -433,14 +440,14 @@ export default function SearchPage() {
 
                 <section aria-label="Policy search results" className="flex min-w-0 flex-1 flex-col pt-2">
                     <div className="relative mb-4" role="search">
-                        <label className="sr-only" htmlFor="policy-search">Search policies</label>
+                        <label className="mb-1 block text-sm font-semibold text-title" htmlFor="policy-search">Search policies</label>
                         <input
                             aria-activedescendant={isAutocompleteOpen && activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length ? `policy-suggestion-${activeSuggestionIndex}` : undefined}
                             aria-autocomplete="list"
                             role="combobox"
                             aria-controls={isAutocompleteOpen && autocompleteSuggestions.length > 0 ? "policy-search-suggestions" : undefined}
                             aria-expanded={isAutocompleteOpen && autocompleteSuggestions.length > 0}
-                            className="w-full rounded border border-lightest-green bg-white px-3 py-2 placeholder:text-gray-600 md:w-2/3 xl:w-1/2"
+                            className="w-full rounded border border-gray-500 bg-white px-3 py-2 placeholder:text-gray-600 md:w-2/3 xl:w-1/2"
                             id="policy-search"
                             onBlur={() => setIsAutocompleteOpen(false)}
                             onChange={(event) => changeSearchQuery(event.target.value)}
@@ -466,7 +473,7 @@ export default function SearchPage() {
                                 }
                             }}
                             autoComplete="off"
-                            placeholder="Search policies..."
+                            placeholder="Enter a policy title or keyword"
                             spellCheck={false}
                             type="search"
                             value={searchQuery}
