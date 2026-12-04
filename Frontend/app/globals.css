@@ -32,6 +32,21 @@ html {
   scroll-behavior: smooth;
 }
 
+main {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 64rem) and (min-height: 40rem) {
+  html {
+    scroll-padding-top: 7rem;
+  }
+
+  nav[aria-label="Primary"] {
+    position: sticky;
+    top: 0;
+  }
+}
+
 nav, footer {
   z-index: 10;
   background-color: white;
@@ -75,7 +90,7 @@ button.button-dark:hover {
 }
 
 @layer utilities {
-  :is(a, button, input, select, summary, [tabindex]):focus-visible {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline: 2px solid var(--color-darkest-green);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px white;
@@ -125,5 +140,9 @@ button.button-dark:hover {
 
   .page-transition {
     animation: none;
+  }
+
+  :is(a, button) {
+    transition: none;
   }
 }

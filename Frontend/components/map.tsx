@@ -69,7 +69,7 @@ const localHeatBins = [
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkest-green";
 
 const styles = {
-    mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
+    mapApp: "relative box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
     mobileMapApp: "box-border relative flex h-[100dvh] w-full min-w-0 flex-col overflow-hidden bg-background text-gray-800",
     // No padding on the scroll container itself so sticky children sit flush at the top. Sections add their own px-5.
     sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto scroll-pt-40 rounded-xl border border-lightest-green bg-white shadow-sm md:w-80 lg:w-96",
@@ -98,13 +98,13 @@ const styles = {
     mobileMapStage: "relative w-full shrink-0 overflow-hidden bg-background transition-[height] duration-200 ease-out motion-reduce:transition-none",
     mapSvg: "block h-full min-h-80 w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     mobileMapSvg: "block h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
-    availableArea: "cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
+    availableArea: "map-feature cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
     unavailableArea: "cursor-default fill-gray-200 stroke-gray-500 stroke-[0.75] outline-none focus:outline-none focus-visible:outline-none",
     outerBoundary: "pointer-events-none fill-none stroke-black stroke-[1.25]",
-    townArea: "cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
+    townArea: "map-feature cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
     backButton: `inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-darker-green bg-white/95 px-3 py-1.5 text-sm font-semibold text-darker-green shadow-sm backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`,
     controlGroup: "absolute right-3 top-3 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md sm:right-4 sm:top-4",
-    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
+    mobileControlGroup: "absolute right-2.5 top-16 z-10 flex max-h-[calc(100%-4rem)] flex-col divide-y divide-lightest-green overflow-y-auto rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
     controlButton: "rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
     squareControl: "h-11 w-11 px-0 py-0 text-xl sm:h-10 sm:w-auto",
     resetControl: "h-11 min-w-14 px-2.5 py-0 text-xs sm:h-10 sm:min-w-20 sm:px-3 sm:text-sm",
@@ -715,7 +715,7 @@ function Tabs<T extends string>({
     }
 
     return (
-        <div aria-label={label} className="flex gap-1 rounded-lg bg-background p-1" onKeyDown={handleKeyDown} role="tablist">
+        <div aria-label={label} className="flex flex-wrap gap-1 rounded-lg bg-background p-1" onKeyDown={handleKeyDown} role="tablist">
             {options.map((option) => {
                 const selected = option.value === value;
                 return (
@@ -1626,10 +1626,10 @@ export function Map() {
     const mapTextSummary = level === "states"
         ? statesWithPolicies.length === 0
             ? "No states have policies in the database yet."
-            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policies in the database. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 policies and cannot be selected. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
+            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policies in the database. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 database policies. New Jersey and California may still be selected to explore local boundaries. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
         : `${mapAriaLabel} The side panel lists the same places and policies as text.`;
 
-    const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, with the arrow buttons, or with the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
+    const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, using the Pan controls, or pressing the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
 
     const sortLabel = sortMode === "count" ? "most policies first" : "A to Z";
     let resultsAnnouncement = "";
@@ -2523,7 +2523,7 @@ export function Map() {
                                 aria-expanded={isOpen}
                                 aria-haspopup="dialog"
                                 aria-label={`${pin.title}. ${pin.placeName}${pin.isDemo ? ". Demo sample, fictional" : ""}. Activate to open summary`}
-                                className="cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
+                                className="map-pin cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
                                 data-pin-key={pin.key}
                                 key={pin.key}
                                 onBlur={() => {
@@ -2583,7 +2583,7 @@ export function Map() {
     const captionText = (
         <>
             {level === "states"
-                ? "Select any shaded state to view its MongoDB policy records."
+                ? "Select a state on the map or browse policy counts in the States list."
                 : level === "counties"
                     ? hasLocalBoundaries
                         ? showDemo
@@ -2617,7 +2617,7 @@ export function Map() {
                         ))}
                     </ul>
                     <p className="mt-2">
-                        {isMobile ? "Tap any green state to view its MongoDB policy count and records." : "Hover over or focus a state to see its MongoDB policy count."}
+                        Use the States list to read exact policy counts for each state.
                     </p>
                 </>
             ) : level === "municipalities" ? (
@@ -2693,7 +2693,7 @@ export function Map() {
                         {showDemo
                             ? "County fill uses database policies plus fictional demo samples to preview the count bands. "
                             : "County fill uses database policies only. "}
-                        Pin color and size show database policy counts.
+                        The Counties list shows the exact counts for each county.
                     </p>
                 </>
             )}
@@ -3613,6 +3613,20 @@ export function Map() {
                 </div>
                 <p className="sr-only" id="map-text-summary">{mapTextSummary}</p>
                 <p className="sr-only" id="map-keyboard-instructions">{keyboardInstructions}</p>
+                <button
+                    className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-white focus:text-darkest-green"
+                    onClick={() => {
+                        if (isMobileMapFullscreen) {
+                            openFullscreenList();
+                        } else {
+                            setMobileSheetSnap("full");
+                            window.requestAnimationFrame(() => sidebarRef.current?.focus());
+                        }
+                    }}
+                    type="button"
+                >
+                    Skip map and go to the places and policies list
+                </button>
 
                 {/* Top Interactive Map Viewport */}
                 <div
@@ -3695,18 +3709,18 @@ export function Map() {
                         aria-label="Map controls"
                         className={styles.mobileControlGroup}
                         role="group"
-                        style={isMobileMapFullscreen ? { maxHeight: "calc(100dvh - 5.5rem)", overflowY: "auto" } : undefined}
                     >
                         <button aria-label="Zoom in" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1.4)} type="button">+</button>
                         <button aria-label="Zoom out" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => zoomMap(1 / 1.4)} type="button">−</button>
-                        {isMobileMapFullscreen && (
-                            <>
+                        <details>
+                            <summary className="cursor-pointer px-2 py-2 text-xs font-semibold text-darkest-green focus-visible:outline-offset-[-2px]">Pan</summary>
+                            <div className="grid grid-cols-2" aria-label="Pan map" role="group">
                                 <button aria-label="Pan up" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, -1)} type="button">↑</button>
                                 <button aria-label="Pan down" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(0, 1)} type="button">↓</button>
                                 <button aria-label="Pan left" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(-1, 0)} type="button">←</button>
                                 <button aria-label="Pan right" className={`${styles.controlButton} ${styles.squareControl}`} onClick={() => panMap(1, 0)} type="button">→</button>
-                            </>
-                        )}
+                            </div>
+                        </details>
                         <button className={`${styles.controlButton} ${styles.resetControl}`} onClick={resetView} type="button">Reset</button>
                         <button
                             aria-label={isMobileMapFullscreen ? "Exit fullscreen map" : "View map fullscreen"}
@@ -3907,7 +3921,11 @@ export function Map() {
                 href="#map-sidebar"
                 onClick={(event) => {
                     event.preventDefault();
-                    sidebarRef.current?.focus();
+                    if (isSidebarCollapsed) {
+                        setSidebarCollapsed(false);
+                    } else {
+                        sidebarRef.current?.focus();
+                    }
                 }}
             >
                 Skip map and go to the places and policies list

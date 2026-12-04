@@ -23,7 +23,7 @@ export function Marquee({
     title: string;
 }) {
     const trackId = useId();
-    const [paused, setPaused] = useState(false);
+    const [paused, setPaused] = useState(true);
     const [hoverPaused, setHoverPaused] = useState(false);
     const [marqueeReady, setMarqueeReady] = useState(false);
     const prefersReducedMotion = useSyncExternalStore(
@@ -44,7 +44,7 @@ export function Marquee({
                     onClick={() => setPaused((value) => !value)}
                     type="button"
                 >
-                    {paused ? "Resume" : "Pause"} {label} scrolling
+                    {paused ? "Start" : "Pause"} {label} scrolling
                 </button>
             </div>
             <div id={trackId}>
@@ -69,9 +69,8 @@ export function Marquee({
                             </FastMarquee>
                         </div>
                     </div>
-                    {(!isMoving || !marqueeReady) && children(false, false)}
                 </div>
-                <div className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:inset-x-4 focus-within:bottom-4 focus-within:z-50 focus-within:max-h-[70vh] focus-within:overflow-y-auto focus-within:rounded-lg focus-within:border focus-within:border-darkest-green focus-within:bg-white focus-within:p-4 focus-within:shadow-lg">
+                <div className={isMoving && marqueeReady ? "sr-only focus-within:not-sr-only" : undefined} onFocus={() => setPaused(true)}>
                     {children(false, true)}
                 </div>
             </div>
