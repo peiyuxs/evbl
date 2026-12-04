@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import pytest
 from bson import ObjectId
 from clerk_backend_api.security.types import SessionAuthObjectV1, SessionAuthObjectV2
@@ -161,3 +163,84 @@ def test_bookmark_openapi_schema_is_available(client):
     assert response.status_code == 200
     bookmark_schema = response.json()["components"]["schemas"]["UserBookmarkRequest"]
     assert bookmark_schema["properties"]["policy_id"]["type"] == "string"
+
+
+def _patch_fake_clerk(monkeypatch, initial_metadata):
+    state = {"public_metadata": initial_metadata}
+    update_calls = []
+
+    def get_user(*, user_id):
+        return SimpleNamespace(id=user_id, public_metadata=state["public_metadata"])
+
+    def update_metadata(*, user_id, public_metadata):
+        update_calls.append((user_id, dict(public_metadata)))
+        state["public_metadata"] = dict(public_metadata)
+        return SimpleNamespace(id=user_id, public_metadata=state["public_metadata"])
+
+    fake_clerk = SimpleNamespace(
+        users=SimpleNamespace(get=get_user, update_metadata=update_metadata)
+    )
+    monkeypatch.setattr(bookmark_routes.clerk_lib, "_clerk_client", lambda: fake_clerk)
+    return state, update_calls
+
+
+def test_list_bookmarks_route_creates_missing_bookmarks_property(client, monkeypatch):
+    state, update_calls = _patch_fake_clerk(monkeypatch, {"auth": 1})
+
+    first_response = client.get("/bookmarks")
+    second_response = client.get("/bookmarks")
+
+    assert first_response.status_code == 200
+    assert first_response.json() == []
+    assert second_response.status_code == 200
+    assert second_response.json() == []
+    assert state["public_metadata"] == {"auth": 1, "bookmarks": []}
+    assert update_calls == [("user_123", {"auth": 1, "bookmarks": []})]
+
+
+def test_add_bookmark_route_creates_missing_bookmarks_property(client, monkeypatch):
+    policy_id = ObjectId()
+    state, update_calls = _patch_fake_clerk(monkeypatch, None)
+
+    response = client.post("/bookmarks", json={"policy_id": str(policy_id)})
+
+    assert response.status_code == 200
+    assert response.json() == {"policy_id": str(policy_id)}
+    assert state["public_metadata"] == {"bookmarks": [str(policy_id)]}
+    assert update_calls == [("user_123", {"bookmarks": [str(policy_id)]})]
+
+
+def test_remove_bookmark_route_creates_missing_bookmarks_property(client, monkeypatch):
+    policy_id = ObjectId()
+    state, update_calls = _patch_fake_clerk(monkeypatch, {"auth": 1})
+
+    response = client.delete(f"/bookmarks/{policy_id}")
+
+    assert response.status_code == 204
+    assert state["public_metadata"] == {"auth": 1, "bookmarks": []}
+    assert update_calls == [("user_123", {"auth": 1, "bookmarks": []})]
+
+
+@pytest.mark.parametrize(
+    ("path", "json_body"),
+    [
+        ("/bookmarks/policies", None),
+        ("/bookmarks/summaries", None),
+        ("/bookmarks/policies/search", {}),
+        ("/bookmarks/summaries/search", {}),
+    ],
+)
+def test_bookmark_collection_routes_create_missing_bookmarks_property(
+    client, monkeypatch, path, json_body
+):
+    state, update_calls = _patch_fake_clerk(monkeypatch, {"auth": 1})
+
+    if json_body is None:
+        response = client.get(path)
+    else:
+        response = client.request("GET", path, json=json_body)
+
+    assert response.status_code == 200
+    assert response.json() == []
+    assert state["public_metadata"] == {"auth": 1, "bookmarks": []}
+    assert update_calls == [("user_123", {"auth": 1, "bookmarks": []})]
