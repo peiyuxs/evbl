@@ -12,7 +12,7 @@ export default function AboutPage() {
         <div className="flex flex-1 w-full flex-col h-full">
             <section className="flex flex-col p-4 py-12 md:p-12">
                 <div className="flex flex-col gap-8 md:flex-row">
-                    <div className="min-w-0 space-y-4 md:w-1/2">
+                    <div className="min-w-0 space-y-4 md:w-1/2 [&_p]:leading-relaxed [&_li]:leading-relaxed">
                         <h1 className="font-bold text-title mb-5">
                             About
                         </h1>

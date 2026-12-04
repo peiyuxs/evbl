@@ -4,7 +4,7 @@ export default function Home() {
   return (
     <div className="flex flex-1 w-full flex-col h-full">
       <section className="flex min-h-[65svh] flex-col items-center justify-center gap-5 px-4 py-12 text-center">
-        <h1 className="font-bold text-title">
+        <h1 className="font-bold text-balance text-title">
           Electric Vehicle Battery Lifecycle Index
         </h1>
         <p className="max-w-2xl text-xl text-title">
@@ -14,7 +14,7 @@ export default function Home() {
       </section>
       <Map />
       <LatestLegislation />
-      <section className="bg-white flex h-fit flex-col px-4 py-10 gap-5 justify-center sm:px-10" id="objectives">
+      <section className="bg-white flex h-fit flex-col px-4 py-10 gap-5 justify-center sm:px-10 [&>p]:max-w-3xl [&>p]:leading-relaxed" id="objectives">
         <h2 className="font-bold text-title">
           Our Objectives
         </h2>
