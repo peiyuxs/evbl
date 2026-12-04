@@ -8,3 +8,4 @@ clerk-backend-api
 httpx
 requests
 google-genai
+opentelemetry-api==1.45.3
