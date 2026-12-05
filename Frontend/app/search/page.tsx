@@ -185,6 +185,9 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
         <dialog
             aria-labelledby="policy-details-title"
             className="policy-dialog m-auto w-11/12 max-w-xl overflow-y-auto rounded-xl border border-lightest-green bg-white p-5 shadow-xl backdrop:bg-black/60 sm:p-6"
+            onClick={(event) => {
+                if (event.target === event.currentTarget) event.currentTarget.close();
+            }}
             onClose={(event) => {
                 if (!event.currentTarget.open) onClose();
             }}
@@ -470,7 +473,7 @@ export default function SearchPage() {
                                 role="combobox"
                                 aria-controls={isAutocompleteOpen && autocompleteSuggestions.length > 0 ? "policy-search-suggestions" : undefined}
                                 aria-expanded={isAutocompleteOpen && autocompleteSuggestions.length > 0}
-                                className="min-h-11 w-full rounded border border-gray-500 bg-white px-3 py-2 placeholder:text-gray-600 md:min-h-0 md:w-2/3 xl:w-1/2"
+                                className="min-h-11 w-full rounded-lg border border-gray-500 bg-white px-3 py-2 placeholder:text-gray-600 md:min-h-0"
                                 id="policy-search"
                                 onBlur={() => setIsAutocompleteOpen(false)}
                                 onChange={(event) => changeSearchQuery(event.target.value)}

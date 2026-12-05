@@ -106,7 +106,13 @@ export default function TermsPage() {
 
             <h2 className="text-2xl font-semibold text-title">11. Contact Us</h2>
             <p>
-                If you have questions about these Terms, use the <a className="font-semibold text-title underline" href="https://www.njit.edu/contact/" rel="noopener noreferrer" target="_blank">NJIT contact page</a>.
+                If you have questions about these Terms, email
+                <a
+                className="inline-block font-semibold text-title underline"
+                href="mailto:cal79@njit.edu?subject=Accessibility%20feedback"
+            >
+                cal79@njit.edu
+            </a>.
             </p>
         </section>
     );

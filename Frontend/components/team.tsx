@@ -15,7 +15,7 @@ export function TeamMarquee() {
     { name: "June Carlo Ducut", img: teamHeadshots.june, title: "Quality Assurance" },
     { name: "Caithy Liao", img: teamHeadshots.caithy, title: "Research Assistant" },
     { name: "Gibson Graham", img: teamHeadshots.gibson, title: "Legal Studies" },
-    { name: "Anish Patel", img: teamHeadshots.anish, title: "PhD Student" },
+    // { name: "Anish Katwal", img: teamHeadshots.anish, title: "PhD Student" },
   ];
   return (
     <Marquee label="team" title="Our Team">
