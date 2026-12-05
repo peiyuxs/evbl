@@ -9,6 +9,7 @@ import {
   parseAdminUpdates,
   saveAdminUpdates,
   type AdminUpdate,
+  useAdminUpdates,
 } from "@/lib/adminUpdates";
 import {
   extractApiErrorMessage,
@@ -90,8 +91,10 @@ export function AdminDashboard() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [newUpdateTitle, setNewUpdateTitle] = useState("");
   const [newUpdateText, setNewUpdateText] = useState("");
+  const [editingUpdate, setEditingUpdate] = useState<AdminUpdate | null>(null);
   const [updateMessage, setUpdateMessage] = useState("");
   const [updateError, setUpdateError] = useState("");
+  const adminUpdatesSnapshot = useAdminUpdates();
   const [editingPolicyId, setEditingPolicyId] = useState<string | null>(null);
   const [isSavingPolicy, setIsSavingPolicy] = useState(false);
   const [editorSaveError, setEditorSaveError] = useState("");
@@ -223,6 +226,70 @@ export function AdminDashboard() {
       setUpdateError(
         "The update could not be saved in this browser. Please try again.",
       );
+    }
+  }
+
+  function saveEditedUpdate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!editingUpdate) {
+      return;
+    }
+
+    const updated = {
+      ...editingUpdate,
+      title: editingUpdate.title.trim(),
+      event: editingUpdate.event.trim(),
+      description: editingUpdate.description.trim(),
+      status: editingUpdate.status.trim(),
+      sourceType: editingUpdate.sourceType.trim(),
+    };
+
+    if (!updated.title || !updated.description) {
+      setUpdateMessage("");
+      setUpdateError("An update must have a title and description.");
+      return;
+    }
+
+    try {
+      saveAdminUpdates(
+        adminUpdatesSnapshot.updates.map((update) =>
+          update.id === updated.id ? updated : update,
+        ),
+      );
+      setEditingUpdate(null);
+      setUpdateError("");
+      setUpdateMessage("Update saved and visible on the public Updates page.");
+    } catch {
+      setUpdateMessage("");
+      setUpdateError("The update could not be saved in this browser.");
+    }
+  }
+
+  function deleteUpdate(updateId: string) {
+    const updateToDelete = adminUpdatesSnapshot.updates.find(
+      (update) => update.id === updateId,
+    );
+
+    if (
+      !updateToDelete ||
+      !window.confirm(`Delete "${updateToDelete.title}" from the Updates page?`)
+    ) {
+      return;
+    }
+
+    try {
+      saveAdminUpdates(
+        adminUpdatesSnapshot.updates.filter((update) => update.id !== updateId),
+      );
+      if (editingUpdate?.id === updateId) {
+        setEditingUpdate(null);
+      }
+      setUpdateError("");
+      setUpdateMessage("Update deleted from the public Updates page.");
+    } catch {
+      setUpdateMessage("");
+      setUpdateError("The update could not be deleted from this browser.");
     }
   }
 
@@ -884,12 +951,12 @@ export function AdminDashboard() {
               </div>
             ) : activeSection === "Updates" ? (
               <div className="space-y-5 pt-6">
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-gray-500">
                   Create an update to display in the public Updates feed. Updates
                   are saved in this browser only; no backend is connected.
                 </p>
                 <form
-                  className="max-w-3xl space-y-4 rounded-xl border border-lightest-green bg-white p-5 shadow-sm"
+                  className="w-full space-y-4 rounded-xl border border-lightest-green bg-white p-5 shadow-sm"
                   onSubmit={publishUpdate}
                 >
                   <div>
@@ -930,22 +997,206 @@ export function AdminDashboard() {
                       className="w-full rounded-lg border border-gray-500 bg-gray-50 px-3 py-2 text-base text-gray-800 md:text-sm"
                     />
                   </div>
-                  {updateError && (
-                    <p className="text-sm text-red-700" role="alert">
-                      {updateError}
-                    </p>
-                  )}
-                  {updateMessage && (
-                    <p className="text-sm text-darker-green" role="status">
-                      {updateMessage}
-                    </p>
-                  )}
                   <div className="flex justify-end">
                     <button className="button-dark" type="submit">
                       Publish update
                     </button>
                   </div>
                 </form>
+
+                <section aria-labelledby="manage-updates-heading" className="space-y-3">
+                  <h3
+                    className="text-lg font-semibold text-darkest-green"
+                    id="manage-updates-heading"
+                  >
+                    Update posts ({adminUpdatesSnapshot.updates.length})
+                  </h3>
+                  {adminUpdatesSnapshot.updates.length === 0 ? (
+                    <p className="rounded-xl border border-lightest-green bg-white px-4 py-8 text-center text-sm text-gray-500">
+                      No update posts are available.
+                    </p>
+                  ) : (
+                    adminUpdatesSnapshot.updates.map((update) => (
+                      <article
+                        className="space-y-3 rounded-xl border border-lightest-green bg-white p-4 shadow-sm"
+                        key={update.id}
+                      >
+                        {editingUpdate?.id === update.id ? (
+                          <form
+                            className="grid gap-3 sm:grid-cols-2"
+                            onSubmit={saveEditedUpdate}
+                          >
+                            <label>
+                              <span className="mb-1 block text-sm font-medium text-gray-700">
+                                Date
+                              </span>
+                              <input
+                                type="date"
+                                required
+                                value={editingUpdate.date}
+                                onChange={(event) =>
+                                  setEditingUpdate((current) =>
+                                    current
+                                      ? { ...current, date: event.target.value }
+                                      : current,
+                                  )
+                                }
+                                className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                              />
+                            </label>
+                            <label>
+                              <span className="mb-1 block text-sm font-medium text-gray-700">
+                                Title
+                              </span>
+                              <input
+                                type="text"
+                                required
+                                maxLength={120}
+                                value={editingUpdate.title}
+                                onChange={(event) =>
+                                  setEditingUpdate((current) =>
+                                    current
+                                      ? { ...current, title: event.target.value }
+                                      : current,
+                                  )
+                                }
+                                className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                              />
+                            </label>
+                            <label>
+                              <span className="mb-1 block text-sm font-medium text-gray-700">
+                                Event
+                              </span>
+                              <input
+                                type="text"
+                                required
+                                value={editingUpdate.event}
+                                onChange={(event) =>
+                                  setEditingUpdate((current) =>
+                                    current
+                                      ? { ...current, event: event.target.value }
+                                      : current,
+                                  )
+                                }
+                                className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                              />
+                            </label>
+                            <label>
+                              <span className="mb-1 block text-sm font-medium text-gray-700">
+                                Status
+                              </span>
+                              <input
+                                type="text"
+                                required
+                                value={editingUpdate.status}
+                                onChange={(event) =>
+                                  setEditingUpdate((current) =>
+                                    current
+                                      ? { ...current, status: event.target.value }
+                                      : current,
+                                  )
+                                }
+                                className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                              />
+                            </label>
+                            <label className="sm:col-span-2">
+                              <span className="mb-1 block text-sm font-medium text-gray-700">
+                                Description
+                              </span>
+                              <textarea
+                                required
+                                maxLength={2000}
+                                rows={4}
+                                value={editingUpdate.description}
+                                onChange={(event) =>
+                                  setEditingUpdate((current) =>
+                                    current
+                                      ? {
+                                          ...current,
+                                          description: event.target.value,
+                                        }
+                                      : current,
+                                  )
+                                }
+                                className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                              />
+                            </label>
+                            <label className="sm:col-span-2">
+                              <span className="mb-1 block text-sm font-medium text-gray-700">
+                                Source type
+                              </span>
+                              <input
+                                type="text"
+                                required
+                                value={editingUpdate.sourceType}
+                                onChange={(event) =>
+                                  setEditingUpdate((current) =>
+                                    current
+                                      ? {
+                                          ...current,
+                                          sourceType: event.target.value,
+                                        }
+                                      : current,
+                                  )
+                                }
+                                className="w-full rounded-lg border border-lightest-green bg-white px-3 py-2 text-sm text-gray-800"
+                              />
+                            </label>
+                            <div className="flex justify-end gap-2 sm:col-span-2">
+                              <button
+                                className="button-light"
+                                onClick={() => setEditingUpdate(null)}
+                                type="button"
+                              >
+                                Cancel
+                              </button>
+                              <button className="button-dark" type="submit">
+                                Save changes
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0">
+                              <p className="text-xs font-medium text-darker-green">
+                                {update.id} · {update.date}
+                              </p>
+                              <h4 className="mt-1 font-semibold text-darkest-green">
+                                {update.title}
+                              </h4>
+                              <p className="mt-1 text-sm text-gray-600">
+                                {update.description}
+                              </p>
+                              <p className="mt-2 text-xs text-gray-500">
+                                {update.event} · {update.status} · {update.sourceType}
+                              </p>
+                            </div>
+                            <div className="flex shrink-0 gap-2">
+                              <button
+                                className="button-light text-sm"
+                                onClick={() => {
+                                  setEditingUpdate({ ...update });
+                                  setUpdateError("");
+                                  setUpdateMessage("");
+                                }}
+                                type="button"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="button-light text-sm text-red-700"
+                                onClick={() => deleteUpdate(update.id)}
+                                type="button"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </article>
+                    ))
+                  )}
+                </section>
               </div>
             ) : activeSection === "Users" ? (
               <UsersPanel />

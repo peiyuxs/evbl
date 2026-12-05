@@ -284,12 +284,6 @@ export function PolicyEditor({
         )}
       </fieldset>
 
-      {saveError && (
-        <p className="text-sm text-red-700" role="alert">
-          {saveError}
-        </p>
-      )}
-
       <div className="flex justify-end gap-2">
         <button
           className="button-light disabled:cursor-not-allowed disabled:opacity-60"
