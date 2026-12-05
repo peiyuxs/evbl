@@ -184,7 +184,7 @@ function PolicyDetails({ policy, onClose }: PolicyDetailsProps) {
     return (
         <dialog
             aria-labelledby="policy-details-title"
-            className="m-auto max-h-[85dvh] w-11/12 max-w-xl overflow-y-auto rounded-xl border border-lightest-green bg-white p-5 shadow-xl backdrop:bg-black/60 sm:p-6"
+            className="policy-dialog m-auto w-11/12 max-w-xl overflow-y-auto rounded-xl border border-lightest-green bg-white p-5 shadow-xl backdrop:bg-black/60 sm:p-6"
             onClose={(event) => {
                 if (!event.currentTarget.open) onClose();
             }}
@@ -289,9 +289,9 @@ export default function SearchPage() {
                     const responseBody: unknown = await response.json().catch(() => null);
                     const detail =
                         responseBody &&
-                        typeof responseBody === "object" &&
-                        "detail" in responseBody &&
-                        typeof responseBody.detail === "string"
+                            typeof responseBody === "object" &&
+                            "detail" in responseBody &&
+                            typeof responseBody.detail === "string"
                             ? responseBody.detail
                             : `Policy search failed with status ${response.status}.`;
                     throw new Error(detail);
@@ -312,11 +312,7 @@ export default function SearchPage() {
 
                 console.error("Could not search policies:", error);
                 if (isActive) {
-                    setErrorMessage(
-                        error instanceof Error
-                            ? error.message
-                            : "Could not load policies.",
-                    );
+                    setErrorMessage("Policy records are temporarily unavailable. Please try again later.");
                     setPolicies([]);
                 }
             } finally {
@@ -377,229 +373,230 @@ export default function SearchPage() {
     }
 
     return (
-        <div className="w-full bg-white">
+        <div className="w-full bg-white p-4 py-12 md:p-12">
             {selectedPolicy && (
                 <PolicyDetails
                     onClose={() => setSelectedPolicy(null)}
                     policy={selectedPolicy}
                 />
             )}
-
-            <h1 className="px-4 pt-4 text-2xl font-bold text-title md:px-6">Policies</h1>
-            <div className="flex w-full flex-col gap-6 p-4 md:flex-row md:p-6">
-                <aside className="w-full shrink-0 md:w-1/4 md:max-w-xs md:pt-2">
-                    <button
-                        aria-controls="policy-filters"
-                        aria-expanded={filtersOpen}
-                        className="flex min-h-11 w-full items-center justify-between rounded-xl! border border-lightest-green bg-lightest-green px-4! font-semibold text-title md:hidden"
-                        onClick={() => setFiltersOpen((open) => !open)}
-                        type="button"
-                    >
-                        <span>
-                            Filters
-                            {activeFilterCount > 0 && <span className="ml-2 font-normal text-darker-green">({activeFilterCount} applied)</span>}
-                        </span>
-                        <svg
-                            aria-hidden="true"
-                            className={`h-5 w-5 transition-transform motion-reduce:transition-none ${filtersOpen ? "rotate-180" : ""}`}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            viewBox="0 0 24 24"
+            <section className="flex flex-col gap-5">
+                <h1 className="font-bold text-title">Policies</h1>
+                <div className="flex w-full flex-col gap-6 md:flex-row">
+                    <aside className="w-full shrink-0 md:w-1/4 md:max-w-xs md:pt-2">
+                        <button
+                            aria-controls="policy-filters"
+                            aria-expanded={filtersOpen}
+                            className="flex min-h-11 w-full items-center justify-between rounded-xl! border border-lightest-green bg-lightest-green px-4! font-semibold text-title md:hidden"
+                            onClick={() => setFiltersOpen((open) => !open)}
+                            type="button"
                         >
-                            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </button>
-                    <div
-                        className={`${filtersOpen ? "mt-2 block" : "hidden"} rounded-xl border border-lightest-green bg-lightest-green p-4 md:mt-0 md:block`}
-                        id="policy-filters"
-                    >
-                        <h2 className="mb-4 hidden text-lg font-semibold text-title md:block">Filters</h2>
-
-                        <label className="mb-4 block text-sm" htmlFor="jurisdiction">
-                            <span className="mb-1 block font-medium">Jurisdiction</span>
-                            <select
-                                className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
-                                id="jurisdiction"
-                                onChange={(event) => changeJurisdiction(event.target.value)}
-                                value={jurisdiction}
+                            <span>
+                                Filters
+                                {activeFilterCount > 0 && <span className="ml-2 font-normal text-darker-green">({activeFilterCount} applied)</span>}
+                            </span>
+                            <svg
+                                aria-hidden="true"
+                                className={`h-5 w-5 transition-transform motion-reduce:transition-none ${filtersOpen ? "rotate-180" : ""}`}
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                viewBox="0 0 24 24"
                             >
-                                <option value="all">All levels</option>
-                                <option value="state">States</option>
-                                <option value="county">Counties</option>
-                                <option value="municipality">Cities and towns</option>
-                            </select>
-                        </label>
+                                <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </button>
+                        <div
+                            className={`${filtersOpen ? "mt-2 block" : "hidden"} rounded-xl border border-lightest-green bg-lightest-green p-4 md:mt-0 md:block`}
+                            id="policy-filters"
+                        >
+                            <h2 className="mb-4 hidden text-lg font-semibold text-title md:block">Filters</h2>
 
-                        <label className="mb-4 block text-sm" htmlFor="policy-topic">
-                            <span className="mb-1 block font-medium">Topic words</span>
-                            <select
-                                className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
-                                id="policy-topic"
-                                onChange={(event) => changeTopic(event.target.value)}
-                                value={topic}
-                            >
-                                <option value="all">All topics</option>
-                                <option value="recycling">Recycling</option>
-                                <option value="safety">Safety</option>
-                                <option value="battery">Battery use</option>
-                            </select>
-                        </label>
+                            <label className="mb-4 block text-sm" htmlFor="jurisdiction">
+                                <span className="mb-1 block font-medium">Jurisdiction</span>
+                                <select
+                                    className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
+                                    id="jurisdiction"
+                                    onChange={(event) => changeJurisdiction(event.target.value)}
+                                    value={jurisdiction}
+                                >
+                                    <option value="all">All levels</option>
+                                    <option value="state">States</option>
+                                    <option value="county">Counties</option>
+                                    <option value="municipality">Cities and towns</option>
+                                </select>
+                            </label>
 
-                        <label className="block text-sm" htmlFor="policy-status">
-                            <span className="mb-1 block font-medium">Legislative stage</span>
-                            <select
-                                className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
-                                id="policy-status"
-                                onChange={(event) => changeStatus(event.target.value)}
-                                value={status}
-                            >
-                                <option value="all">All stages</option>
-                                <option value="1">Introduced</option>
-                                <option value="2">Engrossed</option>
-                                <option value="3">Enrolled</option>
-                                <option value="4">Passed</option>
-                                <option value="5">Vetoed</option>
-                            </select>
-                        </label>
-                    </div>
-                </aside>
+                            <label className="mb-4 block text-sm" htmlFor="policy-topic">
+                                <span className="mb-1 block font-medium">Topic words</span>
+                                <select
+                                    className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
+                                    id="policy-topic"
+                                    onChange={(event) => changeTopic(event.target.value)}
+                                    value={topic}
+                                >
+                                    <option value="all">All topics</option>
+                                    <option value="recycling">Recycling</option>
+                                    <option value="safety">Safety</option>
+                                    <option value="battery">Battery use</option>
+                                </select>
+                            </label>
 
-                <section aria-label="Policy search results" className="flex min-w-0 flex-1 flex-col pt-2">
-                    <div className="relative mb-4" role="search">
-                        <label className="mb-1 block text-sm font-semibold text-title" htmlFor="policy-search">Search policies</label>
-                        <input
-                            aria-activedescendant={isAutocompleteOpen && activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length ? `policy-suggestion-${activeSuggestionIndex}` : undefined}
-                            aria-autocomplete="list"
-                            role="combobox"
-                            aria-controls={isAutocompleteOpen && autocompleteSuggestions.length > 0 ? "policy-search-suggestions" : undefined}
-                            aria-expanded={isAutocompleteOpen && autocompleteSuggestions.length > 0}
-                            className="min-h-11 w-full rounded border border-gray-500 bg-white px-3 py-2 placeholder:text-gray-600 md:min-h-0 md:w-2/3 xl:w-1/2"
-                            id="policy-search"
-                            onBlur={() => setIsAutocompleteOpen(false)}
-                            onChange={(event) => changeSearchQuery(event.target.value)}
-                            onFocus={() => setIsAutocompleteOpen(true)}
-                            onKeyDown={(event) => {
-                                if (!isAutocompleteOpen || autocompleteSuggestions.length === 0) {
-                                    return;
-                                }
+                            <label className="block text-sm" htmlFor="policy-status">
+                                <span className="mb-1 block font-medium">Legislative stage</span>
+                                <select
+                                    className="min-h-11 w-full rounded border border-lightest-green bg-white px-2 py-2 md:min-h-0"
+                                    id="policy-status"
+                                    onChange={(event) => changeStatus(event.target.value)}
+                                    value={status}
+                                >
+                                    <option value="all">All stages</option>
+                                    <option value="1">Introduced</option>
+                                    <option value="2">Engrossed</option>
+                                    <option value="3">Enrolled</option>
+                                    <option value="4">Passed</option>
+                                    <option value="5">Vetoed</option>
+                                </select>
+                            </label>
+                        </div>
+                    </aside>
 
-                                if (event.key === "ArrowDown") {
-                                    event.preventDefault();
-                                    setActiveSuggestionIndex((current) => (current + 1) % autocompleteSuggestions.length);
-                                } else if (event.key === "ArrowUp") {
-                                    event.preventDefault();
-                                    setActiveSuggestionIndex((current) =>
-                                        current <= 0 ? autocompleteSuggestions.length - 1 : current - 1,
-                                    );
-                                } else if (event.key === "Enter" && activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length) {
-                                    event.preventDefault();
-                                    selectSuggestion(autocompleteSuggestions[activeSuggestionIndex]);
-                                } else if (event.key === "Escape") {
-                                    setIsAutocompleteOpen(false);
-                                }
-                            }}
-                            autoComplete="off"
-                            placeholder="Enter a policy title or keyword"
-                            spellCheck={false}
-                            type="search"
-                            value={searchQuery}
-                        />
-                        {isAutocompleteOpen && autocompleteSuggestions.length > 0 && (
-                            <ul
-                                className="absolute left-0 top-full z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-lightest-green bg-white py-1 shadow-lg md:w-2/3 xl:w-1/2"
-                                id="policy-search-suggestions"
-                                aria-label="Suggested policy titles"
-                                role="listbox"
-                            >
-                                {autocompleteSuggestions.map((title, index) => (
-                                    <li key={title} role="presentation">
-                                        <button
-                                            className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green max-md:min-h-11 ${activeSuggestionIndex === index ? "bg-lightest-green" : ""}`}
-                                            id={`policy-suggestion-${index}`}
-                                            onMouseDown={(event) => event.preventDefault()}
-                                            onClick={() => selectSuggestion(title)}
-                                            role="option"
-                                            aria-selected={activeSuggestionIndex === index}
-                                            tabIndex={-1}
-                                            type="button"
-                                        >
-                                            {title}
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
+                    <section aria-label="Policy search results" className="flex min-w-0 flex-1 flex-col pt-2">
+                        <div className="relative mb-4" role="search">
+                            <label className="mb-1 block text-sm font-semibold text-title" htmlFor="policy-search">Search policies</label>
+                            <input
+                                aria-activedescendant={isAutocompleteOpen && activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length ? `policy-suggestion-${activeSuggestionIndex}` : undefined}
+                                aria-autocomplete="list"
+                                role="combobox"
+                                aria-controls={isAutocompleteOpen && autocompleteSuggestions.length > 0 ? "policy-search-suggestions" : undefined}
+                                aria-expanded={isAutocompleteOpen && autocompleteSuggestions.length > 0}
+                                className="min-h-11 w-full rounded border border-gray-500 bg-white px-3 py-2 placeholder:text-gray-600 md:min-h-0 md:w-2/3 xl:w-1/2"
+                                id="policy-search"
+                                onBlur={() => setIsAutocompleteOpen(false)}
+                                onChange={(event) => changeSearchQuery(event.target.value)}
+                                onFocus={() => setIsAutocompleteOpen(true)}
+                                onKeyDown={(event) => {
+                                    if (!isAutocompleteOpen || autocompleteSuggestions.length === 0) {
+                                        return;
+                                    }
 
-                    <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                        <p role="status">
-                            {isLoading ? "Searching policies..." : errorMessage ? "" :
-                                policies.length ? `${policies.length} policies on page ${activePage}` : "No matching policies found."}
-                        </p>
-                        {(searchQuery || jurisdiction !== "all" || topic !== "all" || status !== "all") && (
-                            <button
-                                className="rounded px-3 py-1 text-sm text-darker-green hover:bg-lightest-green max-md:min-h-11"
-                                onClick={() => {
-                                    clearFilters();
-                                    document.getElementById("policy-search")?.focus();
+                                    if (event.key === "ArrowDown") {
+                                        event.preventDefault();
+                                        setActiveSuggestionIndex((current) => (current + 1) % autocompleteSuggestions.length);
+                                    } else if (event.key === "ArrowUp") {
+                                        event.preventDefault();
+                                        setActiveSuggestionIndex((current) =>
+                                            current <= 0 ? autocompleteSuggestions.length - 1 : current - 1,
+                                        );
+                                    } else if (event.key === "Enter" && activeSuggestionIndex >= 0 && activeSuggestionIndex < autocompleteSuggestions.length) {
+                                        event.preventDefault();
+                                        selectSuggestion(autocompleteSuggestions[activeSuggestionIndex]);
+                                    } else if (event.key === "Escape") {
+                                        setIsAutocompleteOpen(false);
+                                    }
                                 }}
+                                autoComplete="off"
+                                placeholder="Enter a policy title or keyword"
+                                spellCheck={false}
+                                type="search"
+                                value={searchQuery}
+                            />
+                            {isAutocompleteOpen && autocompleteSuggestions.length > 0 && (
+                                <ul
+                                    className="absolute left-0 top-full z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-lightest-green bg-white py-1 shadow-lg md:w-2/3 xl:w-1/2"
+                                    id="policy-search-suggestions"
+                                    aria-label="Suggested policy titles"
+                                    role="listbox"
+                                >
+                                    {autocompleteSuggestions.map((title, index) => (
+                                        <li key={title} role="presentation">
+                                            <button
+                                                className={`w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-lightest-green max-md:min-h-11 ${activeSuggestionIndex === index ? "bg-lightest-green" : ""}`}
+                                                id={`policy-suggestion-${index}`}
+                                                onMouseDown={(event) => event.preventDefault()}
+                                                onClick={() => selectSuggestion(title)}
+                                                role="option"
+                                                aria-selected={activeSuggestionIndex === index}
+                                                tabIndex={-1}
+                                                type="button"
+                                            >
+                                                {title}
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+
+                        <div className="mb-4 flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                            <p role="status">
+                                {isLoading ? "Searching policies..." : errorMessage ? "" :
+                                    policies.length ? `${policies.length} policies on page ${activePage}` : "No matching policies found."}
+                            </p>
+                            {(searchQuery || jurisdiction !== "all" || topic !== "all" || status !== "all") && (
+                                <button
+                                    className="rounded px-3 py-1 text-sm text-darker-green hover:bg-lightest-green max-md:min-h-11"
+                                    onClick={() => {
+                                        clearFilters();
+                                        document.getElementById("policy-search")?.focus();
+                                    }}
+                                    type="button"
+                                >
+                                    Clear search and filters
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="flex-1">
+                            {bookmarkError && (
+                                <p className="mb-3 text-sm text-red-700" role="alert">
+                                    {bookmarkError}
+                                </p>
+                            )}
+                            {!isLoading && errorMessage && <p className="py-8 text-center" role="alert">{errorMessage}</p>}
+
+                            {!isLoading && !errorMessage && policies.length > 0 && (
+                                <ul className="flex flex-col gap-4">
+                                    {policies.map((policy) => {
+                                        const policyId = getPolicyId(policy);
+
+                                        return (
+                                            <li key={policyId}>
+                                                <PolicyCard
+                                                    isBookmarked={bookmarkedIds.includes(policyId)}
+                                                    onBookmark={() => void toggleBookmark(policyId)}
+                                                    onDetails={() => setSelectedPolicy(policy)}
+                                                    policy={policy}
+                                                />
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </div>
+
+                        <div aria-label="Policy results pagination" className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm" role="group">
+                            <button
+                                className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600 max-md:min-h-11 max-md:min-w-24"
+                                aria-disabled={activePage === 1 || isLoading}
+                                onClick={() => { if (!isLoading && activePage > 1) setActivePage(activePage - 1); }}
                                 type="button"
                             >
-                                Clear search and filters
+                                Previous
                             </button>
-                        )}
-                    </div>
-
-                    <div className="flex-1">
-                        {bookmarkError && (
-                            <p className="mb-3 text-sm text-red-700" role="alert">
-                                {bookmarkError}
-                            </p>
-                        )}
-                        {!isLoading && errorMessage && <p className="py-8 text-center" role="alert">{errorMessage}</p>}
-
-                        {!isLoading && !errorMessage && policies.length > 0 && (
-                            <ul className="flex flex-col gap-4">
-                                {policies.map((policy) => {
-                                    const policyId = getPolicyId(policy);
-
-                                    return (
-                                        <li key={policyId}>
-                                            <PolicyCard
-                                                isBookmarked={bookmarkedIds.includes(policyId)}
-                                                onBookmark={() => void toggleBookmark(policyId)}
-                                                onDetails={() => setSelectedPolicy(policy)}
-                                                policy={policy}
-                                            />
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        )}
-                    </div>
-
-                    <div aria-label="Policy results pagination" className="mt-8 flex flex-wrap items-center justify-center gap-4 text-sm" role="group">
-                        <button
-                            className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600 max-md:min-h-11 max-md:min-w-24"
-                            aria-disabled={activePage === 1 || isLoading}
-                            onClick={() => { if (!isLoading && activePage > 1) setActivePage(activePage - 1); }}
-                            type="button"
-                        >
-                            Previous
-                        </button>
-                        <span>Page {activePage}</span>
-                        <button
-                            className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600 max-md:min-h-11 max-md:min-w-24"
-                            aria-disabled={!hasNextPage || isLoading}
-                            onClick={() => { if (!isLoading && hasNextPage) setActivePage(activePage + 1); }}
-                            type="button"
-                        >
-                            Next
-                        </button>
-                    </div>
-                </section>
-            </div>
+                            <span>Page {activePage}</span>
+                            <button
+                                className="rounded px-2 py-1 hover:bg-lightest-green aria-disabled:text-gray-600 max-md:min-h-11 max-md:min-w-24"
+                                aria-disabled={!hasNextPage || isLoading}
+                                onClick={() => { if (!isLoading && hasNextPage) setActivePage(activePage + 1); }}
+                                type="button"
+                            >
+                                Next
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </section>
         </div>
     );
 }

@@ -24,6 +24,7 @@ async function loadLatestViaSearchFallback(): Promise<Response | null> {
       headers: { "Content-Type": "application/json" },
       body: "{}",
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!response.ok) {
@@ -62,6 +63,7 @@ export async function GET() {
       getDatabaseApiUrl("/policies/sorted_by_last_action_date"),
       {
         cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
       },
     );
 

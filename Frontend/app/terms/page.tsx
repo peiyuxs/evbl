@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Terms of Service | Electric Vehicle Battery Lifecycle Index",
+    description: "Review the terms for using the EVBL Policy Index, including its public policy information and account features.",
 };
 
 export default function TermsPage() {
     return (
-        <section className="mx-auto max-w-3xl space-y-4 px-4 py-12">
-            <h1 className="font-bold text-title">Terms of Service</h1>
-            <p className="text-sm text-gray-600">Last updated: December 2026</p>
+        <section aria-labelledby="terms-heading" className="mx-auto max-w-3xl space-y-4 px-4 py-12">
+            <h1 className="font-bold text-title" id="terms-heading">Terms of Service</h1>
+            <p className="text-sm text-gray-600">Draft for review by NJIT counsel. Last updated: December 4, 2026.</p>
 
             <p>
                 Welcome to the Electric Vehicle Battery Lifecycle Index (&quot;the Service&quot;). By accessing or using
@@ -30,7 +31,7 @@ export default function TermsPage() {
 
             <h2 className="text-2xl font-semibold text-title">3. User Accounts and Google Sign-In</h2>
             <p>
-                To access certain features, you may sign in using your Google account. You are responsible for maintaining
+                To access certain features, you may sign in through Clerk, including with a Google account. You are responsible for maintaining
                 the confidentiality of your account and for all activity that occurs under it. You agree to provide accurate
                 information and to notify us promptly of any unauthorized use.
             </p>
@@ -70,6 +71,11 @@ export default function TermsPage() {
                 express or implied, regarding the accuracy, reliability, or availability of the Service. Any reliance on
                 the information provided is at your own risk.
             </p>
+            <p>
+                The Service is for general research and information only. It is not legal advice, and policy summaries or
+                classifications are not official interpretations by NJIT or any government agency. Some update entries are
+                illustrative samples and are identified as such.
+            </p>
 
             <h2 className="text-2xl font-semibold text-title">7. Limitation of Liability</h2>
             <p>
@@ -84,20 +90,23 @@ export default function TermsPage() {
                 identity management). Your use of those services is also governed by their respective terms and policies.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">9. Changes to These Terms</h2>
+            <h2 className="text-2xl font-semibold text-title">9. Governing Law</h2>
+            <p>
+                These Terms are governed by the laws of the State of New Jersey, without regard to its conflict-of-law
+                principles. Any forum or dispute-resolution provision remains subject to applicable law and any immunities
+                or defenses available to NJIT.
+            </p>
+
+            <h2 className="text-2xl font-semibold text-title">10. Changes to These Terms</h2>
             <p>
                 We may update these Terms from time to time. When we do, we will revise the &quot;Last updated&quot; date
                 at the top of this page. Your continued use of the Service after changes are posted constitutes acceptance
                 of the revised Terms.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">10. Contact Us</h2>
+            <h2 className="text-2xl font-semibold text-title">11. Contact Us</h2>
             <p>
-                If you have questions about these Terms, please contact us at{" "}
-                <a className="font-semibold text-title underline" href="mailto:your-email@your-domain.com">
-                    your-email@your-domain.com
-                </a>
-                .
+                If you have questions about these Terms, use the <a className="font-semibold text-title underline" href="https://www.njit.edu/contact/" rel="noopener noreferrer" target="_blank">NJIT contact page</a>.
             </p>
         </section>
     );

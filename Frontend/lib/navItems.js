@@ -4,5 +4,4 @@ export const navItems = [
         { label: 'Objectives', href: '/#objectives' },
         { label: 'Partners', href: '/#partners' },
         { label: 'About', href: '/about' },
-        { label: 'Updates', href: '/updates' },
     ];

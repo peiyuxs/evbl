@@ -23,6 +23,7 @@ export function Footer() {
                             {label}
                         </Link>
                     ))}
+                    <Link aria-current={pathname === "/bookmarks" ? "page" : undefined} className={footerLinkClass} href="/bookmarks">Bookmarks</Link>
                     <Link aria-current={pathname === "/accessibility" ? "page" : undefined} className={footerLinkClass} href="/accessibility">Accessibility</Link>
                     <Link aria-current={pathname === "/privacy" ? "page" : undefined} className={footerLinkClass} href="/privacy">Privacy Policy</Link>
                     <Link aria-current={pathname === "/terms" ? "page" : undefined} className={footerLinkClass} href="/terms">Terms of Service</Link>
@@ -33,7 +34,7 @@ export function Footer() {
                     </p>
                     <p className="text-xs">2026 &nbsp;&copy;&nbsp;
                         New Jersey Institute of Technology
-                        Department of Chemistry, Sustainability, and the Circular Economy
+                        Department of Chemistry and Environmental Science
                     </p>
                 </div>
             </div>

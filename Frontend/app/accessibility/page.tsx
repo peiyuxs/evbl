@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Accessibility | Electric Vehicle Battery Lifecycle Index",
+    description: "Read the EVBL Policy Index accessibility statement and find NJIT's accessibility feedback form.",
 };
 
 export default function AccessibilityPage() {

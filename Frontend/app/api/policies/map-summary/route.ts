@@ -43,6 +43,7 @@ export async function GET() {
                 headers: { "Content-Type": "application/json" },
                 body: "{}",
                 cache: "no-store",
+                signal: AbortSignal.timeout(15_000),
             });
 
             if (!response.ok) {

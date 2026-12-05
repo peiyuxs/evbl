@@ -11,7 +11,7 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Electric Vehicle Battery Lifecycle Index",
-  description: "By the New Jersey Institute of Technology Department of Chemistry, Sustainability, and the Circular Economy",
+  description: "Explore public policy records on electric vehicle battery lifecycle management across the United States.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
