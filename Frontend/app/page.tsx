@@ -14,7 +14,7 @@ export default function Home() {
       </section>
       <Map />
       <LatestLegislation />
-      <section className="bg-white flex h-fit flex-col px-4 py-10 gap-5 justify-center sm:px-10 [&>p]:max-w-3xl [&>p]:leading-relaxed" id="objectives">
+      <section className="bg-white flex h-fit flex-col px-4 py-12 gap-5 justify-center md:px-12 [&>p]:max-w-3xl [&>p]:leading-relaxed" id="objectives">
         <h2 className="font-bold text-title">
           Our Objectives
         </h2>
@@ -41,10 +41,9 @@ export default function Home() {
         </p>
         <Objectives />
       </section>
-      <section className="flex flex-col gap-8 px-4 py-12" id="partners">
+      <section className="flex flex-col gap-8 px-4 py-12 md:px-12" id="partners">
         <PartnersMarquee />
       </section>
     </div>
   );
 }
-
