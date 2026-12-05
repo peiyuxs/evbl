@@ -12,6 +12,9 @@ import re
 import os
 import time
 import sys
+import sqlite3
+from queue import Queue
+from threading import Thread, Event
 load_dotenv()
 
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -72,9 +75,20 @@ def save_review_cache(cache):
 
     temp_file.replace(REVIEW_CACHE)
 
-def review_policies(policies, limit=10):
+class ReviewPaused(RuntimeError):
+    pass
 
-    review_cache = load_review_cache()
+
+last_gemini_request_time = None
+
+
+def review_policies(policies, limit=10, *, review_cache=None,
+                    on_reviewed=None, allow_new_reviews=True):
+    global last_gemini_request_time
+
+    if review_cache is None:
+        review_cache = load_review_cache()
+    reused_policies = []
     reused = 0 
 
     for policy in policies:
@@ -96,8 +110,14 @@ def review_policies(policies, limit=10):
                 policy["review_status"] = "pending"
 
             reused += 1
+            reused_policies.append(policy)
 
-    print(f"Previously reviewd policies reused: {reused}")
+    if reused_policies and on_reviewed is not None:
+        on_reviewed(reused_policies)
+
+    print(f"Previously reviewed policies reused: {reused}")
+    if not allow_new_reviews:
+        return policies
     pending_policies = []
 
     for policy in policies:
@@ -115,7 +135,7 @@ def review_policies(policies, limit=10):
             "identifiers": policy["identifiers"]
         }
 
-        if len(json.dumps(review_data)) > GEMINI_MAX_GROUP_CHARS:
+        if len(json.dumps([review_data])) > GEMINI_MAX_GROUP_CHARS:
             print(f"Policy too large: {policy['title']}")
             continue
 
@@ -185,9 +205,14 @@ def review_policies(policies, limit=10):
 
     for index, group in enumerate(groups):
 
-        if index > 0:
-            print("Waiting before next Gemini request...")
-            time.sleep(GEMINI_REQUEST_DELAY)
+        # Respect the delay across ALL calls, including different batches.
+        if last_gemini_request_time is not None:
+            remaining = GEMINI_REQUEST_DELAY - (
+                time.monotonic() - last_gemini_request_time
+            )
+            if remaining > 0:
+                print(f"Waiting {remaining:.1f}s before next Gemini request...")
+                time.sleep(remaining)
 
         print(f"\n Reviewing group {index + 1}/{len(groups)} ({len(group)} policies)")
 
@@ -207,16 +232,11 @@ def review_policies(policies, limit=10):
             reviews = json.loads(response.text)
 
         except errors.APIError as error:
-            if error.code == 429:
-                print("Gemini rate limite reached.")
-                print("Stopping AI review to preserve quota.")
-            else:
-                print(f"Gemini API error:  {error}")
-            break
-        
+            raise ReviewPaused(f"Gemini API error: {error}") from error
         except (ValueError, TypeError) as error:
-            print(f"Invalid Gemini Response: {error}")
-            break
+            raise ReviewPaused(f"Invalid Gemini response: {error}") from error
+        finally:
+            last_gemini_request_time = time.monotonic()
 
         expected_ids = {
             policy["policy_id"]
@@ -224,8 +244,7 @@ def review_policies(policies, limit=10):
         }
 
         if not isinstance(reviews, list):
-            print("Expected a list of reviews.")
-            break
+            raise ReviewPaused("Expected a list of reviews.")
 
         if not all(
             isinstance(review, dict)
@@ -236,8 +255,7 @@ def review_policies(policies, limit=10):
             and isinstance(review.get("reason"), str)
             for review in reviews
         ):
-            print("Invalid review structure")
-            break
+            raise ReviewPaused("Invalid review structure")
 
         returned_ids = [
             review["policy_id"]
@@ -248,8 +266,7 @@ def review_policies(policies, limit=10):
             set(returned_ids) != expected_ids
             or len(returned_ids) != len(expected_ids)
         ):
-            print("Missing, duplicate, or unexpected policy IDs")
-            break
+            raise ReviewPaused("Missing, duplicate, or unexpected policy IDs")
 
         for review in reviews:
 
@@ -280,7 +297,11 @@ def review_policies(policies, limit=10):
             print(f"Reason: {reason}")
             print(f"Review status: {policy['review_status']}")
 
-        save_review_cache(review_cache)
+        reviewed_group = [policy_map[review["policy_id"]] for review in reviews]
+        if on_reviewed is not None:
+            on_reviewed(reviewed_group)
+        else:
+            save_review_cache(review_cache)
         print(f"Total cached reviews: {len(review_cache)}")
 
     return policies
@@ -288,7 +309,7 @@ def review_policies(policies, limit=10):
 
 
 # rate limit for requests so i dont get banned again :(((
-REQUEST_DELAY = 5
+REQUEST_DELAY = 3
 last_request_time = 0
 def paced_request(url, **kwargs):
     global last_request_time
@@ -306,12 +327,9 @@ def paced_request(url, **kwargs):
 
 EV_KEYWORDS = [
     '"electric vehicle battery"',
-    '"ev battery"',
-    '"lithium-ion"',
+    '"lithium ion"',
     '"battery recycling"',
-    '"battery disposal"',
     '"battery manufacturing"',
-    '"hazardous waste"'
 ]
 
 # Web Scaping eCode360 Library
@@ -473,6 +491,8 @@ def extract_html(response, law):
 
     page_text = soup.get_text(" ", strip=True)
 
+    if not law.get("section_number"):
+        raise ValueError("HTML law missing section number.")
     target_number = law["section_number"].replace("§", "").strip()
 
     if target_number not in page_text:
@@ -772,9 +792,12 @@ def send_to_EVBL(policies):
         if not response.ok:
             raise Exception( f"API ERROR {response.status_code}: {response.text}")
 
-        responses.append(
-            response.json() if response.content else None
-        )
+        # A successful POST need not return a JSON response.
+        try:
+            result = response.json() if response.content else None
+        except ValueError:
+            result = response.text
+        responses.append(result)
 
     return responses
 
@@ -811,7 +834,9 @@ def import_policies(
         start=0,
         batch_size=20,
         dry_run=True,
-        municipalities=None
+        municipalities=None,
+        checkpoint=None,
+        on_policy=None
 
 ):
     keywords = EV_KEYWORDS
@@ -838,6 +863,11 @@ def import_policies(
 
         # search every keyword
         for keyword in keywords:
+            search_key = json.dumps([municipal, municipal_url, keyword])
+            if checkpoint is not None and checkpoint.search_done(search_key):
+                print(f"Skipping completed search: {municipal} / {keyword}")
+                continue
+            search_failed = False
 
             try:
                 laws = search_laws(municipal_url, keyword, municipal, state, county)
@@ -845,6 +875,7 @@ def import_policies(
             except requests.RequestException as error:
                 print(f"Search failed: {error}")
                 failed += 1
+                stop_if_blocked(error)
                 continue
 
             print(f"Keyword {keyword}: {len(laws)} results")
@@ -855,7 +886,9 @@ def import_policies(
                 try:
                     source_key = make_source_key(municipal_url, law)
 
-                    if source_key in processed:
+                    if source_key in processed or (
+                        checkpoint is not None and checkpoint.has_policy(source_key)
+                    ):
                         continue
 
                     # 5. identify document as hrml or pdf (or unknown)
@@ -878,6 +911,11 @@ def import_policies(
                     
                     policy = format_law(extracted)
                     policy["source_key"] = source_key
+                    if checkpoint is not None:
+                        # Commit BEFORE handing this record to the reviewer.
+                        checkpoint.add_policy(policy)
+                        if on_policy is not None:
+                            on_policy(source_key)
                     policies.append(policy)
                     processed.add(source_key)
 
@@ -890,11 +928,19 @@ def import_policies(
                     pymupdf.FileDataError
                 ) as error:
                     failed += 1
+                    search_failed = True
                     print("Extraction failed:", error)
+                    stop_if_blocked(error)
 
-                time.sleep(1)
+                # paced_request() already enforces the HTTP delay.
+            if checkpoint is not None and not search_failed:
+                checkpoint.complete_search(search_key)
     print("\nPolicies prepared:", len(policies))
     print("Failed extractions:", failed)
+
+    # The pipeline owns reviews and uploads when a checkpoint is supplied.
+    if checkpoint is not None:
+        return policies
 
     # 9a. preview (before upserting)
     if dry_run:
@@ -917,111 +963,285 @@ def import_policies(
         print("No policies to send.")
     return policies    
 
-def main():
+# ---------------------------------------------------------------------------
+# Persistent scraper/reviewer pipeline
+# ---------------------------------------------------------------------------
 
+
+def stop_if_blocked(error):
+    """Do not keep hitting a provider after a rate limit or eCode denial."""
+    response = getattr(error, "response", None)
+    if response is None:
+        return
+    hostname = urlsplit(response.url or "").hostname or ""
+    if response.status_code == 429 or (
+        response.status_code == 403 and
+        (hostname == "ecode360.com" or hostname.endswith(".ecode360.com"))
+    ):
+        raise RuntimeError(
+            f"Scraping stopped after HTTP {response.status_code}: {response.url}. "
+            "Saved policies are safe. Resume when access is permitted."
+        ) from error
+
+
+def policy_json(policy):
+    def serialize(value):
+        if isinstance(value, datetime):
+            return value.isoformat()
+        raise TypeError(f"Cannot serialize {type(value)}")
+    return json.dumps(policy, default=serialize, ensure_ascii=False)
+
+
+class Checkpoint:
+    """One SQLite connection per thread; all writes are committed immediately."""
+
+    def __init__(self, path):
+        self.db = sqlite3.connect(path, timeout=30)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=FULL")
+        with self.db:
+            self.db.execute("""
+                CREATE TABLE IF NOT EXISTS policies (
+                    source_key TEXT PRIMARY KEY,
+                    payload TEXT NOT NULL,
+                    imported INTEGER NOT NULL DEFAULT 0
+                )
+            """)
+            self.db.execute("""
+                CREATE TABLE IF NOT EXISTS completed_searches (
+                    search_key TEXT PRIMARY KEY
+                )
+            """)
+
+    def has_policy(self, key):
+        return self.db.execute(
+            "SELECT 1 FROM policies WHERE source_key = ?", (key,)
+        ).fetchone() is not None
+
+    def add_policy(self, policy):
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO policies (source_key, payload) VALUES (?, ?)",
+                (policy["source_key"], policy_json(policy))
+            )
+
+    def search_done(self, key):
+        return self.db.execute(
+            "SELECT 1 FROM completed_searches WHERE search_key = ?", (key,)
+        ).fetchone() is not None
+
+    def complete_search(self, key):
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO completed_searches VALUES (?)", (key,)
+            )
+
+    def outstanding_keys(self):
+        return [row[0] for row in self.db.execute(
+            "SELECT source_key FROM policies WHERE imported = 0 ORDER BY rowid"
+        )]
+
+    def get_outstanding(self, keys):
+        policies = []
+        for key in keys:
+            row = self.db.execute(
+                "SELECT payload FROM policies WHERE source_key = ? AND imported = 0",
+                (key,)
+            ).fetchone()
+            if row is not None:
+                policies.append(json.loads(row[0]))
+        return policies
+
+    def save_reviews(self, policies):
+        # Save the ENTIRE reviewed group before attempting the first POST.
+        with self.db:
+            self.db.executemany(
+                "UPDATE policies SET payload = ? WHERE source_key = ?",
+                [(policy_json(p), p["source_key"]) for p in policies]
+            )
+
+    def mark_imported(self, key):
+        with self.db:
+            self.db.execute(
+                "UPDATE policies SET imported = 1 WHERE source_key = ?", (key,)
+            )
+
+    def summary(self):
+        total, imported = self.db.execute(
+            "SELECT COUNT(*), COALESCE(SUM(imported), 0) FROM policies"
+        ).fetchone()
+        outstanding = self.get_outstanding(self.outstanding_keys())
+        awaiting_review = sum(p.get("ai_review") is None for p in outstanding)
+        completed = self.db.execute(
+            "SELECT COUNT(*) FROM completed_searches"
+        ).fetchone()[0]
+        return total, imported, awaiting_review, len(outstanding) - awaiting_review, completed
+
+    def close(self):
+        self.db.close()
+
+
+def review_worker(path, jobs, stop_event):
+    """A single Gemini/EVBL worker; never holds the scraper's DB connection."""
+    checkpoint = Checkpoint(path)
+    try:
+        # Legacy decisions are reusable. New decisions are stored in SQLite.
+        try:
+            review_cache = load_review_cache()
+        except (OSError, ValueError) as error:
+            print(f"Could not read legacy review cache: {error}")
+            review_cache = {}
+
+        if not isinstance(review_cache, dict):
+            review_cache = {}
+
+        # Ignore malformed legacy entries rather than breaking the whole run.
+        review_cache = {
+            key: value for key, value in review_cache.items()
+            if isinstance(value, dict)
+            and value.get("decision") in ("relevant", "irrelevant", "uncertain")
+            and isinstance(value.get("reason"), str)
+        }
+        gemini_paused = False
+
+        def persist_and_send(policies):
+            reviewed = [p for p in policies if p.get("ai_review") is not None]
+            if not reviewed:
+                return
+            checkpoint.save_reviews(reviewed)
+            for policy in reviewed:
+                if stop_event.is_set():
+                    break
+                try:
+                    # Preserve original behavior: import ALL reviewed policies,
+                    # not just approved ones. The review_status stays intact.
+                    send_to_EVBL([policy])
+                    checkpoint.mark_imported(policy["source_key"])
+                    print(f"[IMPORTED] {policy['source_key']}")
+                except Exception as error:
+                    print(f"[IMPORT FAILED; SAVED FOR RETRY] {policy['source_key']}: {error}")
+
+        while True:
+            keys = jobs.get()
+            if keys is None or stop_event.is_set():
+                break
+            try:
+                policies = checkpoint.get_outstanding(keys)
+                # Previously reviewed, but not yet uploaded: no Gemini needed.
+                persist_and_send(policies)
+                unreviewed = [p for p in policies if p.get("ai_review") is None]
+                if not unreviewed or stop_event.is_set():
+                    continue
+                try:
+                    review_policies(
+                        unreviewed, limit=None,
+                        review_cache=review_cache,
+                        on_reviewed=persist_and_send,
+                        allow_new_reviews=not gemini_paused
+                    )
+                except Exception as error:
+                    # Avoid repeatedly hitting a failed Gemini service or quota.
+                    gemini_paused = True
+                    print(f"[GEMINI PAUSED] {error}")
+                    print("Scraping continues. Unreviewed policies are saved for restart.")
+            except Exception as error:
+                print(f"[WORKER ERROR; CHECKPOINT RETAINED] {error}")
+    finally:
+        checkpoint.close()
+
+
+def main():
     if len(sys.argv) > 1:
-        state = sys.argv[1].upper()
+        state = sys.argv[1].strip().upper()
     else:
         state = input("Enter state (NJ/CA): ").strip().upper()
 
-    # as the scope increases you can increase this barrier
-    if state not in ["NJ", "CA"]:
+    if state not in ("NJ", "CA"):
         print("Invalid state. Please enter NJ or CA.")
-        return
+        return 1
 
-    municipalities, _ = get_municipals(state)
-    total = len(municipalities)
+    if not os.getenv("EVBL_URL") or not os.getenv("GENAI_API_KEY"):
+        print("Set EVBL_URL and GENAI_API_KEY in your .env before running.")
+        return 1
 
-    # change to false when ready to import
-    test_mode = False
+    path = Path(__file__).resolve().parent / f"scrape_checkpoint_{state}.sqlite3"
+    checkpoint = Checkpoint(path)
+    jobs = Queue()
+    stop_event = Event()
+    worker = Thread(target=review_worker, args=(path, jobs, stop_event),
+                    name="gemini-reviewer")
+    worker.start()
+    pending_keys = []
+    exit_code = 0
 
-    if test_mode:
-        total = 1
+    def flush():
+        if pending_keys:
+            jobs.put(pending_keys.copy())
+            pending_keys.clear()
 
-    all_policies = []
+    def enqueue(key):
+        pending_keys.append(key)
+        if len(pending_keys) >= GEMINI_GROUP_SIZE:
+            flush()
 
-    batch_size = 20
+    try:
+        old_keys = checkpoint.outstanding_keys()
+        print(f"Checkpoint: {path}")
+        print(f"Recovering {len(old_keys)} previously saved policies.")
+        for key in old_keys:
+            enqueue(key)
+        flush()
 
-    print(f"\nFound {total} municipalities in {state}")
-
-    for start in range(0, total, batch_size):
-        
-        end = min(start + batch_size, total)
-
-        print(f"\nProcessing municipalities {start + 1} to {end}")
-
-        policies = import_policies(
-            state = state,
-            start = start,
-            batch_size = batch_size,
-            dry_run = True,
-            municipalities = municipalities
-        )
-
-        all_policies.extend(policies)
-
-    print("\nAll municipalities processed!")
-    print(f"Total policies collected: {len(all_policies)}")
-
-    if not all_policies:
-        print("No policies to review.")
-        return
-
-    print("\nStarting Gemini review...")
-
-    all_policies = review_policies(
-        all_policies,
-        limit=10 if test_mode else None
-    )
-
-    approved = sum(
-        1 for policy in all_policies
-        if policy["review_status"] == "approved"
-    )
-
-    pending = sum(
-        1 for policy in all_policies
-        if policy["review_status"] == "pending"
-    )
-
-    print("Review Results:")
-    print(f"Total: {len(all_policies)}")
-    print(f"Approved: {approved}")
-    print(f"Pending: {pending}")
-
-    if test_mode:
-        for policy in all_policies:
-
-            review = policy.get("ai_review", {})
-
-            print(f"\nTitle: {policy['title']}")
-            print(f"Status: {policy['status']}")
-            print(f"Review Status: {policy['review_status']}")
-            print(f"AI Decision: {review.get('decision', 'Not reviewed')}")
-            print(f"AI Reason: {review.get('reason', 'N/A')}")
-
-        print("Test Mode: no polices sent to EVBL.")
-    else :
-        reviewed_policies = [
-            policy for policy in all_policies
-            if policy.get("ai_review") is not None
-        ]
-
-        print(f"Ready for import: {len(reviewed_policies)}")
-
-        print(
-            f"Awaiting AI review: "
-            f"{len(all_policies) - len(reviewed_policies)}"
-        )
-
-        if reviewed_policies:
-            results = send_to_EVBL(reviewed_policies)
-
-            print(f"Successfully sent {len(results)} policies.")
-        else:
-            print("No reviewed policies ready for import.")
+        # Optional recovery-only mode: no municipal HTTP requests.
+        if "--retry-only" not in sys.argv[2:]:
+            municipalities, _ = get_municipals(state)
+            total = len(municipalities)
+            batch_size = 20
+            print(f"Found {total} municipalities in {state}")
+            for start in range(0, total, batch_size):
+                end = min(start + batch_size, total)
+                print(f"\nProcessing municipalities {start + 1} to {end}")
+                import_policies(
+                    state=state, start=start, batch_size=batch_size,
+                    dry_run=True, municipalities=municipalities,
+                    checkpoint=checkpoint, on_policy=enqueue
+                )
+                # Send a partial group too; don't wait for the next 20 towns.
+                flush()
+            print("\nMunicipality scraping finished.")
+    except KeyboardInterrupt:
+        print("\nInterrupted. Saved work can be resumed.")
+        stop_event.set()
+        exit_code = 130
+    except Exception as error:
+        print(f"\nScraping stopped: {error}")
+        print("The reviewer will finish queued work; saved searches can be resumed.")
+        exit_code = 1
+    finally:
+        flush()
+        jobs.put(None)
+        print("\nFinishing reviewer/import queue (Ctrl+C to stop after current work)...")
+        try:
+            worker.join()
+        except KeyboardInterrupt:
+            stop_event.set()
+            exit_code = 130
+            # Do not wait through every queued batch after cancellation.
+            while worker.is_alive():
+                time.sleep(0.2)
+        total, imported, awaiting_review, awaiting_import, searches = checkpoint.summary()
+        checkpoint.close()
+        print("\nCheckpoint totals:")
+        print(f"Policies saved: {total}")
+        print(f"Imported: {imported}")
+        print(f"Awaiting Gemini: {awaiting_review}")
+        print(f"Reviewed but awaiting import: {awaiting_import}")
+        print(f"Completed keyword searches: {searches}")
+        if (awaiting_review or awaiting_import) and exit_code == 0:
+            exit_code = 1
+        print(f"Resume by running: python {Path(__file__).name} {state}")
+    return exit_code
 
 
 if __name__ == "__main__":
-    main()
-
+    sys.exit(main())
