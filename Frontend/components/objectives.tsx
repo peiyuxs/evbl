@@ -57,7 +57,7 @@ const objectives = [
 export function Objectives() {
   return (
     <div className="w-full flex flex-col items-center py-8">
-      <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-3">
+      <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {objectives.map((o) => (
   <div
     key={o.title}
