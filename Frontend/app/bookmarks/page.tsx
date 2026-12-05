@@ -67,7 +67,7 @@ export default async function BookmarksPage() {
             ) : policies.length === 0 ? (
                 <p>
                     You have no bookmarks yet. Use the bookmark button on any policy in{" "}
-                    <a className="font-semibold text-title underline" href="/search">
+                    <a className="text-title" href="/search">
                         Search Policies
                     </a>{" "}
                     to save it here.
