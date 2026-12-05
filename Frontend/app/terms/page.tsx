@@ -109,9 +109,9 @@ export default function TermsPage() {
                 If you have questions about these Terms, email
                 <a
                 className="inline-block font-semibold text-title underline"
-                href="mailto:cal79@njit.edu?subject=Accessibility%20feedback"
+                href="mailto:CSLA@njit.edu?subject=EVBL%20Index%20Terms%20of%20Service%20Questions"
             >
-                cal79@njit.edu
+                CSLA@njit.edu
             </a>.
             </p>
         </section>
