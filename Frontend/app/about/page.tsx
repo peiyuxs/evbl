@@ -40,6 +40,20 @@ export default function AboutPage() {
                             <li>quality assurance and user experience testing</li>
                         </ul>
                         </div>
+                        <div className="flex flex-col gap-2">
+                            <h3 className="font-bold text-title">This Project is Open Source!</h3>
+                            <p>
+                                Check out our code on{" "}
+                                <a
+                                    href="https://github.com/peiyuxs/evbl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline"
+                                >
+                                    GitHub
+                                </a>.
+                            </p>
+                        </div>
                     </div>
                     <div className="min-w-0 md:w-1/2">
                         <Image src="/openHousePhoto.png"

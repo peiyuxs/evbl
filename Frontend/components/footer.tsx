@@ -27,6 +27,7 @@ export function Footer() {
                     <Link aria-current={pathname === "/accessibility" ? "page" : undefined} className={footerLinkClass} href="/accessibility">Accessibility</Link>
                     <Link aria-current={pathname === "/privacy" ? "page" : undefined} className={footerLinkClass} href="/privacy">Privacy Policy</Link>
                     <Link aria-current={pathname === "/terms" ? "page" : undefined} className={footerLinkClass} href="/terms">Terms of Service</Link>
+                    <a className={footerLinkClass} href="https://github.com/peiyuxs/evbl" target="_blank" rel="noopener noreferrer">GitHub</a>
                 </div>
                 <div className="flex flex-col gap-2 sm:ml-auto sm:min-w-0 sm:flex-1 sm:items-stretch sm:text-right">
                     <h3 className="font-semibold text-title">
