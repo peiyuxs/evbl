@@ -9,7 +9,7 @@ export function TeamMarquee() {
     { name: "Dr. Kevin Belfield", img: teamHeadshots.belfield, title: "Dean of the Jordan Hu College of Science and Liberal Arts at NJIT" },
     { name: "Dr. Zeyuan Qiu", img: teamHeadshots.qiuz, title: "Chair of the Department of Chemistry and Environmental Science at NJIT" },
     { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager" },
-    { name: "Sophia Luinenberg", img: teamHeadshots.sophia, title: "Backend Lead Developer" },
+    { name: "Sophia Luinenburg", img: teamHeadshots.sophia, title: "Backend Lead Developer" },
     { name: "Patrick Pagdatoon", img: teamHeadshots.patrick, title: "Frontend Developer" },
     { name: "Jack Quizhpi", img: teamHeadshots.jack, title: "Backend Developer" },
     { name: "June Carlo Ducut", img: teamHeadshots.june, title: "Quality Assurance" },
