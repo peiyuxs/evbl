@@ -8,13 +8,13 @@ export function TeamMarquee() {
   const team = [
     { name: "Dr. Kevin Belfield", img: teamHeadshots.belfield, title: "Dean of the Jordan Hu College of Science and Liberal Arts at NJIT" },
     { name: "Dr. Zeyuan Qiu", img: teamHeadshots.qiuz, title: "Chair of the Department of Chemistry and Environmental Science at NJIT" },
-    { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager" },
+    { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager", linkedin: "https://www.linkedin.com/in/caabygail" },
     { name: "Sophia Luinenburg", img: teamHeadshots.sophia, title: "Backend Lead Developer", linkedin: "https://www.linkedin.com/in/sophia-luinenburg-086a07446" },
     { name: "Patrick Pagdatoon", img: teamHeadshots.patrick, title: "Frontend Developer", linkedin: "https://www.linkedin.com/in/patrick-david-pagdatoon" },
     { name: "Jack Quizhpi", img: teamHeadshots.jack, title: "Backend Developer", linkedin: "https://www.linkedin.com/in/jack-quizhpi-039737264/" },
     { name: "June Carlo Ducut", img: teamHeadshots.june, title: "Quality Assurance", linkedin: "https://www.linkedin.com/in/june-carlo-ducut-22b281316" },
     { name: "Caithy Liao", img: teamHeadshots.caithy, title: "Research Assistant", linkedin: "https://www.linkedin.com/in/caithy-liao" },
-    { name: "Gibson Graham", img: teamHeadshots.gibson, title: "Legal Studies" },
+    { name: "Gibson Graham", img: teamHeadshots.gibson, title: "Legal Studies", linkedin: "https://www.linkedin.com/in/gibson-graham-539470371" },
     // { name: "Anish Katwal", img: teamHeadshots.anish, title: "PhD Student" },
   ];
   return (
