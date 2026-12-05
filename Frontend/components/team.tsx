@@ -14,7 +14,7 @@ export function TeamMarquee() {
     { name: "Jack Quizhpi", img: teamHeadshots.jack, title: "Backend Developer", linkedin: "https://www.linkedin.com/in/jack-quizhpi-039737264/" },
     { name: "June Carlo Ducut", img: teamHeadshots.june, title: "Quality Assurance", linkedin: "https://www.linkedin.com/in/june-carlo-ducut-22b281316" },
     { name: "Caithy Liao", img: teamHeadshots.caithy, title: "Research Assistant", linkedin: "https://www.linkedin.com/in/caithy-liao" },
-    { name: "Gibson Graham", img: teamHeadshots.gibson, title: "Legal Studies" },
+    { name: "Gibson Graham", img: teamHeadshots.gibson, title: "Legal Studies", linkedin: "https://www.linkedin.com/in/gibson-graham-539470371" },
     // { name: "Anish Katwal", img: teamHeadshots.anish, title: "PhD Student" },
   ];
   return (
