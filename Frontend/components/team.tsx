@@ -6,8 +6,8 @@ import { teamHeadshots } from "@/lib/teamHeadshots";
 
 export function TeamMarquee() {
   const team = [
-    { name: "Dr. Zeyuan Qiu", img: teamHeadshots.qiuz, title: "Chair of NJIT Jordan Hu College of Science and Liberal Arts" },
-    { name: "Dr. Kevin Belfield", img: teamHeadshots.belfield, title: "Dean of NJIT College of Science and Liberal Arts" },
+    { name: "Dr. Kevin Belfield", img: teamHeadshots.belfield, title: "Dean of the Jordan Hu College of Science and Liberal Arts at NJIT" },
+    { name: "Dr. Zeyuan Qiu", img: teamHeadshots.qiuz, title: "Chair of the Department of Chemistry and Environmental Science at NJIT" },
     { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager" },
     { name: "Sophia Luinenberg", img: teamHeadshots.sophia, title: "Backend Lead Developer" },
     { name: "Patrick Pagdatoon", img: teamHeadshots.patrick, title: "Frontend Developer" },
