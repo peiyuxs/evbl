@@ -3,7 +3,7 @@ from os import environ
 from Scripts.gemini import convert_policy, upload_summary, generate_summaries
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request
-from summary_routes import get_summary, update_summary
+from .summary_routes import get_summary, update_summary
 
 load_dotenv(".env")
 

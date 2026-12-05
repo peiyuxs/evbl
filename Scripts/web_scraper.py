@@ -10,7 +10,6 @@ import json
 import pymupdf
 import re
 import os
-import json
 import time
 import sys
 load_dotenv()
@@ -19,6 +18,7 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_GROUP_SIZE = 10
 GEMINI_REQUEST_DELAY = 65
 GEMINI_MAX_GROUP_CHARS = 40000
+REVIEW_CACHE = Path(__file__).resolve().parent / "review_cache.json"
 REVIEW_PROMPT = """
 You are a policy reviewer for the Electric Vehicle
 Battery Lifecycle Policy Index (EVBL).
@@ -26,6 +26,7 @@ Battery Lifecycle Policy Index (EVBL).
 Determine whether the provided municipal policy
 is relevant to any of the following:
 
+- Electric vehicle batteries
 - Electric vehicle battery manufacturing
 - Battery recycling
 - Battery disposal
@@ -38,9 +39,6 @@ is relevant to any of the following:
 General EV charging, parking, and vehicle
 regulations are not relevant unless they directly
 relate to the EV battery lifecycle.
-
-Only classify policies as relevant when supported
-by the provided policy text.
 
 Return a JSON array containing exactly one review
 for every policy provided.
@@ -55,18 +53,59 @@ Do not skip any policies.
 Do not modify the policy identifiers.
 Do not return the original policy text.
 """
+def load_review_cache():
+    if REVIEW_CACHE.exists():
+        with REVIEW_CACHE.open("r", encoding="utf-8") as file:
+            return json.load(file)
+    return {}
+
+def save_review_cache(cache):
+    temp_file = REVIEW_CACHE.with_suffix(".tmp")
+
+    with temp_file.open("w", encoding="utf-8") as file:
+        json.dump(
+            cache,
+            file,
+            indent=2,
+            ensure_ascii=False
+        )
+
+    temp_file.replace(REVIEW_CACHE)
 
 def review_policies(policies, limit=10):
-    client = genai.Client(api_key=os.environ["GENAI_API_KEY"])
 
-    pending_polices = []
+    review_cache = load_review_cache()
+    reused = 0 
+
+    for policy in policies:
+
+        source_key = policy["source_key"]
+
+        if (
+            source_key in review_cache
+            and policy.get("ai_review") is None
+            and policy.get("review_status") == "pending"
+        ):
+            review = review_cache[source_key]
+
+            policy["ai_review"] = review
+
+            if review["decision"] == "relevant":
+                policy["review_status"] = "approved"
+            else:
+                policy["review_status"] = "pending"
+
+            reused += 1
+
+    print(f"Previously reviewd policies reused: {reused}")
+    pending_policies = []
 
     for policy in policies:
 
         if policy.get("review_status") != "pending":
             continue
 
-        if "ai_review" in policy:
+        if policy.get("ai_review") is not None:
             continue
 
         review_data = {
@@ -80,21 +119,23 @@ def review_policies(policies, limit=10):
             print(f"Policy too large: {policy['title']}")
             continue
 
-        pending_polices.append(review_data)
+        pending_policies.append(review_data)
 
-        if limit is not None and len(pending_polices) >= limit:
+        if limit is not None and len(pending_policies) >= limit:
             break
 
-    if not pending_polices:
+    if not pending_policies:
         print("No new policies to review.")
         return policies
 
-    print(f"Policies awaiting AI review: {len(pending_polices)}")
+    client = genai.Client(api_key=os.environ["GENAI_API_KEY"])
+
+    print(f"Policies awaiting AI review: {len(pending_policies)}")
 
     groups = []
     group = []
 
-    for policy in pending_polices:
+    for policy in pending_policies:
         proposed_group = group + [policy]
 
         if group and (
@@ -226,6 +267,8 @@ def review_policies(policies, limit=10):
                 "reason": reason,
             }
 
+            review_cache[policy_id] = policy["ai_review"]
+
             if decision == "relevant":
                 policy["review_status"] = "approved"
 
@@ -236,6 +279,9 @@ def review_policies(policies, limit=10):
             print(f"Decision: {decision}")
             print(f"Reason: {reason}")
             print(f"Review status: {policy['review_status']}")
+
+        save_review_cache(review_cache)
+        print(f"Total cached reviews: {len(review_cache)}")
 
     return policies
     
@@ -259,16 +305,14 @@ def paced_request(url, **kwargs):
     return response
 
 EV_KEYWORDS = [
-    '"electric vehicle" AND battery',
+    '"electric vehicle battery"',
+    '"ev battery"',
     '"lithium-ion"',
     '"battery recycling"',
     '"battery disposal"',
     '"battery manufacturing"',
-    '"battery energy storage"'
+    '"hazardous waste"'
 ]
-
-#depnj_url = "https://dep.nj.gov/rules/current-rules-and-regulations/"
-
 
 # Web Scaping eCode360 Library
 
@@ -714,9 +758,9 @@ def send_to_EVBL(policies):
         print(f"Sending policy: {policy['title']} to EVBL API at {endpoint}")
 
         if not policy.get("source_key"):
-        raise ValueError(
+            raise ValueError(
             f"Missing source_key for policy: {policy['title']}"
-        )
+            )
 
         response = requests.post(
             endpoint, 
@@ -889,14 +933,14 @@ def main():
     total = len(municipalities)
 
     # change to false when ready to import
-    test_mode = True
+    test_mode = False
 
     if test_mode:
         total = 1
 
     all_policies = []
 
-    batch_size = 1
+    batch_size = 20
 
     print(f"\nFound {total} municipalities in {state}")
 
@@ -958,8 +1002,24 @@ def main():
 
         print("Test Mode: no polices sent to EVBL.")
     else :
-        results = send_to_EVBL(all_policies)
-        print(f"Successfully send {len(results)} policies.")
+        reviewed_policies = [
+            policy for policy in all_policies
+            if policy.get("ai_review") is not None
+        ]
+
+        print(f"Ready for import: {len(reviewed_policies)}")
+
+        print(
+            f"Awaiting AI review: "
+            f"{len(all_policies) - len(reviewed_policies)}"
+        )
+
+        if reviewed_policies:
+            results = send_to_EVBL(reviewed_policies)
+
+            print(f"Successfully sent {len(results)} policies.")
+        else:
+            print("No reviewed policies ready for import.")
 
 
 if __name__ == "__main__":
