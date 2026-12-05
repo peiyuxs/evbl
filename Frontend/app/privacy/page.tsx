@@ -72,7 +72,7 @@ export default function PrivacyPage() {
                 For privacy questions or requests, email
                 <a
                 className="inline-block font-semibold text-title underline"
-                href="mailto:CSLA@njit.edu?subject=EVBL%20Index%20Accessibility%20feedback"
+                href="mailto:CSLA@njit.edu?subject=EVBL%20Index%20Privacy%20Concerns"
             >
                 CSLA@njit.edu
             </a>.
