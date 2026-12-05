@@ -71,12 +71,12 @@ const localHeatBins = [
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-darkest-green";
 
 const styles = {
-    mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-6",
+    mapApp: "box-border flex min-h-screen w-full min-w-0 shrink-0 flex-col gap-5 overflow-x-clip border border-lightest-green bg-white p-4 text-gray-800 shadow-sm md:h-screen md:flex-row md:overflow-hidden md:p-12",
     // Positioning (relative vs fixed) and height are chosen in the mobile <section> so the two never conflict.
     mobileMapApp: "box-border flex w-full min-w-0 flex-col overflow-hidden bg-background text-gray-800",
     // No padding on the scroll container itself so sticky children sit flush at the top. Sections add their own px-5.
     sidebar: "flex min-h-0 w-full min-w-0 shrink-0 flex-col overflow-y-auto scroll-pt-40 rounded-xl border border-lightest-green bg-white shadow-sm md:w-80 lg:w-96",
-    mobileSheet: "relative z-20 -mt-3 flex min-h-0 flex-1 flex-col rounded-t-2xl border-t border-lightest-green bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.08)] transition-[max-height] duration-200 ease-out motion-reduce:transition-none",
+    mobileSheet: "map-mobile-sheet-shadow map-sheet-transition relative z-20 -mt-3 flex min-h-0 flex-1 flex-col rounded-t-2xl border-t border-lightest-green bg-white duration-200 ease-out motion-reduce:transition-none",
     mobileSheetScroll: "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain",
     sidebarHeader: "border-b border-lightest-green px-5 pb-4 pt-5",
     headerButton: `inline-flex h-11 w-11 md:h-8 md:w-8 items-center justify-center rounded-lg border border-lightest-green bg-white text-darkest-green transition hover:border-logo-green hover:bg-lightest-green ${focusRing}`,
@@ -86,7 +86,7 @@ const styles = {
     locationIntro: "px-4 pb-2.5 md:px-5 md:pb-3",
     stickyControls: "sticky top-0 z-10 flex flex-col gap-2 border-b border-lightest-green bg-white px-4 py-2.5 md:px-5 md:py-3",
     locationList: "flex flex-col gap-2 px-4 pb-6 pt-2.5 md:px-5 md:pb-5 md:pt-3",
-    locationCard: `flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border border-lightest-green bg-background px-3.5 py-2.5 text-left transition hover:border-logo-green hover:bg-lightest-green active:scale-[0.99] md:px-4 md:py-3 ${focusRing}`,
+    locationCard: `map-location-card flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border border-lightest-green bg-background px-3.5 py-2.5 text-left transition hover:border-logo-green hover:bg-lightest-green md:px-4 md:py-3 ${focusRing}`,
     activeLocation: "border-darker-green bg-lightest-green ring-1 ring-darker-green",
     highlightedLocation: "border-logo-green bg-lightest-green",
     locationName: "font-semibold text-darkest-green",
@@ -98,28 +98,28 @@ const styles = {
     searchNavButton: `mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-darker-green px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-darkest-green ${focusRing}`,
     mapPane: "flex min-h-96 min-w-0 flex-1 flex-col gap-2",
     mapStage: "relative flex-1 min-h-80 overflow-hidden rounded-xl border border-lightest-green bg-background shadow-sm",
-    mobileMapStage: "relative w-full shrink-0 overflow-hidden bg-background transition-[height] duration-200 ease-out motion-reduce:transition-none",
-    mapSvg: "block h-full min-h-80 w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
-    mobileMapSvg: "block h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
-    availableArea: "cursor-pointer stroke-black/75 stroke-[0.75] transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
-    unavailableArea: "cursor-default fill-gray-200 stroke-gray-500 stroke-[0.75] outline-none focus:outline-none focus-visible:outline-none",
-    outerBoundary: "pointer-events-none fill-none stroke-black stroke-[1.25]",
-    townArea: "cursor-pointer fill-transparent stroke-black stroke-[0.75] transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
+    mobileMapStage: "map-stage-transition relative w-full shrink-0 overflow-hidden bg-background duration-200 ease-out motion-reduce:transition-none",
+    mapSvg: "map-focus-offset block h-full min-h-80 w-full touch-none focus-visible:outline-2 focus-visible:outline-darkest-green",
+    mobileMapSvg: "map-focus-offset block h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-darkest-green",
+    availableArea: "map-area-outline cursor-pointer stroke-black/75 transition-colors hover:brightness-90 outline-none focus:outline-none focus-visible:outline-none",
+    unavailableArea: "map-area-outline cursor-default fill-gray-200 stroke-gray-500 outline-none focus:outline-none focus-visible:outline-none",
+    outerBoundary: "map-boundary-outline pointer-events-none fill-none stroke-black",
+    townArea: "map-area-outline cursor-pointer fill-transparent stroke-black transition-colors hover:fill-white/25 outline-none focus:outline-none focus-visible:outline-none",
     backButton: `inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-darker-green bg-white/95 px-3 py-1.5 text-sm font-semibold text-darker-green shadow-sm backdrop-blur-sm transition hover:bg-lightest-green ${focusRing}`,
     controlGroup: "absolute right-3 top-3 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white shadow-md sm:right-4 sm:top-4",
     mobileControlGroup: "absolute right-2.5 top-16 z-10 flex flex-col divide-y divide-lightest-green overflow-hidden rounded-lg border border-lightest-green bg-white/95 shadow-md backdrop-blur-sm",
-    controlButton: "rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-darkest-green",
+    controlButton: "map-focus-offset rounded-none bg-white font-medium text-darkest-green transition hover:bg-lightest-green focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-darkest-green",
     squareControl: "h-11 w-11 px-0 py-0 text-xl sm:h-10 sm:w-auto",
     resetControl: "h-11 min-w-14 px-2.5 py-0 text-xs sm:h-10 sm:min-w-20 sm:px-3 sm:text-sm",
     fullscreenControl: "flex h-11 items-center justify-center px-0 py-0 sm:h-10",
     mapCaption: "rounded-lg border border-lightest-green bg-white/95 px-3 py-2 text-xs font-medium text-darkest-green shadow-sm backdrop-blur-sm sm:absolute sm:left-4 sm:right-24 sm:top-4 sm:z-10 sm:px-4 sm:text-sm",
     mapCaptionStacked: "pointer-events-auto rounded-lg border border-lightest-green bg-white/95 px-3 py-2 text-xs font-medium text-darkest-green shadow-sm backdrop-blur-sm sm:px-4 sm:text-sm",
-    mapHoverNotice: "absolute left-4 top-4 z-10 max-w-[calc(100%-5rem)] rounded-lg border border-gray-500 bg-white px-3 py-2 text-xs font-medium text-gray-800 shadow-sm sm:top-24 sm:px-4 sm:text-sm",
+    mapHoverNotice: "map-hover-notice absolute left-4 top-4 z-10 rounded-lg border border-gray-500 bg-white px-3 py-2 text-xs font-medium text-gray-800 shadow-sm sm:top-24 sm:px-4 sm:text-sm",
     hoverTooltip: "absolute z-30 w-max max-w-64 -translate-y-full rounded-lg border border-darker-green bg-white px-3 py-1.5 text-xs font-medium text-darkest-green shadow-md",
     mapLegend: "rounded-lg border border-lightest-green bg-white/95 p-3 text-xs text-gray-800 shadow-md backdrop-blur-sm sm:absolute sm:bottom-4 sm:left-4 sm:z-10 sm:w-64",
     mobileLegendDrawer: "absolute bottom-16 left-2.5 right-16 z-20 max-h-60 overflow-y-auto rounded-xl border border-darker-green bg-white/95 p-3 text-xs text-gray-800 shadow-lg backdrop-blur-sm",
-    pinPopup: "absolute z-40 w-72 max-w-[calc(100%-1rem)] rounded-xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
-    mobilePinPopup: "fixed inset-x-3 bottom-3 z-50 max-h-[75dvh] overflow-y-auto rounded-2xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
+    pinPopup: "map-pin-popup absolute z-40 w-72 rounded-xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
+    mobilePinPopup: "map-mobile-popup fixed inset-x-3 bottom-3 z-50 overflow-y-auto rounded-2xl border-2 border-darker-green bg-white p-4 text-sm text-gray-800 shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-darkest-green",
     mapMessage: "absolute inset-x-4 bottom-4 z-20 rounded-lg border border-lightest-green bg-white px-4 py-3 text-sm text-darkest-green shadow-sm",
 };
 
@@ -770,7 +770,7 @@ function PlaceCard({
     onHighlight: () => void;
     onClearHighlight: () => void;
 }) {
-    const unit = count === 1 ? "database policy" : "database policies";
+    const unit = count === 1 ? "policy record" : "policy records";
     return (
         <button
             aria-busy={isBusy || undefined}
@@ -912,6 +912,7 @@ export function Map() {
     const [errorMessage, setErrorMessage] = useState("");
     const [policyErrorMessage, setPolicyErrorMessage] = useState("");
     const [summaryErrorMessage, setSummaryErrorMessage] = useState("");
+    const [isPolicyCountUnavailable, setIsPolicyCountUnavailable] = useState(false);
 
     // Mobile-specific UI state
     const [mobileSheetSnap, setMobileSheetSnap] = useState<MobileSheetSnap>("half");
@@ -1008,7 +1009,7 @@ export function Map() {
             try {
                 const response = await fetch(mapSummaryUrl, { cache: "no-store" });
                 if (!response.ok) {
-                    throw new Error("Could not load policy counts from the database.");
+                    throw new Error("State policy counts are temporarily unavailable.");
                 }
                 const result: PolicyMapSummary = await response.json();
                 if (isActive) {
@@ -1024,10 +1025,12 @@ export function Map() {
                     }
                     setFederalPolicyCount(federalCount);
                     setPolicyCounts(normalizedCounts);
+                    setIsPolicyCountUnavailable(false);
                 }
             } catch {
                 if (isActive) {
-                    setSummaryErrorMessage("Policy counts could not be loaded from MongoDB.");
+                    setIsPolicyCountUnavailable(true);
+                    setSummaryErrorMessage("State policy counts are temporarily unavailable.");
                 }
             } finally {
                 if (isActive) {
@@ -1043,7 +1046,7 @@ export function Map() {
                 }
             } catch {
                 if (isActive) {
-                    setSummaryErrorMessage("Federal policies could not be loaded from MongoDB.");
+                    setSummaryErrorMessage("Federal policy records are temporarily unavailable.");
                 }
             }
         }
@@ -1538,7 +1541,7 @@ export function Map() {
         : "";
 
     const mapAriaLabel = level === "states"
-        ? "Interactive United States policy map. States with policies in the database can be selected. Shading shows how many policies each state has; the legend and the side panel list the exact counts."
+        ? "Interactive United States policy map. States with policy records can be selected. Shading shows how many policies each state has; the legend and the side panel list the exact counts."
         : selectedCounty
             ? `Interactive map of ${formatCountyLabel(selectedCounty.properties.name)}, ${stateName}, with ${allCountyMunicipalities.length} municipalities and ${policyPins.length} policy ${policyPins.length === 1 ? "pin" : "pins"}. Activate a municipality to zoom in; each pin is one policy, and activating it opens its summary.`
             : `Interactive map of ${stateName}.`;
@@ -1548,9 +1551,11 @@ export function Map() {
         .filter((state) => state.count > 0)
         .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
     const mapTextSummary = level === "states"
-        ? statesWithPolicies.length === 0
-            ? "No states have policies in the database yet."
-            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policies in the database. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 policies and cannot be selected. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
+        ? isPolicyCountUnavailable
+            ? "State policy counts are temporarily unavailable."
+            : statesWithPolicies.length === 0
+            ? "No state policy records are available yet."
+            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policy records. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 policies and cannot be selected. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
         : `${mapAriaLabel} The side panel lists the same places and policies as text.`;
 
     const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, with the arrow buttons, or with the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
@@ -1564,7 +1569,9 @@ export function Map() {
                 : countPhrase(federalPolicies.length, "federal policy", "federal policies")
             : isSummaryLoading
                 ? "Loading states"
-                : `${countPhrase(explorableStates.length, "state", "states")}, sorted ${sortLabel}`;
+                : isPolicyCountUnavailable
+                    ? "State policy counts are temporarily unavailable"
+                    : `${countPhrase(explorableStates.length, "state", "states")}, sorted ${sortLabel}`;
     } else if (level === "counties") {
         if (effectiveCountyTab === "policies") {
             resultsAnnouncement = arePoliciesLoading && statePolicies.length === 0
@@ -1725,10 +1732,10 @@ export function Map() {
                 const fetchedPolicies = await getPoliciesForState(stateId, selectedStateName);
                 setStatePolicies(fetchedPolicies);
                 setScreenReaderAnnouncement(
-                    `Viewing ${selectedStateName}: ${fetchedPolicies.length} database policies${stateCounties.length > 0 ? ` and ${stateCounties.length} counties` : ""}.`,
+                    `Viewing ${selectedStateName}: ${fetchedPolicies.length} policy records${stateCounties.length > 0 ? ` and ${stateCounties.length} counties` : ""}.`,
                 );
             } catch {
-                setPolicyErrorMessage(`Could not load ${selectedStateName} policies from MongoDB.`);
+                setPolicyErrorMessage(`Could not load ${selectedStateName} policy records.`);
                 setScreenReaderAnnouncement(`Viewing ${selectedStateName}. Policy records could not be loaded.`);
             }
         } catch (error) {
@@ -1755,7 +1762,7 @@ export function Map() {
             setMobileSheetSnap("half");
         }
         const count = countyPolicyCounts[county.properties.id] ?? 0;
-        setScreenReaderAnnouncement(`Viewing ${formatCountyLabel(county.properties.name)}, ${stateName}, ${count} database policies.`);
+        setScreenReaderAnnouncement(`Viewing ${formatCountyLabel(county.properties.name)}, ${stateName}, ${count} policy records.`);
         setSidebarScroll(0);
         focusLevelHeading();
     }
@@ -2344,7 +2351,7 @@ export function Map() {
             <>
                 <path
                     aria-hidden="true"
-                    className={`pointer-events-none fill-none stroke-white ${highlighted ? "stroke-[4.5]" : "stroke-[3]"}`}
+                    className={`pointer-events-none fill-none stroke-white ${highlighted ? "map-highlight-outline" : "map-base-outline"}`}
                     d={pinPath}
                     vectorEffect="non-scaling-stroke"
                 />
@@ -2423,8 +2430,8 @@ export function Map() {
                 ))}
                 {selectedMunicipality && (
                     <g aria-hidden="true" className="pointer-events-none">
-                        <path className="fill-none stroke-white stroke-[4.5]" d={pathFor(selectedMunicipality)} vectorEffect="non-scaling-stroke" />
-                        <path className="fill-none stroke-black stroke-[2.25]" d={pathFor(selectedMunicipality)} vectorEffect="non-scaling-stroke" />
+                        <path className="fill-none stroke-white map-highlight-outline" d={pathFor(selectedMunicipality)} vectorEffect="non-scaling-stroke" />
+                        <path className="fill-none stroke-black map-selected-outline" d={pathFor(selectedMunicipality)} vectorEffect="non-scaling-stroke" />
                     </g>
                 )}
             </>
@@ -2510,11 +2517,11 @@ export function Map() {
     const captionText = (
         <>
             {level === "states"
-                ? "Select any shaded state to view its MongoDB policy records."
+                        ? "Select any shaded state to view its policy records."
                 : level === "counties"
                     ? hasLocalBoundaries
                         ? `${stateName}: county fill shows database policies.`
-                        : `${stateName}: showing live state policies from MongoDB (county boundaries not yet mapped).`
+                        : `${stateName}: showing live state policy records (county boundaries not yet mapped).`
                     : `${stateName} · ${formatCountyLabel(selectedCounty?.properties.name ?? "")}: county color shows the policy count. Select a town outline to zoom in, or a pin to read a policy summary.`}
         </>
     );
@@ -2526,7 +2533,7 @@ export function Map() {
         <>
             <p className="font-semibold text-darkest-green">
                 {level === "states"
-                    ? "Database policies by state"
+                    ? "Policy records by state"
                     : level === "municipalities"
                         ? "Policy pins"
                         : "Database policies by county"}
@@ -2542,7 +2549,7 @@ export function Map() {
                         ))}
                     </ul>
                     <p className="mt-2">
-                        {isMobile ? "Tap any green state to view its MongoDB policy count and records." : "Hover over or focus a state to see its MongoDB policy count."}
+                        {isMobile ? "Tap any green state to view its policy count and records." : "Hover over or focus a state to see its policy count."}
                     </p>
                 </>
             ) : level === "municipalities" ? (
@@ -2569,7 +2576,7 @@ export function Map() {
                                 <path className="fill-darker-green stroke-darkest-green" d={legendPinPath} strokeWidth="1" />
                                 <circle className="fill-white" cx="0" cy="-5" r="1.7" />
                             </svg>
-                            <span>Policy from the database</span>
+                            <span>Policy record</span>
                         </li>
                     </ul>
                     <p className="mt-2">
@@ -2645,8 +2652,11 @@ export function Map() {
                     const isAvailable = count > 0 || statesWithLocalBoundaries.has(id);
                     const stateNameForFeature = state.properties.name;
                     const activateState = { kind: "state", id } as const;
-                    const unit = count === 1 ? "database policy" : "database policies";
+                    const unit = count === 1 ? "policy record" : "policy records";
                     const bin = getStateHeatBin(count);
+                    const countDescription = isPolicyCountUnavailable
+                        ? "policy count unavailable"
+                        : `${count} ${unit}`;
 
                     if (!isAvailable) {
                         return (
@@ -2667,14 +2677,14 @@ export function Map() {
                                 onMouseLeave={() => setUnavailableStateName(null)}
                                 vectorEffect="non-scaling-stroke"
                             >
-                                <title>{stateNameForFeature}: 0 database policies</title>
+                                <title>{stateNameForFeature}: {isPolicyCountUnavailable ? "policy count unavailable" : "no policy records"}</title>
                             </path>
                         );
                     }
 
                     return (
                         <path
-                            aria-label={`${stateNameForFeature}: ${count} ${unit}. Activate to explore`}
+                            aria-label={`${stateNameForFeature}: ${countDescription}. Activate to explore`}
                             className={`${styles.availableArea} ${bin.fill}`}
                             d={getFeaturePath(state, project)}
                             key={id}
@@ -2686,12 +2696,12 @@ export function Map() {
                             onFocus={() => {
                                 setActiveArea(activateState);
                                 const [cx, cy] = project(getFeatureCenter(state));
-                                showSvgPointTooltip(cx, cy, stateNameForFeature, `${count} ${unit}`);
+                                showSvgPointTooltip(cx, cy, stateNameForFeature, countDescription);
                             }}
                             onKeyDown={onActivateKey(() => void openState(id, stateNameForFeature))}
                             onPointerEnter={(event) => {
                                 setActiveArea(activateState);
-                                showPointerTooltip(event, stateNameForFeature, `${count} ${unit}`);
+                                showPointerTooltip(event, stateNameForFeature, countDescription);
                             }}
                             onPointerLeave={() => {
                                 setActiveArea(null);
@@ -2783,13 +2793,13 @@ export function Map() {
                     <>
                         <path
                             aria-hidden="true"
-                            className="pointer-events-none fill-none stroke-white stroke-[4.5]"
+                            className="pointer-events-none fill-none stroke-white map-highlight-outline"
                             d={outlinedPath}
                             vectorEffect="non-scaling-stroke"
                         />
                         <path
                             aria-hidden="true"
-                            className="pointer-events-none fill-none stroke-black stroke-[2.25]"
+                            className="pointer-events-none fill-none stroke-black map-selected-outline"
                             d={outlinedPath}
                             vectorEffect="non-scaling-stroke"
                         />
@@ -2843,14 +2853,14 @@ export function Map() {
                             {isHighlighted && (
                                 <path
                                     aria-hidden="true"
-                                    className="pointer-events-none fill-none stroke-white stroke-[4.5]"
+                                    className="pointer-events-none fill-none stroke-white map-highlight-outline"
                                     d={pinPath}
                                     vectorEffect="non-scaling-stroke"
                                 />
                             )}
                             <path
                                 d={pinPath}
-                                className={`${bin.fill} ${isHighlighted ? "stroke-black stroke-[2.25]" : "stroke-darkest-green stroke-1"}`}
+                                className={`${bin.fill} ${isHighlighted ? "stroke-black map-selected-outline" : "stroke-darkest-green stroke-1"}`}
                                 vectorEffect="non-scaling-stroke"
                             />
                             <circle className="fill-white" cx="0" cy={-size} r={size / 3} />
@@ -2874,7 +2884,7 @@ export function Map() {
                 {isMobile && (
                     <div
                         aria-hidden="true"
-                        className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[1px]"
+                        className="map-app-backdrop map-backdrop-blur fixed inset-0 z-40"
                         onClick={() => closePolicyPopup(false)}
                     />
                 )}
@@ -2932,7 +2942,7 @@ export function Map() {
                         </button>
                     </div>
 
-                    <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs text-gray-700">
+                    <dl className="map-detail-grid mt-2 gap-x-3 gap-y-0.5 text-xs text-gray-700">
                         <dt>Location</dt>
                         <dd className="font-medium text-gray-900">{openPin.placeName}, {formatCountyLabel(openPin.countyName)}, {stateName}</dd>
                         {openPin.status && (<><dt>Status</dt><dd className="font-medium text-gray-900">{openPin.status}</dd></>)}
@@ -3027,11 +3037,11 @@ export function Map() {
                 </h3>
                 <p className="mt-1 text-xs leading-5 text-gray-700 md:text-sm">
                     {level === "states"
-                        ? "Shaded states have live policy records in MongoDB. New Jersey and California also show local records when available."
+                        ? "Shaded states have live policy records. New Jersey and California also show local records when available."
                         : level === "counties"
                             ? hasLocalBoundaries
                                 ? "Browse live state policies, or pick a county to inspect matching local policies."
-                                : "Browse live state policies from MongoDB below."
+                                : "Browse live state policy records below."
                             : `Each pin on the map is one policy in ${formatCountyLabel(selectedCounty?.properties.name ?? "")}. Select a pin for a summary, or browse the tabs below.`}
                 </p>
                 {(policyErrorMessage || summaryErrorMessage) && (
@@ -3094,15 +3104,19 @@ export function Map() {
                         ) : (
                             <>
                                 <h4 className="text-xs font-semibold uppercase tracking-wide text-darkest-green md:text-sm md:normal-case md:tracking-normal">
-                                    States with database policies ({explorableStates.length})
+                                    {isPolicyCountUnavailable
+                                        ? "State policy records unavailable"
+                                        : `States with policy records (${explorableStates.length})`}
                                 </h4>
                                 {isSummaryLoading ? (
                                     <ListSkeleton label="Loading states" />
+                                ) : isPolicyCountUnavailable ? (
+                                    <EmptyMessage>State policy records could not be loaded. Please try again later.</EmptyMessage>
                                 ) : explorableStates.length === 0 ? (
                                     <EmptyMessage>
                                         {stateSearch.trim()
                                             ? <>No states match “{stateSearch.trim()}”. <button className={styles.inlineAction} onClick={() => setStateSearch("")} type="button">Clear search</button></>
-                                            : "No states have policies in the database yet."}
+                                            : "No state policy records are available yet."}
                                     </EmptyMessage>
                                 ) : (
                                     explorableStates.map((state) => {
@@ -3283,7 +3297,7 @@ export function Map() {
                                         <EmptyMessage>
                                             {debouncedPolicySearch.trim()
                                                 ? <>No state policies match “{debouncedPolicySearch.trim()}”. <button className={styles.inlineAction} onClick={() => setStatePolicySearch("")} type="button">Clear search</button></>
-                                                : "No policies in MongoDB match this state."}
+                                                : "No policy records match this state."}
                                         </EmptyMessage>
                                     )
                                 ) : (
@@ -3475,20 +3489,20 @@ export function Map() {
     /* ---------- Mobile Viewport Layout (< 768px) ---------- */
     if (isMobile) {
         const mobileMapHeightClass = isMobileMapFullscreen
-            ? "h-[100dvh]"
+            ? "map-mobile-full-height"
             : mobileSheetSnap === "peek"
-                ? "h-[74dvh]"
+                ? "map-sheet-peek"
                 : mobileSheetSnap === "full"
-                    ? "h-[24dvh]"
-                    : "h-[50dvh]";
+                    ? "map-sheet-full"
+                    : "map-sheet-half";
 
         const mobileView = (
             <section
                 aria-label="Explore Policies by Place"
                 className={`${styles.mobileMapApp} ${
                     isMobileMapFullscreen
-                        ? "fixed inset-0 z-[100] h-[100dvh] overscroll-none"
-                        : "relative h-[100dvh]"
+                        ? "map-fullscreen-layer fixed inset-0 map-mobile-full-height overscroll-none"
+                        : "relative map-mobile-full-height"
                 }`}
                 ref={mapAppRef}
             >
@@ -3547,11 +3561,15 @@ export function Map() {
                                 aria-controls="mobile-map-help-panel"
                                 aria-expanded={isHelpOpen}
                                 aria-label="Map controls help"
+                                title="Map controls help"
                                 className={`${styles.headerButton} rounded-xl shadow-sm`}
                                 onClick={() => setIsHelpOpen((open) => !open)}
                                 type="button"
                             >
-                                <span aria-hidden="true" className="text-sm font-bold">?</span>
+                                <svg aria-hidden="true" className="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.8 9a2.2 2.2 0 1 1 3.8 1.5c-.8.7-1.6 1-1.6 2.5M12 17h.01" />
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -3633,7 +3651,7 @@ export function Map() {
                             className={`absolute bottom-5 left-2.5 right-16 z-20 flex items-center justify-between gap-2 rounded-lg border border-gray-500 bg-white/95 px-3 py-1 text-xs font-medium text-gray-800 shadow-sm`}
                             role="status"
                         >
-                            <span>{unavailableStateName} currently has 0 policies in the database.</span>
+                            <span>{unavailableStateName} {isPolicyCountUnavailable ? "policy count is temporarily unavailable." : "has no policy records."}</span>
                             <button
                                 aria-label="Dismiss notice"
                                 className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-base font-bold text-gray-700 hover:bg-lightest-green ${focusRing}`}
@@ -3685,7 +3703,7 @@ export function Map() {
                     <aside
                         aria-label="Location and policy navigation"
                         className={isMobileMapFullscreen
-                            ? `absolute inset-x-0 bottom-0 z-30 flex max-h-[90dvh] min-h-0 flex-col rounded-t-2xl border-t border-lightest-green bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.08)] ${isSidebarVisible ? "opacity-100" : "opacity-0"}`
+                            ? `map-mobile-sheet absolute inset-x-0 bottom-0 z-30 flex min-h-0 flex-col rounded-t-2xl border-t border-lightest-green bg-white ${isSidebarVisible ? "opacity-100" : "opacity-0"}`
                             : `${styles.mobileSheet} ${isSidebarVisible ? "opacity-100" : "opacity-0"}`}
                         id="map-sidebar"
                         ref={sidebarRef}
@@ -3781,7 +3799,7 @@ export function Map() {
         if (isMobileMapFullscreen) {
             return (
                 <>
-                    <div aria-hidden="true" className="h-[100dvh]" />
+                    <div aria-hidden="true" className="map-mobile-full-height" />
                     {createPortal(mobileView, document.body)}
                 </>
             );
@@ -3837,7 +3855,10 @@ export function Map() {
                                 title="Map controls help"
                                 type="button"
                             >
-                                <span aria-hidden="true" className="text-sm font-bold">?</span>
+                                <svg aria-hidden="true" className="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M9.8 9a2.2 2.2 0 1 1 3.8 1.5c-.8.7-1.6 1-1.6 2.5M12 17h.01" />
+                                </svg>
                             </button>
                             <button
                                 aria-controls="map-sidebar"
@@ -3853,7 +3874,7 @@ export function Map() {
                             </button>
                         </div>
                     </div>
-                    <p className="mt-1 text-sm leading-6 text-gray-700">Browse federal, state, county, and municipality records from MongoDB.</p>
+                    <p className="mt-1 text-sm leading-6 text-gray-700">Browse federal, state, county, and municipality policy records.</p>
                     {isHelpOpen && (
                         <div className={styles.helpPanel} id="map-help-panel">
                             {keyboardInstructions}
@@ -3932,13 +3953,13 @@ export function Map() {
 
                     {level === "states" && unavailableStateName && (
                         <p aria-hidden="true" className={styles.mapHoverNotice}>
-                            {unavailableStateName} currently has 0 policies in the database.
+                            {unavailableStateName} {isPolicyCountUnavailable ? "policy count is temporarily unavailable." : "has no policy records."}
                         </p>
                     )}
 
                     {level === "counties" && counties.length === 0 && (
                         <p className="absolute inset-x-8 top-1/2 -translate-y-1/2 rounded-lg bg-white p-5 text-center text-sm text-gray-700 shadow-sm">
-                            County boundary shapes are not yet mapped for {stateName}. All live state policies from MongoDB are listed in the sidebar.
+                            County boundary shapes are not yet mapped for {stateName}. All live state policy records are listed in the sidebar.
                         </p>
                     )}
 

@@ -49,15 +49,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstreamUrl = getDatabaseApiUrl("/admin/legiscan/generate_policies");
-    upstreamUrl.searchParams.set("state", body.state);
-    upstreamUrl.searchParams.set("query", body.query.trim());
-
-    const upstreamResponse = await fetch(upstreamUrl, {
-      method: "GET",
-      headers: authHeaders,
-      cache: "no-store",
-    });
+    const upstreamResponse = await fetch(
+      getDatabaseApiUrl("/admin/legiscan/generate_policies/"),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          state: body.state,
+          query: body.query.trim(),
+        }),
+        cache: "no-store",
+      },
+    );
 
     return forwardBackendResponse(upstreamResponse);
   } catch (error) {

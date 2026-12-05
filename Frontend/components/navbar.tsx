@@ -160,6 +160,17 @@ export function NavBar() {
                 {renderLinks('bar')}
             </div>
 
+            <Show when="signed-in">
+                <Link
+                    aria-current={pathname === '/bookmarks' ? 'page' : undefined}
+                    className={`hidden rounded-lg px-3 py-2 lg:inline-block ${pathname === '/bookmarks' ? 'bg-button-light' : 'hover:bg-button-light'}`}
+                    href="/bookmarks"
+                    onClick={closeMenu}
+                >
+                    Bookmarks
+                </Link>
+            </Show>
+
             <AdminButton className="hidden px-3 py-2 lg:inline-block" />
 
             <div className="ml-auto flex items-center gap-1 lg:ml-0">
@@ -186,9 +197,9 @@ export function NavBar() {
                     type="button"
                 >
                     <span aria-hidden="true" className="relative block h-5 w-6">
-                        <span className={`absolute left-0 h-0.5 w-6 rounded-full bg-current transition-all duration-200 motion-reduce:transition-none ${menuOpen ? "top-[9px] rotate-45" : "top-[2px]"}`} />
-                        <span className={`absolute left-0 top-[9px] h-0.5 w-6 rounded-full bg-current transition-opacity duration-150 motion-reduce:transition-none ${menuOpen ? "opacity-0" : "opacity-100"}`} />
-                        <span className={`absolute left-0 h-0.5 w-6 rounded-full bg-current transition-all duration-200 motion-reduce:transition-none ${menuOpen ? "top-[9px] -rotate-45" : "top-[16px]"}`} />
+                        <span className="menu-toggle-line menu-toggle-first" data-open={menuOpen} />
+                        <span className="menu-toggle-line menu-toggle-middle" data-open={menuOpen} />
+                        <span className="menu-toggle-line menu-toggle-last" data-open={menuOpen} />
                     </span>
                 </button>
             </div>
@@ -206,13 +217,26 @@ export function NavBar() {
                 to the content's natural height, and `invisible` keeps closed links out of the
                 tab order and the accessibility tree. */}
             <div
-                className={`absolute inset-x-0 top-full grid border-t border-lightest-green bg-white shadow-lg transition-[grid-template-rows,visibility] duration-200 motion-reduce:transition-none lg:hidden ${menuOpen ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"}`}
+                className={`mobile-menu-panel absolute inset-x-0 top-full grid border-t border-lightest-green bg-white shadow-lg lg:hidden ${menuOpen ? "visible" : "invisible"}`}
+                data-open={menuOpen}
                 id={menuId}
             >
                 <div className="min-h-0 overflow-hidden">
-                    <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain px-[clamp(1rem,2.5vw,2rem)] py-3">
+                    <div className="mobile-menu-content overflow-y-auto overscroll-contain py-3">
                         <ul className="flex flex-col gap-1" role="list">
                             {renderLinks('menu')}
+                            <Show when="signed-in">
+                                <li>
+                                    <Link
+                                        aria-current={pathname === '/bookmarks' ? 'page' : undefined}
+                                        className={`flex min-h-12 items-center rounded-lg px-4 text-lg ${pathname === '/bookmarks' ? 'bg-button-light font-semibold' : 'active:bg-button-light'}`}
+                                        href="/bookmarks"
+                                        onClick={closeMenu}
+                                    >
+                                        Bookmarks
+                                    </Link>
+                                </li>
+                            </Show>
                         </ul>
                         <div className="mt-2 border-t border-lightest-green pt-2 empty:hidden">
                             <AdminButton className="flex min-h-12 items-center px-4 text-lg" />

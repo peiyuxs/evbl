@@ -53,6 +53,57 @@ def test_list_user_bookmarks_uses_authenticated_user(client, monkeypatch):
     assert calls == ["user_123"]
 
 
+def test_list_user_bookmark_policies_awaits_policy_lookup(client, monkeypatch):
+    policy_id = str(ObjectId())
+
+    async def get_user_bookmarks(user_id):
+        assert user_id == "user_123"
+        return [policy_id]
+
+    async def get_policy(requested_policy_id):
+        return {
+            "_id": requested_policy_id,
+            "policy_id": requested_policy_id,
+            "doc_type": "Bill",
+            "title": "Saved policy",
+            "description": "",
+            "status": "",
+            "last_action_date": "",
+            "effective_date": "",
+            "enacted_date": "",
+            "jurisdiction": {
+                "level": "",
+                "state": "",
+                "county": "",
+                "municipality": "",
+            },
+            "identifiers": {
+                "official_num": "",
+                "bill_num": "",
+                "regulation_num": "",
+            },
+            "source": {
+                "source_name": "",
+                "source_type": "",
+                "source_url": "",
+            },
+        }
+
+    monkeypatch.setattr(
+        bookmark_routes.clerk_lib,
+        "get_user_bookmarks",
+        get_user_bookmarks,
+    )
+    monkeypatch.setattr(bookmark_routes, "get_policy", get_policy)
+
+    response = client.get("/bookmarks/policies")
+
+    assert response.status_code == 200
+    assert response.json()[0]["_id"] == policy_id
+    assert response.json()[0]["policy_id"] == policy_id
+    assert response.json()[0]["title"] == "Saved policy"
+
+
 def test_list_user_bookmarks_rejects_unauthenticated_request(client, monkeypatch):
     async def get_user_session(_):
         return None

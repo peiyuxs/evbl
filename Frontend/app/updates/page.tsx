@@ -244,10 +244,6 @@ export default function UpdatesPage() {
                 })}
             </ul>
 
-            <p className="mt-7 text-center text-xs text-gray-600">
-                Browser-saved admin updates.
-            </p>
-
             {pageCount > 0 && (
                 <div aria-label="Updates pagination" className="mt-6 flex items-center justify-center gap-2 text-sm" role="group">
                     <button
