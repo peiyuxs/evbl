@@ -459,6 +459,7 @@ export default function SearchPage() {
                                     <option value="3">Enrolled</option>
                                     <option value="4">Passed</option>
                                     <option value="5">Vetoed</option>
+                                    <option value="enacted">Enacted</option>
                                 </select>
                             </label>
                         </div>
