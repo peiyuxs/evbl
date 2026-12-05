@@ -110,7 +110,7 @@ export function LatestLegislation() {
     return (
         <section
             aria-labelledby="latest-legislation-title"
-            className="box-border w-full min-w-0 max-w-full px-4 py-16 sm:px-10"
+            className="box-border w-full min-w-0 max-w-full px-4 py-16 md:px-12"
         >
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
                 <h2
