@@ -4,6 +4,7 @@ export const legislativeStages: Record<string, string> = {
     "3": "Enrolled",
     "4": "Passed",
     "5": "Vetoed",
+    "enacted": "Enacted"
 };
 
 const legislativeStageAliases: Record<string, string[]> = {

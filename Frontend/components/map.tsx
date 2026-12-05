@@ -209,6 +209,8 @@ function formatCountyLabel(name: string) {
 function normalizePlaceKey(value: string) {
     return value
         .toLowerCase()
+        .trim()
+        .replace(/^(county|city|town|township|borough|village|municipality)\s+of\s+/g, "")
         .replace(/\b(county|city|town|township|borough|village|municipality)\b/g, "")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
