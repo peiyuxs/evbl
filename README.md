@@ -1,6 +1,6 @@
 # Electric Vehicle Battery Lifecycle (EVBL) Policy Index
 
-![EVBL Index Logo](Frontend/public/evbl_logo_large.png)
+![EVBL Index Logo](Frontend/public/evbl_logo_large.jpeg)
 
 [evbl.select](https://evbl.select)
 
