@@ -1486,6 +1486,22 @@ export function Map() {
         }
     }, [openPinKey]);
 
+    useEffect(() => {
+        if (!openPinKey || isMobile) {
+            return;
+        }
+
+        const closeOnOutsidePointerDown = (event: PointerEvent) => {
+            if (event.target instanceof Node && !popupRef.current?.contains(event.target)) {
+                setOpenPinKey(null);
+                popupOpenerRef.current = null;
+            }
+        };
+
+        document.addEventListener("pointerdown", closeOnOutsidePointerDown, true);
+        return () => document.removeEventListener("pointerdown", closeOnOutsidePointerDown, true);
+    }, [isMobile, openPinKey]);
+
     // Isolate background map and bottom sheet from screen readers & keyboard while mobile modal is open
     useEffect(() => {
         const active = isMobile && Boolean(openPin);
@@ -2289,14 +2305,19 @@ export function Map() {
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <label className="flex items-center gap-2 text-xs text-gray-700">
                     <span>Sort by</span>
-                    <select
-                        className={styles.select}
-                        onChange={(event) => setSortMode(event.target.value as SortMode)}
-                        value={sortMode}
-                    >
-                        <option value="count">Most policies</option>
-                        <option value="name">A–Z</option>
-                    </select>
+                    <span className="relative inline-flex">
+                        <select
+                            className={`${styles.select} appearance-none pr-8`}
+                            onChange={(event) => setSortMode(event.target.value as SortMode)}
+                            value={sortMode}
+                        >
+                            <option value="count">Most policies</option>
+                            <option value="name">A–Z</option>
+                        </select>
+                        <svg aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-darkest-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+                    </span>
                 </label>
                 {emptyNoun && (
                     <label className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-gray-700">
@@ -2520,7 +2541,7 @@ export function Map() {
                         ? "Select any shaded state to view its policy records."
                 : level === "counties"
                     ? hasLocalBoundaries
-                        ? `${stateName}: county fill shows database policies.`
+                        ? `${stateName}: county color shows existing county policies.`
                         : `${stateName}: showing live state policy records (county boundaries not yet mapped).`
                     : `${stateName} · ${formatCountyLabel(selectedCounty?.properties.name ?? "")}: county color shows the policy count. Select a town outline to zoom in, or a pin to read a policy summary.`}
         </>
@@ -2565,13 +2586,6 @@ export function Map() {
                     </ul>
                     <ul className="mt-2 flex flex-col gap-1.5">
                         <li className="flex items-center gap-2">
-                            <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 16 16">
-                                <path className="fill-none stroke-white" d="M2 12 L6 4 L11 9 L14 3" strokeWidth="3.5" />
-                                <path className="fill-none stroke-black" d="M2 12 L6 4 L11 9 L14 3" strokeWidth="1.2" />
-                            </svg>
-                            <span>Municipality outline (select to zoom)</span>
-                        </li>
-                        <li className="flex items-center gap-2">
                             <svg aria-hidden="true" className="h-5 w-4 shrink-0" viewBox="-7 -12 14 21">
                                 <path className="fill-darker-green stroke-darkest-green" d={legendPinPath} strokeWidth="1" />
                                 <circle className="fill-white" cx="0" cy="-5" r="1.7" />
@@ -2595,7 +2609,7 @@ export function Map() {
                         ))}
                     </ul>
                     <p className="mt-2">
-                        County fill and pin color/size show database policy counts.
+                        County color shows existing county policies and counts, while pin color/size show municipal policies and counts.
                     </p>
                 </>
             )}
@@ -3562,11 +3576,11 @@ export function Map() {
                                 aria-expanded={isHelpOpen}
                                 aria-label="Map controls help"
                                 title="Map controls help"
-                                className={`${styles.headerButton} rounded-xl shadow-sm`}
+                                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lightest-green bg-white p-0 text-darkest-green transition hover:border-logo-green hover:bg-lightest-green ${focusRing}`}
                                 onClick={() => setIsHelpOpen((open) => !open)}
                                 type="button"
                             >
-                                <svg aria-hidden="true" className="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                                <svg aria-hidden="true" className="size-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                     <circle cx="12" cy="12" r="9" />
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9.8 9a2.2 2.2 0 1 1 3.8 1.5c-.8.7-1.6 1-1.6 2.5M12 17h.01" />
                                 </svg>
@@ -3863,12 +3877,12 @@ export function Map() {
                             <button
                                 aria-controls="map-sidebar"
                                 aria-label="Hide side panel"
-                                className={`${styles.headerButton} hidden md:inline-flex`}
+                                className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lightest-green bg-white p-0 text-darkest-green transition hover:border-logo-green hover:bg-lightest-green md:inline-flex ${focusRing}`}
                                 onClick={() => setSidebarCollapsed(true)}
                                 title="Hide side panel"
                                 type="button"
                             >
-                                <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <svg aria-hidden="true" className="h-4 w-4 shrink-0 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                 </svg>
                             </button>
