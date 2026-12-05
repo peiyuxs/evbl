@@ -8,7 +8,7 @@ export function TeamMarquee() {
   const team = [
     { name: "Dr. Kevin Belfield", img: teamHeadshots.belfield, title: "Dean of the Jordan Hu College of Science and Liberal Arts at NJIT" },
     { name: "Dr. Zeyuan Qiu", img: teamHeadshots.qiuz, title: "Chair of the Department of Chemistry and Environmental Science at NJIT" },
-    { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager" },
+    { name: "Pei Liao", img: teamHeadshots.pei, title: "Project Manager", linkedin: "https://www.linkedin.com/in/caabygail" },
     { name: "Sophia Luinenburg", img: teamHeadshots.sophia, title: "Backend Lead Developer", linkedin: "https://www.linkedin.com/in/sophia-luinenburg-086a07446" },
     { name: "Patrick Pagdatoon", img: teamHeadshots.patrick, title: "Frontend Developer", linkedin: "https://www.linkedin.com/in/patrick-david-pagdatoon" },
     { name: "Jack Quizhpi", img: teamHeadshots.jack, title: "Backend Developer", linkedin: "https://www.linkedin.com/in/jack-quizhpi-039737264/" },
