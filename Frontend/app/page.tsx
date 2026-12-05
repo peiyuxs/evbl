@@ -19,21 +19,17 @@ export default function Home() {
           <h2 className="font-bold text-title">
             Our Objectives
           </h2>
-          <p className="max-w-3xl leading-relaxed">
+          <p className="leading-relaxed">
             As the hybrid and electric vehicle (HEV/EV) market grows,
             an increasing number of vehicle batteries are reaching
             end of life (EOL). In many municipalities, however,
             regulation and policy governing battery recycling and
             disposal remain minimal or nonexistent.
-          </p>
-          <p className="max-w-3xl leading-relaxed">
             The Electric Vehicle Battery Lifecycle Policy Index
             (EVBL Index) will address this gap as a national framework
             designed to track, classify, and analyze state and
             municipal policy responses to the growing lifecycle management
             challenges associated with EV batteries.
-          </p>
-          <p className="max-w-3xl leading-relaxed">
             The index will track how state legislatures,
             municipal governments, and zoning boards regulate EV battery
             lifecycles, especially EOL, and will provide the public

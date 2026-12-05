@@ -29,15 +29,16 @@ export default function AboutPage() {
                             the project and establish it as a national precedent for
                             end-of-life electric vehicle battery management.
                         </p>
-                        <h2 className="font-bold text-title">Capstone project deliverables</h2>
-                        <ul className="list-disc pl-10 space-y-1">
-                            <li>a frontend developed with the Next.js framework;</li>
-                            <li>two backend components and a MongoDB database;</li>
-                            <li>Python data-harvesting scripts for the LegiScan API;</li>
-                            <li>Figma wireframes for frontend modeling;</li>
-                            <li>LucidChart UML diagrams for overall modeling;</li>
-                            <li>quality assurance and user experience testing.</li>
-                        </ul>
+                        <p><span className="font-bold text-title">Capstone project deliverables:</span>
+                            <ul className="list-disc pl-10 space-y-1">
+                                <li>a frontend developed with the Next.js framework</li>
+                                <li>two backend components and a MongoDB database</li>
+                                <li>Python data-harvesting scripts for the LegiScan API</li>
+                                <li>Figma wireframes for frontend modeling</li>
+                                <li>LucidChart UML diagrams for overall modeling</li>
+                                <li>quality assurance and user experience testing</li>
+                            </ul>
+                        </p>
                     </div>
                     <div className="min-w-0 md:w-1/2">
                         <Image src="/openHousePhoto.png"
