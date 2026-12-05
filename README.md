@@ -1,6 +1,9 @@
 # Electric Vehicle Battery Lifecycle (EVBL) Policy Index
+
 ![EVBL Index Logo](Electric-Vehicle-Battery-Lifecycle-Policy-Index/Frontend/public/evbl_logo_large.png)
+
 [evbl.select](https://evbl.select)
+
 The EVBL Index tracks state and local policies about electric-vehicle (EV) battery manufacturing, use, reuse, recycling, and end-of-life management. The website combines an interactive map, searchable policy records, AI-assisted summaries, and project information.
 
 This README is the **starting point for the whole project**. It explains what each part does, which tools and accounts you need, how to set everything up from zero, how we work day to day, and how to fix common problems. Two more READMEs go deeper:
