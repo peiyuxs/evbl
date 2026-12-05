@@ -1,3 +1,7 @@
+// Demo data is commented out below; uncomment this file and its references in components/map.tsx to re-enable.
+export {};
+
+/*
 export type CountyDemoPolicy = {
     stateId: string;
     countyName: string;
@@ -188,3 +192,4 @@ export function getMunicipalityDemoPolicies(stateId: string, countyName: string,
             normalizePlaceName(policy.municipalityName) === normalizedMunicipalityName,
     );
 }
+*/
