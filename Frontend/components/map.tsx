@@ -703,11 +703,10 @@ function Tabs<T extends string>({
                     <button
                         aria-controls={`${idPrefix}-panel`}
                         aria-selected={selected}
-                        className={`min-h-11 flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition ${focusRing} ${
-                            selected
+                        className={`min-h-11 flex-1 rounded-md px-3 py-1.5 text-sm font-medium transition ${focusRing} ${selected
                                 ? "bg-white font-semibold text-darkest-green shadow-sm ring-2 ring-inset ring-darker-green"
                                 : "text-gray-700 hover:text-darkest-green"
-                        }`}
+                            }`}
                         id={`${idPrefix}-tab-${option.value}`}
                         key={option.value}
                         onClick={() => onChange(option.value)}
@@ -1149,7 +1148,7 @@ export function Map() {
             setIsMobileMapFullscreen(false);
             setIsFullscreenListOpen(false);
             if (document.fullscreenElement === document.documentElement) {
-                void document.exitFullscreen().catch(() => {});
+                void document.exitFullscreen().catch(() => { });
             }
         }
     }, [isMobile, isMobileMapFullscreen]);
@@ -1491,7 +1490,7 @@ export function Map() {
             return;
         }
 
-        const closeOnOutsidePointerDown = (event: PointerEvent) => {
+        const closeOnOutsidePointerDown = (event: globalThis.PointerEvent) => {
             if (event.target instanceof Node && !popupRef.current?.contains(event.target)) {
                 setOpenPinKey(null);
                 popupOpenerRef.current = null;
@@ -1553,7 +1552,7 @@ export function Map() {
             .find((feature) => feature.properties.id === activeArea.id);
     const outlinedPath = outlinedFeature
         ? (activeArea?.kind === "municipality" ? townPaths[outlinedFeature.properties.id] : undefined)
-            ?? getFeaturePath(outlinedFeature, project)
+        ?? getFeaturePath(outlinedFeature, project)
         : "";
 
     const mapAriaLabel = level === "states"
@@ -1570,8 +1569,8 @@ export function Map() {
         ? isPolicyCountUnavailable
             ? "State policy counts are temporarily unavailable."
             : statesWithPolicies.length === 0
-            ? "No state policy records are available yet."
-            : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policy records. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 policies and cannot be selected. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
+                ? "No state policy records are available yet."
+                : `${statesWithPolicies.length} ${statesWithPolicies.length === 1 ? "state has" : "states have"} policy records. Most policies: ${statesWithPolicies.slice(0, 3).map((state) => `${state.name} (${state.count})`).join(", ")}. All other states have 0 policies and cannot be selected. Map shading uses four groups: 0, 1 to 10, 11 to 25, and 26 or more policies. The side panel lists every state with its exact count.`
         : `${mapAriaLabel} The side panel lists the same places and policies as text.`;
 
     const keyboardInstructions = "Zoom with the + and − buttons or by holding Ctrl (⌘ on Mac) while scrolling. Pan by dragging, with the arrow buttons, or with the arrow keys while the map is focused. Use the Back button under the caption at the top left of the map to go up one level at a time. Inside a county, press Tab to move between municipality outlines and policy pins. Enter or Space on an outline zooms to that town (press it again to zoom back out); on a pin it opens a summary, and Escape closes it. The side panel lists the same places and policies.";
@@ -2538,7 +2537,7 @@ export function Map() {
     const captionText = (
         <>
             {level === "states"
-                        ? "Select any shaded state to view its policy records."
+                ? "Select any shaded state to view its policy records."
                 : level === "counties"
                     ? hasLocalBoundaries
                         ? `${stateName}: county color shows existing county policies.`
@@ -3513,11 +3512,10 @@ export function Map() {
         const mobileView = (
             <section
                 aria-label="Explore Policies by Place"
-                className={`${styles.mobileMapApp} ${
-                    isMobileMapFullscreen
+                className={`${styles.mobileMapApp} ${isMobileMapFullscreen
                         ? "map-fullscreen-layer fixed inset-0 map-mobile-full-height overscroll-none"
                         : "relative map-mobile-full-height"
-                }`}
+                    }`}
                 ref={mapAppRef}
             >
                 <div aria-atomic="true" aria-live="polite" className="sr-only">
@@ -3775,26 +3773,26 @@ export function Map() {
                                 </button>
                             </div>
                         ) : (
-                        <button
-                            aria-expanded={mobileSheetSnap !== "peek"}
-                            aria-label={`Resize panel (currently ${mobileSheetSnap === "full" ? "expanded" : mobileSheetSnap === "peek" ? "minimized" : "half screen"})`}
-                            className={`flex min-h-11 w-full shrink-0 flex-col items-center justify-center gap-1 pb-1.5 pt-2.5 touch-none ${focusRing}`}
-                            onClick={() => {
-                                if (suppressSheetClick.current) {
-                                    suppressSheetClick.current = false;
-                                    return;
-                                }
-                                cycleMobileSheetSnap();
-                            }}
-                            onPointerDown={handleSheetPointerDown}
-                            onPointerUp={handleSheetPointerUp}
-                            type="button"
-                        >
-                            <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-gray-400" />
-                            <span className="text-xs font-medium text-gray-700">
-                                {mobileSheetSnap === "full" ? "Tap or swipe down to show more map" : "Tap or swipe up to expand list"}
-                            </span>
-                        </button>
+                            <button
+                                aria-expanded={mobileSheetSnap !== "peek"}
+                                aria-label={`Resize panel (currently ${mobileSheetSnap === "full" ? "expanded" : mobileSheetSnap === "peek" ? "minimized" : "half screen"})`}
+                                className={`flex min-h-11 w-full shrink-0 flex-col items-center justify-center gap-1 pb-1.5 pt-2.5 touch-none ${focusRing}`}
+                                onClick={() => {
+                                    if (suppressSheetClick.current) {
+                                        suppressSheetClick.current = false;
+                                        return;
+                                    }
+                                    cycleMobileSheetSnap();
+                                }}
+                                onPointerDown={handleSheetPointerDown}
+                                onPointerUp={handleSheetPointerUp}
+                                type="button"
+                            >
+                                <span aria-hidden="true" className="h-1.5 w-10 rounded-full bg-gray-400" />
+                                <span className="text-xs font-medium text-gray-700">
+                                    {mobileSheetSnap === "full" ? "Tap or swipe down to show more map" : "Tap or swipe up to expand list"}
+                                </span>
+                            </button>
                         )}
 
                         <div className={styles.mobileSheetScroll} ref={mobileScrollRef}>
