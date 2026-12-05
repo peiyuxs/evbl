@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAdminUpdates, type AdminUpdate } from "@/lib/adminUpdates";
 import { useBookmarks } from "@/lib/useBookmarks";
 
+/* Sample demo updates commented out — uncomment below (and merge into allUpdates) to re-enable.
 const updates = [
     {
         id: "DEMO-001",
@@ -63,6 +64,8 @@ const updates = [
 
 const jurisdiction = "NJ";
 const sampleNotice = "Illustrative date and event · No official record linked";
+*/
+
 const resultsPerPage = 6;
 const sortOptions = ["New", "Oldest", "Most Read"] as const;
 const monthAndYear = new Intl.DateTimeFormat("en-US", {
@@ -84,11 +87,11 @@ export default function UpdatesPage() {
     const detailsDialog = useRef<HTMLDialogElement>(null);
     const adminUpdatesSnapshot = useAdminUpdates();
 
-    const allUpdates: Update[] = [...adminUpdatesSnapshot.updates, ...updates];
+    const allUpdates: Update[] = adminUpdatesSnapshot.updates; // Previously merged with demo updates: [...adminUpdatesSnapshot.updates, ...updates]
     const searchTerms = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matchingUpdates = allUpdates.filter((update) => {
         const searchableText = [
-            update.id, jurisdiction, update.title, update.event,
+            update.id, update.title, update.event,
             update.description, update.status, update.sourceType,
         ].join(" ").toLowerCase();
 
@@ -169,8 +172,10 @@ export default function UpdatesPage() {
 
             <p className="mb-3 text-sm" role="status">
                 {matchingUpdates.length
-                    ? `${matchingUpdates.length} updates. Page ${activePage} of ${pageCount}.`
-                    : "No matching updates found."}
+                    ? `${matchingUpdates.length} ${matchingUpdates.length === 1 ? "update" : "updates"}. Page ${activePage} of ${pageCount}.`
+                    : allUpdates.length === 0
+                        ? "No updates are available yet."
+                        : "No matching updates found."}
             </p>
             {adminUpdatesSnapshot.error && (
                 <p className="mb-3 text-sm text-red-700" role="alert">
@@ -192,7 +197,7 @@ export default function UpdatesPage() {
                             <article className="flex flex-col gap-4 rounded-lg border border-lightest-green bg-white p-4 sm:flex-row">
                                 <div className="shrink-0 rounded bg-lightest-green px-4 py-3 sm:w-1/4 sm:px-5 sm:py-4 md:px-7">
                                     <p className="text-xs font-bold text-darker-green">
-                                        {update.sourceType === "Admin-created update" ? "ADMIN UPDATE" : "SAMPLE LOG"}
+                                        {update.sourceType === "Admin-created update" ? "ADMIN UPDATE" : update.sourceType.toUpperCase()}
                                     </p>
                                     <time className="mt-2 block font-bold uppercase" dateTime={update.date}>
                                         <span className="block text-4xl sm:text-5xl">{update.date.slice(-2)}</span>
@@ -224,7 +229,7 @@ export default function UpdatesPage() {
                                         </button>
                                     </div>
                                     <p className="text-xs font-bold text-darker-green">
-                                        {update.id} · {jurisdiction} · {update.event}
+                                        {update.id} · {update.event}
                                     </p>
                                     <p className="mt-2 max-w-md text-sm text-gray-600">{update.description}</p>
                                     <button aria-label={`Read ${update.title}`} className="button-dark mt-3 text-sm max-md:min-h-11" onClick={() => readUpdate(update)} type="button">
@@ -232,7 +237,6 @@ export default function UpdatesPage() {
                                     </button>
                                     <p className="mt-2 text-sm font-bold">{update.status}</p>
                                     <p className="mt-2 text-xs text-gray-600">Source type: {update.sourceType}</p>
-                                    <p className="mt-1 text-xs text-gray-600">{sampleNotice}</p>
                                 </div>
                             </article>
                         </li>
@@ -241,7 +245,7 @@ export default function UpdatesPage() {
             </ul>
 
             <p className="mt-7 text-center text-xs text-gray-600">
-                Sample records and browser-saved admin updates for this prototype.
+                Browser-saved admin updates.
             </p>
 
             {pageCount > 0 && (
@@ -273,12 +277,11 @@ export default function UpdatesPage() {
                 {selectedUpdate && (
                     <div className="mt-3 space-y-2 text-sm">
                         <p className="font-semibold text-darker-green">
-                            {selectedUpdate.id} · {jurisdiction} · {selectedUpdate.event}
+                            {selectedUpdate.id} · {selectedUpdate.event}
                         </p>
                         <p>{selectedUpdate.description}</p>
                         <p className="font-semibold">{selectedUpdate.status}</p>
                         <p>Source type: {selectedUpdate.sourceType}</p>
-                        <p className="text-gray-600">{sampleNotice}</p>
                     </div>
                 )}
                 <form className="mt-4" method="dialog">
