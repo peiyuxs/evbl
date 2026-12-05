@@ -332,9 +332,9 @@ export function AdminDashboard() {
 
       const generatedCount =
         typeof responseBody === "object" &&
-        responseBody !== null &&
-        "policies_generated" in responseBody &&
-        typeof responseBody.policies_generated === "number"
+          responseBody !== null &&
+          "policies_generated" in responseBody &&
+          typeof responseBody.policies_generated === "number"
           ? responseBody.policies_generated
           : null;
 
@@ -342,9 +342,9 @@ export function AdminDashboard() {
         generatedCount !== null
           ? `Fetched ${generatedCount} ${generatedCount === 1 ? "policy" : "policies"} from LegiScan.`
           : extractApiErrorMessage(
-              responseBody,
-              "The backend completed the policy request.",
-            ),
+            responseBody,
+            "The backend completed the policy request.",
+          ),
       );
 
       if (generatedCount === null || generatedCount > 0) {
@@ -376,15 +376,15 @@ export function AdminDashboard() {
     try {
       const response = nextApproved
         ? await fetch(
-            `/api/admin/policies/${encodeURIComponent(objectId)}/approve`,
-            { method: "POST", cache: "no-store" },
-          )
+          `/api/admin/policies/${encodeURIComponent(objectId)}/approve`,
+          { method: "POST", cache: "no-store" },
+        )
         : await fetch(`/api/admin/policies/${encodeURIComponent(objectId)}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ approved: false }),
-            cache: "no-store",
-          });
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ approved: false }),
+          cache: "no-store",
+        });
       const payload = await readApiPayload(response);
 
       if (!response.ok) {
@@ -400,10 +400,10 @@ export function AdminDashboard() {
         currentPolicies.map((currentPolicy) =>
           currentPolicy.id === policy.id
             ? {
-                ...currentPolicy,
-                approved: nextApproved,
-                reviewStatus: nextApproved ? "Approved" : "Pending",
-              }
+              ...currentPolicy,
+              approved: nextApproved,
+              reviewStatus: nextApproved ? "Approved" : "Pending",
+            }
             : currentPolicy,
         ),
       );
@@ -579,10 +579,10 @@ export function AdminDashboard() {
     });
 
   return (
-    <div className="admin-page-content bg-background px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="admin-page-content bg-background p-4 py-12 md:p-12">
+      <div>
         <header className="mb-8">
-          <h1 className="text-title font-semibold">Admin Dashboard</h1>
+          <h1 className="font-bold text-title">Admin Dashboard</h1>
           <p className="mt-3 max-w-2xl text-gray-600">
             Manage site data and review usage statistics.
           </p>
@@ -616,11 +616,10 @@ export function AdminDashboard() {
                             type="button"
                             aria-current={isActive ? "page" : undefined}
                             onClick={() => setActiveSection(item)}
-                            className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium max-md:min-h-11 max-md:w-auto ${
-                              isActive
+                            className={`w-full rounded-lg px-3 py-2 text-left text-sm font-medium max-md:min-h-11 max-md:w-auto ${isActive
                                 ? "bg-lightest-green text-darkest-green"
                                 : "bg-transparent text-gray-700 hover:bg-gray-50"
-                            }`}
+                              }`}
                           >
                             {item}
                           </button>
@@ -854,11 +853,10 @@ export function AdminDashboard() {
                           policy={policy}
                           titleBadge={
                             <span
-                              className={`rounded-full px-3 py-1 text-xs font-medium ${
-                                policy.reviewStatus === "Approved"
+                              className={`rounded-full px-3 py-1 text-xs font-medium ${policy.reviewStatus === "Approved"
                                   ? "bg-lightest-green text-darkest-green"
                                   : "bg-amber-50 text-amber-800"
-                              }`}
+                                }`}
                             >
                               {policy.reviewStatus}
                             </span>
@@ -1112,9 +1110,9 @@ export function AdminDashboard() {
                                   setEditingUpdate((current) =>
                                     current
                                       ? {
-                                          ...current,
-                                          description: event.target.value,
-                                        }
+                                        ...current,
+                                        description: event.target.value,
+                                      }
                                       : current,
                                   )
                                 }
@@ -1133,9 +1131,9 @@ export function AdminDashboard() {
                                   setEditingUpdate((current) =>
                                     current
                                       ? {
-                                          ...current,
-                                          sourceType: event.target.value,
-                                        }
+                                        ...current,
+                                        sourceType: event.target.value,
+                                      }
                                       : current,
                                   )
                                 }

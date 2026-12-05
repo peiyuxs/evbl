@@ -56,7 +56,7 @@ export default function PrivacyPage() {
             <p>
                 You can sign out, remove saved policy bookmarks in the site, clear this site&apos;s local browser storage, or
                 revoke Google&apos;s access from your Google Account permissions. For account deletion or other privacy
-                requests, contact NJIT using the link below.
+                requests, use the link below.
             </p>
             <a
                 className="inline-block font-semibold text-title underline"
@@ -69,7 +69,13 @@ export default function PrivacyPage() {
 
             <h2 className="text-2xl font-semibold text-title">Contact Us</h2>
             <p>
-                For privacy questions or requests, use the <a className="font-semibold text-title underline" href="https://www.njit.edu/contact/" rel="noopener noreferrer" target="_blank">NJIT contact page</a>.
+                For privacy questions or requests, email
+                <a
+                className="inline-block font-semibold text-title underline"
+                href="mailto:cal79@njit.edu?subject=Accessibility%20feedback"
+            >
+                cal79@njit.edu
+            </a>.
             </p>
         </section>
     );
