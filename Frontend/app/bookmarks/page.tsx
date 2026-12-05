@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { SignInButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
-import { PolicyCard, type PolicyCardData } from "@/components/policyCard";
+import { BookmarksList } from "./BookmarksList";
+import type { PolicyCardData } from "@/components/policyCard";
+import { getDatabaseApiUrl } from "@/lib/databaseApi";
+
+export const instant = false;
 
 export const metadata: Metadata = {
     title: "Bookmarks | Electric Vehicle Battery Lifecycle Index",
@@ -14,7 +18,7 @@ async function removeBookmark(policyId: string) {
     const { getToken } = await auth();
     const token = await getToken();
 
-    await fetch(`${process.env.DATABASE_API_URL}/bookmarks/${policyId}`, {
+    await fetch(getDatabaseApiUrl(`/bookmarks/${policyId}`), {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
     });
@@ -26,7 +30,7 @@ async function loadBookmarks(): Promise<PolicyCardData[] | null> {
     try {
         const { getToken } = await auth();
         const token = await getToken();
-        const response = await fetch(`${process.env.DATABASE_API_URL}/bookmarks/policies`, {
+        const response = await fetch(getDatabaseApiUrl("/bookmarks/policies"), {
             cache: "no-store",
             headers: { Authorization: `Bearer ${token}` },
         });
@@ -46,7 +50,7 @@ export default async function BookmarksPage() {
     const policies = userId ? await loadBookmarks() : [];
 
     return (
-        <section className="mx-auto max-w-3xl space-y-4 px-4 py-12">
+        <section className="flex flex-col gap-4 p-4 py-12 md:p-12">
             <h1 className="font-bold text-title">Bookmarks</h1>
 
             {!userId ? (
@@ -69,22 +73,7 @@ export default async function BookmarksPage() {
                     to save it here.
                 </p>
             ) : (
-                <>
-                    <p className="text-sm">
-                        {policies.length} bookmarked {policies.length === 1 ? "policy" : "policies"}
-                    </p>
-                    <ul className="space-y-4">
-                        {policies.map((policy) => (
-                            <li key={policy.policy_id ?? policy.title}>
-                                <PolicyCard
-                                    isBookmarked
-                                    onBookmark={policy.policy_id ? removeBookmark.bind(null, policy.policy_id) : undefined}
-                                    policy={policy}
-                                />
-                            </li>
-                        ))}
-                    </ul>
-                </>
+                <BookmarksList policies={policies} removeBookmark={removeBookmark} />
             )}
         </section>
     );

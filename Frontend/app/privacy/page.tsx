@@ -2,48 +2,61 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Privacy Policy | Electric Vehicle Battery Lifecycle Index",
+    description: "Learn how the EVBL Policy Index handles sign-in, bookmarks, cookies, and information submitted through the site.",
 };
 
 export default function PrivacyPage() {
     return (
-        <section className="mx-auto max-w-3xl space-y-4 px-4 py-12">
-            <h1 className="font-bold text-title">Privacy Policy</h1>
-            <p className="text-sm text-gray-600">Last updated: December 2026</p>
+        <section aria-labelledby="privacy-heading" className="mx-auto max-w-3xl space-y-4 px-4 py-12">
+            <h1 className="font-bold text-title" id="privacy-heading">Privacy Policy</h1>
+            <p className="text-sm text-gray-600">Draft for review by NJIT counsel. Last updated: December 4, 2026.</p>
 
             <p>
-                Electric Vehicle Battery Lifecycle Index (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates this website.
-                This policy explains how we handle information when you choose to sign in using your Google account.
+                The Electric Vehicle Battery Lifecycle Policy Index is a project of the New Jersey Institute of Technology
+                (NJIT). This draft describes information handled by the site and its service providers. NJIT should review
+                and confirm these practices before this policy is treated as final.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">Information We Collect via Google Sign-In</h2>
+            <h2 className="text-2xl font-semibold text-title">Sign-in and account information</h2>
             <p>
-                When you sign in with Google, we receive basic profile information from your Google account.
-                This typically includes your name, email address, and profile picture. We only access the specific
-                data you approve on the Google consent screen (scopes: <code>openid</code>, <code>email</code>, and <code>profile</code>).
+                Sign-in is provided by Clerk. Clerk processes account identifiers, authentication information, and session
+                data needed to create and maintain your account. If you choose Google sign-in, Google may provide the profile
+                information you authorize, such as your name, email address, and profile picture. The site does not receive
+                your Google password. See the <a className="font-semibold text-title underline" href="https://clerk.com/legal/privacy" rel="noopener noreferrer" target="_blank">Clerk Privacy Policy</a> and
+                the <a className="font-semibold text-title underline" href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">Google Privacy Policy</a> for their practices.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">How We Use Google User Data</h2>
+            <h2 className="text-2xl font-semibold text-title">Cookies and session data</h2>
             <p>
-                We use the information obtained through Google Sign-In <strong>exclusively for account creation and authentication</strong>.
-                We do not access, use, or share any other data from your Google account for advertising, analytics, or any other purpose.
+                Clerk uses cookies and similar browser storage to keep you signed in, maintain session security, and support
+                authentication. Blocking or clearing these items may sign you out or prevent sign-in features from working.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">Data Sharing</h2>
+            <h2 className="text-2xl font-semibold text-title">Bookmarks and saved updates</h2>
             <p>
-                We do not sell, trade, or otherwise transfer your Google user data to outside parties.
-                This does not include trusted third parties (such as Clerk, our authentication provider) who assist us in
-                operating our website, so long as those parties agree to keep this information confidential.
+                Policy bookmarks are associated with your signed-in account and stored through the site&apos;s backend so they
+                can be retrieved when you return. You can remove a policy bookmark in the site. Bookmarks on illustrative
+                sample updates are held in memory for the current browser session and are not saved to your account.
+            </p>
+            <p>
+                Admin-created update entries are stored in this browser&apos;s local storage. They remain on this device and
+                browser unless cleared, and may be removed by clearing the site&apos;s browser storage. Do not enter sensitive
+                personal information in these entries.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">Data Security</h2>
+            <h2 className="text-2xl font-semibold text-title">Searches and policy records</h2>
             <p>
-                We implement reasonable security measures to protect your personal information.
-                Authentication data is transmitted securely via OAuth 2.0.
+                Search terms and selected filters are sent to the site&apos;s backend to find matching policy records. The site
+                also requests account information from Clerk when you use authenticated features. The backend serves policy
+                records and account bookmarks. Hosting, authentication, and database providers may process information to
+                operate these services. NJIT should confirm applicable logging and retention periods before publication.
             </p>
 
-            <h2 className="text-2xl font-semibold text-title">Your Rights</h2>
+            <h2 className="text-2xl font-semibold text-title">Your choices</h2>
             <p>
-                You can revoke our access to your Google account at any time through your Google Account permissions page.
+                You can sign out, remove saved policy bookmarks in the site, clear this site&apos;s local browser storage, or
+                revoke Google&apos;s access from your Google Account permissions. For account deletion or other privacy
+                requests, contact NJIT using the link below.
             </p>
             <a
                 className="inline-block font-semibold text-title underline"
@@ -56,11 +69,7 @@ export default function PrivacyPage() {
 
             <h2 className="text-2xl font-semibold text-title">Contact Us</h2>
             <p>
-                If you have questions about this privacy policy, please contact us at{" "}
-                <a className="font-semibold text-title underline" href="mailto:your-email@your-domain.com">
-                    your-email@your-domain.com
-                </a>
-                .
+                For privacy questions or requests, use the <a className="font-semibold text-title underline" href="https://www.njit.edu/contact/" rel="noopener noreferrer" target="_blank">NJIT contact page</a>.
             </p>
         </section>
     );

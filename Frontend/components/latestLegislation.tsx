@@ -110,11 +110,11 @@ export function LatestLegislation() {
     return (
         <section
             aria-labelledby="latest-legislation-title"
-            className="box-border w-full min-w-0 max-w-full px-4 py-16 md:px-12"
+            className="box-border w-full min-w-0 max-w-full px-4 py-16 text-center md:px-12"
         >
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+            <div className="flex w-full flex-col gap-6">
                 <h2
-                    className="text-left font-bold text-title"
+                    className="font-bold text-title"
                     id="latest-legislation-title"
                 >
                     Latest Legislation
@@ -178,6 +178,7 @@ export function LatestLegislation() {
                                                 key={policy.policy_id ?? policy._id ?? policy.title}
                                             >
                                                 <PolicyCard
+                                                    centerText
                                                     headingLevel="h3"
                                                     isBookmarked={policyId ? bookmarkedIds.includes(policyId) : undefined}
                                                     onBookmark={policyId ? () => void toggleBookmark(policyId) : undefined}

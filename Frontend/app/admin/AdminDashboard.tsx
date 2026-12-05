@@ -579,7 +579,7 @@ export function AdminDashboard() {
     });
 
   return (
-    <div className="min-h-[calc(100vh-12rem)] bg-background px-4 py-8 sm:px-6 lg:px-8">
+    <div className="admin-page-content bg-background px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8">
           <h1 className="text-title font-semibold">Admin Dashboard</h1>
@@ -588,7 +588,7 @@ export function AdminDashboard() {
           </p>
         </header>
 
-        <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="admin-page-columns grid gap-6">
           <aside
             aria-label="Admin sections"
             className="h-fit rounded-xl border border-lightest-green bg-white p-4 shadow-sm"
@@ -668,7 +668,7 @@ export function AdminDashboard() {
                 </div>
                 <form
                   aria-label="Search LegiScan policies"
-                  className="grid gap-3 rounded-xl border border-lightest-green bg-gray-50 p-4 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-end"
+                  className="admin-form-columns grid gap-3 rounded-xl border border-lightest-green bg-gray-50 p-4 sm:items-end"
                   onSubmit={submitLegiScanQuery}
                 >
                   <label>

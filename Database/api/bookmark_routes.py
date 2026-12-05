@@ -1,3 +1,5 @@
+from typing import Any
+
 import httpx
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -63,12 +65,12 @@ async def remove_bookmark(policy_id: str, request: Request) -> None:
     await clerk_lib.remove_user_bookmark(user_id, policy_id)
 
 @bookmark_router.get("/bookmarks/policies")
-async def list_user_bookmarks_full(request: Request) -> list[database_models.Policy]:
+async def list_user_bookmarks_full(request: Request) -> list[dict[str, Any]]:
     user_id = await _get_authenticated_user_id(request)
     bookmarks = await clerk_lib.get_user_bookmarks(user_id)
     policies = []
     for bookmark in bookmarks:
-        policies.append(get_policy(bookmark))
+        policies.append(await get_policy(bookmark))
     return policies
 
 @bookmark_router.get("/bookmarks/summaries")

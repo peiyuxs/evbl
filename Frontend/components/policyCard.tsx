@@ -43,6 +43,7 @@ type PolicyCardProps = {
     footerActions?: ReactNode;
     titleBadge?: ReactNode;
     headingLevel?: "h2" | "h3";
+    centerText?: boolean;
 };
 
 function getThumbnailTitleLines(title: string) {
@@ -94,7 +95,7 @@ function getStatusLabel(status?: string | number) {
     return /^\d+$/.test(statusValue) ? "" : statusValue;
 }
 
-export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails, footerActions, titleBadge, headingLevel: Heading = "h2" }: PolicyCardProps) {
+export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmark, onDetails, footerActions, titleBadge, headingLevel: Heading = "h2", centerText = false }: PolicyCardProps) {
     const [localBookmark, setLocalBookmark] = useState(false);
     const isBookmarked = controlledBookmark ?? localBookmark;
     const jurisdiction = policy.jurisdiction;
@@ -116,7 +117,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
     const thumbnailTitleLines = getThumbnailTitleLines(displayTitle);
 
     return (
-        <article className="relative flex h-full min-w-0 flex-col gap-4 rounded-xl border border-lightest-green bg-white p-4 text-left shadow-sm sm:flex-row sm:gap-5 sm:p-5">
+        <article className={`relative flex h-full min-w-0 flex-col gap-4 rounded-xl border border-lightest-green bg-white p-4 shadow-sm sm:flex-row sm:gap-5 sm:p-5 ${centerText ? "text-center" : "text-left"}`}>
             <div className="relative flex h-36 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg bg-lightest-green text-darker-green sm:h-auto sm:min-h-48 sm:w-36">
                 {isPdf && pdfSource ? (
                     <iframe
@@ -157,9 +158,9 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                 )}
             </div>
 
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-3 sm:pr-9">
+            <div className={`flex min-w-0 flex-1 flex-col gap-3 sm:pr-9 ${centerText ? "items-center" : "items-start"}`}>
                 <div className="flex w-full min-w-0 flex-wrap items-start gap-2">
-                    <Heading className="min-w-0 flex-1 break-words text-left text-xl font-bold text-title sm:text-2xl">
+                    <Heading className={`min-w-0 flex-1 break-words text-xl font-bold text-title sm:text-2xl ${centerText ? "text-center" : "text-left"}`}>
                         {displayTitle}
                     </Heading>
                 </div>
@@ -167,12 +168,12 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                 {titleBadge && <div>{titleBadge}</div>}
 
                 {policy.description && (
-                    <p className="line-clamp-3 text-left text-sm leading-relaxed text-gray-700 sm:text-base">
+                    <p className={`line-clamp-3 text-sm leading-relaxed text-gray-700 sm:text-base ${centerText ? "text-center" : "text-left"}`}>
                         {policy.description}
                     </p>
                 )}
 
-                <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-600 sm:text-sm">
+                <div className={`flex flex-wrap gap-x-4 gap-y-2 text-xs text-gray-600 sm:text-sm ${centerText ? "justify-center" : ""}`}>
                     {statusLabel && (
                         <span className="rounded-full border border-lightest-green bg-lightest-green px-3 py-1 font-medium text-darkest-green">
                             Legislative stage: {statusLabel}
@@ -183,7 +184,7 @@ export function PolicyCard({ policy, isBookmarked: controlledBookmark, onBookmar
                     {policy.last_action_date && <span>Last action: {policy.last_action_date}</span>}
                 </div>
 
-                <div className="mt-auto flex w-full flex-wrap gap-2 sm:w-auto">
+                <div className={`mt-auto flex w-full flex-wrap gap-2 sm:w-auto ${centerText ? "justify-center" : ""}`}>
                     {sourceUrl ? (
                         <a
                             aria-label={`Read ${displayTitle} (opens in a new tab)`}

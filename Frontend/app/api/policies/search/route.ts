@@ -35,7 +35,15 @@ export async function POST(request: Request) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(searchCriteria),
             cache: "no-store",
+            signal: AbortSignal.timeout(15_000),
         });
+
+        if (upstreamResponse.status >= 500) {
+            return Response.json(
+                { detail: "Policy records are temporarily unavailable. Please try again later." },
+                { status: upstreamResponse.status, headers: { "Cache-Control": "no-store" } },
+            );
+        }
 
         return new Response(upstreamResponse.body, {
             status: upstreamResponse.status,
@@ -48,7 +56,7 @@ export async function POST(request: Request) {
     } catch (error) {
         console.error("Could not reach the policy search API:", error);
         return Response.json(
-            { detail: "The policy search API could not be reached." },
+            { detail: "Policy records are temporarily unavailable. Please try again later." },
             { status: 502, headers: { "Cache-Control": "no-store" } },
         );
     }

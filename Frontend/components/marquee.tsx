@@ -23,7 +23,7 @@ export function Marquee({
     title: string;
 }) {
     const trackId = useId();
-    const [paused, setPaused] = useState(true);
+    const [paused, setPaused] = useState(false);
     const [hoverPaused, setHoverPaused] = useState(false);
     const [marqueeReady, setMarqueeReady] = useState(false);
     const prefersReducedMotion = useSyncExternalStore(
@@ -36,11 +36,11 @@ export function Marquee({
 
     return (
         <div className="w-full min-w-0">
-            <div className="mb-4 flex w-full flex-wrap items-center justify-between gap-4">
-                <h2 className="font-bold text-left text-title">{title}</h2>
+            <div className="mb-4 flex w-full flex-wrap items-center justify-center gap-4 text-center">
+                <h2 className="w-full text-center font-bold text-title">{title}</h2>
                 <button
                     aria-controls={trackId}
-                    className="button-light ml-auto hidden min-h-10 shrink-0 motion-safe:block"
+                    className="button-light hidden min-h-10 shrink-0 text-center motion-safe:block"
                     onClick={() => setPaused((value) => !value)}
                     type="button"
                 >
