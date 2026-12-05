@@ -21,7 +21,8 @@ import {
 } from "@/lib/legalMap";
 import { getPolicySourceUrl } from "@/lib/policySource";
 import { getPolicyDisplayTitle } from "@/lib/policyTitle";
-import { getCountyDemoPolicies, getMunicipalityDemoPolicies } from "@/lib/legalMapDemoData";
+// Demo map data is commented out in @/lib/legalMapDemoData:
+// import { getCountyDemoPolicies, getMunicipalityDemoPolicies } from "@/lib/legalMapDemoData";
 
 // States that currently have county/municipality GeoJSON boundary files in /public/legal-map/
 const statesWithLocalBoundaries = new Set(["NJ", "CA"]);
@@ -174,15 +175,11 @@ type MunicipalityTab = "municipalities" | "policies";
 type MobileSheetSnap = "peek" | "half" | "full";
 type MapProjection = ReturnType<typeof createMapProjection>;
 
-/** Shape of the fictional demo samples from legalMapDemoData. */
-type DemoPolicyLike = { title: string; description?: string };
-
 /** One policy shown in the "Municipal Policies" list. Policies with a municipality also become map pins. */
 type PolicyEntry = {
     key: string;
     title: string;
     summary: string;
-    isDemo: boolean;
     placeName: string;
     place: MapFeature | null;
     countyName: string;
@@ -434,7 +431,6 @@ function buildRealEntry(policy: MapPolicy, place: MapFeature | null, placeName: 
         key: `db-${place?.properties.id ?? "county"}-${getPolicyKey(policy)}`,
         title: getPolicyDisplayTitle(policy) || "Untitled policy",
         summary: policy.description?.trim() ?? "",
-        isDemo: false,
         placeName,
         place,
         countyName,
@@ -443,23 +439,6 @@ function buildRealEntry(policy: MapPolicy, place: MapFeature | null, placeName: 
         billNumber: policy.identifiers?.bill_num || policy.identifiers?.official_num || "",
         sourceName: policy.source?.source_name ?? "",
         pageUrl: getPolicyPageHref(policy),
-    };
-}
-
-function buildDemoEntry(policy: DemoPolicyLike, index: number, place: MapFeature | null, placeName: string, countyName: string): PolicyEntry {
-    return {
-        key: `demo-${place?.properties.id ?? "county"}-${index}-${policy.title}`,
-        title: policy.title,
-        summary: policy.description?.trim() ?? "",
-        isDemo: true,
-        placeName,
-        place,
-        countyName,
-        date: "",
-        status: "",
-        billNumber: "",
-        sourceName: "",
-        pageUrl: null,
     };
 }
 
@@ -772,7 +751,6 @@ function NewTabIcon() {
 function PlaceCard({
     name,
     count,
-    demoCount = 0,
     hint,
     isSelected,
     isHighlighted,
@@ -783,7 +761,6 @@ function PlaceCard({
 }: {
     name: string;
     count: number;
-    demoCount?: number;
     hint?: string;
     isSelected?: boolean;
     isHighlighted?: boolean;
@@ -828,11 +805,9 @@ function PlaceCard({
                         </svg>
                     ) : count}
                 </span>
-                {demoCount > 0 && <span className="text-xs text-gray-700">+{demoCount} demo</span>}
             </span>
             <span className="sr-only">
                 {count} {unit}
-                {demoCount > 0 ? `, plus ${demoCount} fictional demo sample${demoCount === 1 ? "" : "s"}` : ""}
             </span>
         </button>
     );
@@ -871,14 +846,9 @@ function MunicipalPolicyCard({
 }) {
     const actionClass = `inline-flex min-h-11 items-center rounded-md border border-darker-green bg-white px-3 py-1.5 text-xs font-semibold text-darker-green transition hover:bg-lightest-green ${focusRing}`;
     return (
-        <li className={`flex flex-col gap-2 rounded-lg border px-4 py-3 ${entry.isDemo ? "border-amber-700 bg-amber-50" : "border-lightest-green bg-background"}`}>
+        <li className="flex flex-col gap-2 rounded-lg border border-lightest-green bg-background px-4 py-3">
             <div className="flex min-w-0 flex-col gap-1">
-                {entry.isDemo && (
-                    <span className="w-fit rounded border border-amber-700 bg-white px-1.5 py-0.5 text-xs font-semibold text-amber-950">
-                        Demo sample — fictional
-                    </span>
-                )}
-                <span className={`font-semibold ${entry.isDemo ? "text-amber-950" : "text-darkest-green"}`}>
+                <span className="font-semibold text-darkest-green">
                     <Highlight terms={terms} text={entry.title} />
                 </span>
                 <span className="text-sm text-gray-700">
@@ -964,7 +934,6 @@ export function Map() {
     const [scope, setScope] = useState<StateScope>("states");
     const [sortMode, setSortMode] = useState<SortMode>("count");
     const [showEmpty, setShowEmpty] = useState(false);
-    const [showDemo, setShowDemo] = useState(true);
     const [policyVisibleCount, setPolicyVisibleCount] = useState(policyPageSize);
     const [federalVisibleCount, setFederalVisibleCount] = useState(policyPageSize);
 
@@ -1258,23 +1227,6 @@ export function Map() {
         );
     }, [municipalities, counties, localPoliciesByMunicipality]);
 
-    const municipalityDemoPolicies = useMemo(
-        () => Object.fromEntries(
-            municipalities.map((place) => {
-                const countyName = counties.find(
-                    (county) => county.properties.id === place.properties.county_id,
-                )?.properties.name ?? "";
-                return [
-                    place.properties.id,
-                    showDemo
-                        ? getMunicipalityDemoPolicies(selectedStateId ?? "", countyName, place.properties.name)
-                        : [],
-                ] as const;
-            }),
-        ),
-        [municipalities, counties, selectedStateId, showDemo],
-    );
-
     const countyPolicyCounts = useMemo(() => {
         return Object.fromEntries(
             counties.map((county) => {
@@ -1300,50 +1252,19 @@ export function Map() {
         );
     }, [counties, municipalities, localPoliciesByCounty, localPoliciesByMunicipality]);
 
-    const demoPoliciesByCounty = useMemo(
-        () => Object.fromEntries(
-            counties.map((county) => [
-                county.properties.id,
-                showDemo ? getCountyDemoPolicies(selectedStateId ?? "", county.properties.name) : [],
-            ]),
-        ),
-        [counties, selectedStateId, showDemo],
-    );
-
-    // Combined totals (database + demo when enabled) used for sorting and hiding empty rows
-    const countyTotals = useMemo(
-        () => Object.fromEntries(
-            counties.map((county) => [
-                county.properties.id,
-                (countyPolicyCounts[county.properties.id] ?? 0) + (demoPoliciesByCounty[county.properties.id]?.length ?? 0),
-            ]),
-        ),
-        [counties, countyPolicyCounts, demoPoliciesByCounty],
-    );
-
-    const municipalityTotals = useMemo(
-        () => Object.fromEntries(
-            municipalities.map((place) => [
-                place.properties.id,
-                (municipalityPolicyCounts[place.properties.id] ?? 0) + (municipalityDemoPolicies[place.properties.id]?.length ?? 0),
-            ]),
-        ),
-        [municipalities, municipalityPolicyCounts, municipalityDemoPolicies],
-    );
-
     const countySearchActive = countySearch.trim().length > 0;
     const filteredCounties = useMemo(() => {
         const search = countySearch.trim().toLowerCase();
         const matching = counties.filter((county) =>
             county.properties.name.toLowerCase().includes(search)
-            && (Boolean(search) || showEmpty || (countyTotals[county.properties.id] ?? 0) > 0),
+            && (Boolean(search) || showEmpty || (countyPolicyCounts[county.properties.id] ?? 0) > 0),
         );
-        return sortPlaces(matching, (county) => countyTotals[county.properties.id] ?? 0, sortMode);
-    }, [counties, countySearch, showEmpty, countyTotals, sortMode]);
+        return sortPlaces(matching, (county) => countyPolicyCounts[county.properties.id] ?? 0, sortMode);
+    }, [counties, countySearch, showEmpty, countyPolicyCounts, sortMode]);
 
     const hiddenEmptyCounties = countySearchActive || showEmpty
         ? 0
-        : counties.filter((county) => (countyTotals[county.properties.id] ?? 0) === 0).length;
+        : counties.filter((county) => (countyPolicyCounts[county.properties.id] ?? 0) === 0).length;
 
     const policySearchTerms = useMemo(
         () => debouncedPolicySearch.trim().toLowerCase().split(/\s+/).filter(Boolean),
@@ -1382,14 +1303,14 @@ export function Map() {
         const search = municipalitySearch.trim().toLowerCase();
         const matching = allCountyMunicipalities.filter((place) =>
             place.properties.name.toLowerCase().includes(search)
-            && (Boolean(search) || showEmpty || (municipalityTotals[place.properties.id] ?? 0) > 0),
+            && (Boolean(search) || showEmpty || (municipalityPolicyCounts[place.properties.id] ?? 0) > 0),
         );
-        return sortPlaces(matching, (place) => municipalityTotals[place.properties.id] ?? 0, sortMode);
-    }, [allCountyMunicipalities, municipalitySearch, showEmpty, municipalityTotals, sortMode]);
+        return sortPlaces(matching, (place) => municipalityPolicyCounts[place.properties.id] ?? 0, sortMode);
+    }, [allCountyMunicipalities, municipalitySearch, showEmpty, municipalityPolicyCounts, sortMode]);
 
     const hiddenEmptyMunicipalities = municipalitySearchActive || showEmpty
         ? 0
-        : allCountyMunicipalities.filter((place) => (municipalityTotals[place.properties.id] ?? 0) === 0).length;
+        : allCountyMunicipalities.filter((place) => (municipalityPolicyCounts[place.properties.id] ?? 0) === 0).length;
 
     const pinSearchHref = useMemo(() => {
         if (!selectedMunicipality) {
@@ -1435,10 +1356,9 @@ export function Map() {
             return [];
         }
         return municipalities.filter((place) =>
-            (municipalityPolicyCounts[place.properties.id] ?? 0) > 0 ||
-            (municipalityDemoPolicies[place.properties.id]?.length ?? 0) > 0,
+            (municipalityPolicyCounts[place.properties.id] ?? 0) > 0,
         );
-    }, [level, municipalities, municipalityPolicyCounts, municipalityDemoPolicies]);
+    }, [level, municipalities, municipalityPolicyCounts]);
 
     /** Every policy in the open county. Ones tied to a municipality get a map pin; the rest are list-only. */
     const countyPolicyEntries = useMemo(() => {
@@ -1463,10 +1383,6 @@ export function Map() {
                 placedKeys.add(key);
                 entries.push(buildRealEntry(policy, place, place.properties.name, countyName));
             }
-            const demos = (municipalityDemoPolicies[place.properties.id] ?? []) as DemoPolicyLike[];
-            demos.forEach((demo, index) => {
-                entries.push(buildDemoEntry(demo, index, place, place.properties.name, countyName));
-            });
         }
 
         // Policies recorded for the county (or a municipality name that is not on the map): listed, but no pin.
@@ -1479,13 +1395,9 @@ export function Map() {
             placedKeys.add(key);
             entries.push(buildRealEntry(policy, null, policy.jurisdiction?.municipality?.trim() || "County-wide", countyName));
         }
-        const countyDemos = (demoPoliciesByCounty[selectedCounty.properties.id] ?? []) as DemoPolicyLike[];
-        countyDemos.forEach((demo, index) => {
-            entries.push(buildDemoEntry(demo, index, null, "County-wide", countyName));
-        });
 
         return entries;
-    }, [selectedCounty, allCountyMunicipalities, localPoliciesByMunicipality, localPoliciesByCounty, municipalityDemoPolicies, demoPoliciesByCounty]);
+    }, [selectedCounty, allCountyMunicipalities, localPoliciesByMunicipality, localPoliciesByCounty]);
 
     const municipalPolicyTerms = useMemo(
         () => debouncedMunicipalPolicySearch.trim().toLowerCase().split(/\s+/).filter(Boolean),
@@ -1600,7 +1512,7 @@ export function Map() {
         }
     }, [isMobile, openPin]);
 
-    // Drop the popup if its pin disappears (for example the demo samples were switched off)
+    // Drop the popup if its pin disappears
     useEffect(() => {
         if (openPinKey && !openPin) {
             setOpenPinKey(null);
@@ -1899,7 +1811,7 @@ export function Map() {
         }
         // The map zooms to the municipality as soon as the county's projection is ready.
         setFocusMunicipalityId(place.properties.id);
-        const total = municipalityTotals[place.properties.id] ?? 0;
+        const total = municipalityPolicyCounts[place.properties.id] ?? 0;
         setScreenReaderAnnouncement(`Selected ${place.properties.name} in ${formatCountyLabel(county.properties.name)}, ${total} ${total === 1 ? "policy" : "policies"}.`);
     }
 
@@ -2392,14 +2304,19 @@ export function Map() {
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                 <label className="flex items-center gap-2 text-xs text-gray-700">
                     <span>Sort by</span>
-                    <select
-                        className={styles.select}
-                        onChange={(event) => setSortMode(event.target.value as SortMode)}
-                        value={sortMode}
-                    >
-                        <option value="count">Most policies</option>
-                        <option value="name">A–Z</option>
-                    </select>
+                    <span className="relative inline-flex">
+                        <select
+                            className={`${styles.select} appearance-none pr-8`}
+                            onChange={(event) => setSortMode(event.target.value as SortMode)}
+                            value={sortMode}
+                        >
+                            <option value="count">Most policies</option>
+                            <option value="name">A–Z</option>
+                        </select>
+                        <svg aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-darkest-green" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+                        </svg>
+                    </span>
                 </label>
                 {emptyNoun && (
                     <label className="flex min-h-11 md:min-h-9 items-center gap-2 text-xs text-gray-700">
@@ -2459,9 +2376,8 @@ export function Map() {
                     vectorEffect="non-scaling-stroke"
                 />
                 <path
-                    className={`${pin.isDemo ? "fill-amber-300" : "fill-darker-green"} ${highlighted ? "stroke-black map-selected-outline" : pin.isDemo ? "stroke-amber-950 stroke-1" : "stroke-darkest-green stroke-1"}`}
+                    className={`fill-darker-green ${highlighted ? "stroke-black stroke-[2.25]" : "stroke-darkest-green stroke-1"}`}
                     d={pinPath}
-                    strokeDasharray={pin.isDemo ? "3 2" : undefined}
                     vectorEffect="non-scaling-stroke"
                 />
                 <circle className="fill-white" cx="0" cy={-size} r={size / 3} />
@@ -2475,10 +2391,7 @@ export function Map() {
 
     function renderMunicipalityShapes() {
         const countyFill = selectedCounty
-            ? getLocalHeatBin(
-                (countyPolicyCounts[selectedCounty.properties.id] ?? 0)
-                + (demoPoliciesByCounty[selectedCounty.properties.id]?.length ?? 0),
-            ).fill
+            ? getLocalHeatBin(countyPolicyCounts[selectedCounty.properties.id] ?? 0).fill
             : "fill-background";
         const pathFor = (place: MapFeature) => townPaths[place.properties.id] ?? getFeaturePath(place, project);
         return (
@@ -2487,8 +2400,7 @@ export function Map() {
                     {allCountyMunicipalities.map((place) => {
                         const id = place.properties.id;
                         const count = municipalityPolicyCounts[id] ?? 0;
-                        const demoCount = municipalityDemoPolicies[id]?.length ?? 0;
-                        const detail = `${count} ${count === 1 ? "policy record" : "policy records"}${demoCount > 0 ? ` · ${demoCount} demo sample${demoCount === 1 ? "" : "s"}` : ""}`;
+                        const detail = `${count} ${count === 1 ? "database policy" : "database policies"}`;
                         const isSelected = selectedMunicipality?.properties.id === id;
                         const activateTown = { kind: "municipality", id } as const;
                         const toggleTown = () => (isSelected ? deselectMunicipalityOnMap() : openMunicipality(place));
@@ -2557,14 +2469,14 @@ export function Map() {
                     {policyPins.map((pin) => {
                         const isOpen = pin.key === openPinKey;
                         const highlighted = isOpen || isPinActive(pin);
-                        const tooltipDetail = `${pin.placeName}${pin.isDemo ? " · demo sample" : ""}`;
+                        const tooltipDetail = pin.placeName;
                         const activatePin = { kind: "pin", id: pin.key } as const;
                         return (
                             <g
                                 aria-controls={isOpen ? "policy-popup" : undefined}
                                 aria-expanded={isOpen}
                                 aria-haspopup="dialog"
-                                aria-label={`${pin.title}. ${pin.placeName}${pin.isDemo ? ". Demo sample, fictional" : ""}. Activate to open summary`}
+                                aria-label={`${pin.title}. ${pin.placeName}. Activate to open summary`}
                                 className="cursor-pointer outline-none focus:outline-none focus-visible:outline-none"
                                 data-pin-key={pin.key}
                                 key={pin.key}
@@ -2628,9 +2540,7 @@ export function Map() {
                 ? "Select any shaded state to view its policy records."
                 : level === "counties"
                     ? hasLocalBoundaries
-                        ? showDemo
-                            ? `${stateName}: county fill combines policy records with fictional demo samples so the heat bands can be previewed.`
-                                : `${stateName}: county fill shows policy records only.`
+                        ? `${stateName}: county color shows existing county policies.`
                         : `${stateName}: showing live state policy records (county boundaries not yet mapped).`
                     : `${stateName} · ${formatCountyLabel(selectedCounty?.properties.name ?? "")}: county color shows the policy count. Select a town outline to zoom in, or a pin to read a policy summary.`}
         </>
@@ -2646,7 +2556,7 @@ export function Map() {
                     ? "Policy records by state"
                     : level === "municipalities"
                         ? "Policy pins"
-                        : showDemo ? "County heat map (policy records + demo)" : "County heat map (policy records only)"}
+                        : "Database policies by county"}
             </p>
             {level === "states" ? (
                 <>
@@ -2675,38 +2585,13 @@ export function Map() {
                     </ul>
                     <ul className="mt-2 flex flex-col gap-1.5">
                         <li className="flex items-center gap-2">
-                            <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 16 16">
-                                <path className="fill-none stroke-white" d="M2 12 L6 4 L11 9 L14 3" strokeWidth="3.5" />
-                                <path className="fill-none stroke-black" d="M2 12 L6 4 L11 9 L14 3" strokeWidth="1.2" />
-                            </svg>
-                            <span>Municipality outline (select to zoom)</span>
-                        </li>
-                        <li className="flex items-center gap-2">
                             <svg aria-hidden="true" className="h-5 w-4 shrink-0" viewBox="-7 -12 14 21">
                                 <path className="fill-darker-green stroke-darkest-green" d={legendPinPath} strokeWidth="1" />
                                 <circle className="fill-white" cx="0" cy="-5" r="1.7" />
                             </svg>
                             <span>Policy record</span>
                         </li>
-                        {showDemo && (
-                            <li className="flex items-center gap-2">
-                                <svg aria-hidden="true" className="h-5 w-4 shrink-0" viewBox="-7 -12 14 21">
-                                    <path className="fill-amber-300 stroke-amber-950" d={legendPinPath} strokeDasharray="2 1.5" strokeWidth="1" />
-                                    <circle className="fill-white" cx="0" cy="-5" r="1.7" />
-                                </svg>
-                                <span>Demo sample (fictional, dashed outline)</span>
-                            </li>
-                        )}
                     </ul>
-                    <label className="mt-2 flex min-h-11 md:min-h-9 items-center gap-2 font-medium text-darkest-green">
-                        <input
-                            checked={showDemo}
-                            className="h-4 w-4 accent-darker-green"
-                            onChange={(event) => setShowDemo(event.target.checked)}
-                            type="checkbox"
-                        />
-                        Show demo samples
-                    </label>
                     <p className="mt-2">
                         Each pin is one policy: select it for a summary and a link to the policy page.
                         Pins in the same town fan out around its location.
@@ -2722,20 +2607,8 @@ export function Map() {
                             </li>
                         ))}
                     </ul>
-                    <label className="mt-2 flex min-h-11 md:min-h-9 items-center gap-2 font-medium text-darkest-green">
-                        <input
-                            checked={showDemo}
-                            className="h-4 w-4 accent-darker-green"
-                            onChange={(event) => setShowDemo(event.target.checked)}
-                            type="checkbox"
-                        />
-                        Include demo samples in heat map
-                    </label>
                     <p className="mt-2">
-                        {showDemo
-                            ? "County fill uses policy records plus fictional demo samples to preview the count bands. "
-                            : "County fill uses policy records only. "}
-                        Pin color and size show policy-record counts.
+                        County color shows existing county policies and counts, while pin color/size show municipal policies and counts.
                     </p>
                 </>
             )}
@@ -2869,17 +2742,15 @@ export function Map() {
 
                 {level !== "states" && (selectedCounty ? [selectedCounty] : counties).map((county) => {
                     const count = countyPolicyCounts[county.properties.id] ?? 0;
-                    const demoCount = demoPoliciesByCounty[county.properties.id]?.length ?? 0;
-                    const heatCount = count + demoCount;
                     const activateCounty = { kind: "county", id: county.properties.id } as const;
-                    const unit = `${count === 1 ? "policy record" : "policy records"}${demoCount > 0 ? ` · ${demoCount} demo sample${demoCount === 1 ? "" : "s"}` : ""}`;
+                    const unit = count === 1 ? "database policy" : "database policies";
                     const countyLabel = formatCountyLabel(county.properties.name);
                     return (
                         <path
                             aria-label={selectedCounty
                                 ? `${countyLabel}: ${count} ${unit}`
                                 : `${countyLabel}: ${count} ${unit}. Activate to explore`}
-                            className={`${selectedCounty ? "stroke-none outline-none" : styles.availableArea} ${getLocalHeatBin(heatCount).fill}`}
+                            className={`${selectedCounty ? "stroke-none outline-none" : styles.availableArea} ${getLocalHeatBin(count).fill}`}
                             d={getFeaturePath(county, project)}
                             key={county.properties.id}
                             onBlur={() => {
@@ -2954,8 +2825,7 @@ export function Map() {
                     const isActive = activeArea?.kind === "pin" && activeArea.id === place.properties.id;
                     const isHighlighted = isSelected || isActive;
                     const count = municipalityPolicyCounts[place.properties.id] ?? 0;
-                    const demoCount = municipalityDemoPolicies[place.properties.id]?.length ?? 0;
-                    const unit = `${count === 1 ? "policy record" : "policy records"}${demoCount > 0 ? ` · ${demoCount} demo sample${demoCount === 1 ? "" : "s"}` : ""}`;
+                    const unit = count === 1 ? "database policy" : "database policies";
                     const bin = getLocalHeatBin(count);
                     const baseSize = 4.5 + localHeatBins.indexOf(bin);
                     const size = isHighlighted ? baseSize + 2.5 : baseSize;
@@ -3070,11 +2940,6 @@ export function Map() {
                 >
                     <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 flex-col gap-1">
-                            {openPin.isDemo && (
-                                <span className="w-fit rounded border border-amber-700 bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-950">
-                                    Demo sample — fictional
-                                </span>
-                            )}
                             <h3 className="font-semibold leading-snug text-darkest-green" id="policy-popup-title">{openPin.title}</h3>
                         </div>
                         <button
@@ -3116,9 +2981,7 @@ export function Map() {
                         </a>
                     ) : (
                         <p className="mt-3 rounded-lg bg-background p-2 text-xs leading-5 text-gray-700">
-                            {openPin.isDemo
-                                ? "This demo sample is fictional, so it has no policy page."
-                                : "A policy page link is not available for this record."}
+                            A policy page link is not available for this record.
                         </p>
                     )}
                 </div>
@@ -3477,7 +3340,6 @@ export function Map() {
                                         return (
                                             <PlaceCard
                                                 count={countyPolicyCounts[id] ?? 0}
-                                                demoCount={demoPoliciesByCounty[id]?.length ?? 0}
                                                 isHighlighted={isAreaHighlighted("county", id)}
                                                 key={id}
                                                 name={county.properties.name}
@@ -3618,7 +3480,6 @@ export function Map() {
                                             <div id={`muni-${id}`} key={id}>
                                                 <PlaceCard
                                                     count={municipalityPolicyCounts[id] ?? 0}
-                                                    demoCount={municipalityDemoPolicies[id]?.length ?? 0}
                                                     isHighlighted={isAreaHighlighted("municipality", id)}
                                                     isSelected={selectedMunicipality?.properties.id === id}
                                                     name={place.properties.name}
@@ -3713,11 +3574,11 @@ export function Map() {
                                 aria-expanded={isHelpOpen}
                                 aria-label="Map controls help"
                                 title="Map controls help"
-                                className={`${styles.headerButton} rounded-xl shadow-sm`}
+                                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lightest-green bg-white p-0 text-darkest-green transition hover:border-logo-green hover:bg-lightest-green ${focusRing}`}
                                 onClick={() => setIsHelpOpen((open) => !open)}
                                 type="button"
                             >
-                                <svg aria-hidden="true" className="size-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8">
+                                <svg aria-hidden="true" className="size-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                                     <circle cx="12" cy="12" r="9" />
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M9.8 9a2.2 2.2 0 1 1 3.8 1.5c-.8.7-1.6 1-1.6 2.5M12 17h.01" />
                                 </svg>
@@ -4014,12 +3875,12 @@ export function Map() {
                             <button
                                 aria-controls="map-sidebar"
                                 aria-label="Hide side panel"
-                                className={`${styles.headerButton} hidden md:inline-flex`}
+                                className={`hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-lightest-green bg-white p-0 text-darkest-green transition hover:border-logo-green hover:bg-lightest-green md:inline-flex ${focusRing}`}
                                 onClick={() => setSidebarCollapsed(true)}
                                 title="Hide side panel"
                                 type="button"
                             >
-                                <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <svg aria-hidden="true" className="h-4 w-4 shrink-0 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                                 </svg>
                             </button>

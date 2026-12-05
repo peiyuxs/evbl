@@ -4,8 +4,68 @@ import { useEffect, useRef, useState } from "react";
 import { useAdminUpdates, type AdminUpdate } from "@/lib/adminUpdates";
 import { useBookmarks } from "@/lib/useBookmarks";
 
+/* Sample demo updates commented out — uncomment below (and merge into allUpdates) to re-enable.
+const updates = [
+    {
+        id: "DEMO-001",
+        date: "2026-11-05",
+        title: "Battery collection proposal referred",
+        event: "Committee referral",
+        description: "The proposal was referred to the environment committee for review.",
+        status: "Introduced → In committee",
+        sourceType: "Committee action notice",
+    },
+    {
+        id: "DEMO-002",
+        date: "2026-11-04",
+        title: "Second-life battery text amended",
+        event: "Amendment posted",
+        description: "A revised draft adds language about testing batteries before reuse.",
+        status: "In committee · amended text",
+        sourceType: "Amended bill text",
+    },
+    {
+        id: "DEMO-003",
+        date: "2026-11-03",
+        title: "Battery storage hearing announced",
+        event: "Hearing scheduled",
+        description: "A public hearing notice was posted for the battery storage proposal.",
+        status: "In committee → Hearing scheduled",
+        sourceType: "Public hearing notice",
+    },
+    {
+        id: "DEMO-004",
+        date: "2026-11-02",
+        title: "Recycling proposal passes one chamber",
+        event: "Chamber passage",
+        description: "The proposal passed one legislative chamber and moves to the other.",
+        status: "Floor vote → Passed one chamber",
+        sourceType: "Chamber vote record",
+    },
+    {
+        id: "DEMO-005",
+        date: "2026-11-01",
+        title: "Battery recovery measure signed",
+        event: "Signed into law",
+        description: "The example battery recovery measure was signed after legislative approval.",
+        status: "Passed both chambers → Signed",
+        sourceType: "Enactment notice",
+    },
+    {
+        id: "DEMO-006",
+        date: "2026-10-31",
+        title: "Battery handling guidance revised",
+        event: "Agency guidance",
+        description: "An agency published revised guidance on handling retired EV batteries.",
+        status: "Guidance updated · not a new law",
+        sourceType: "Agency guidance bulletin",
+    },
+];
+
 const jurisdiction = "NJ";
 const sampleNotice = "Illustrative date and event · No official record linked";
+*/
+
 const resultsPerPage = 6;
 const sortOptions = ["New", "Oldest", "Most Read"] as const;
 const monthAndYear = new Intl.DateTimeFormat("en-US", {
@@ -27,11 +87,11 @@ export default function UpdatesPage() {
     const detailsDialog = useRef<HTMLDialogElement>(null);
     const adminUpdatesSnapshot = useAdminUpdates();
 
-    const allUpdates: Update[] = adminUpdatesSnapshot.updates;
+    const allUpdates: Update[] = adminUpdatesSnapshot.updates; // Previously merged with demo updates: [...adminUpdatesSnapshot.updates, ...updates]
     const searchTerms = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const matchingUpdates = allUpdates.filter((update) => {
         const searchableText = [
-            update.id, jurisdiction, update.title, update.event,
+            update.id, update.title, update.event,
             update.description, update.status, update.sourceType,
         ].join(" ").toLowerCase();
 
@@ -112,8 +172,10 @@ export default function UpdatesPage() {
 
             <p className="mb-3 text-sm" role="status">
                 {matchingUpdates.length
-                    ? `${matchingUpdates.length} updates. Page ${activePage} of ${pageCount}.`
-                    : "No matching updates found."}
+                    ? `${matchingUpdates.length} ${matchingUpdates.length === 1 ? "update" : "updates"}. Page ${activePage} of ${pageCount}.`
+                    : allUpdates.length === 0
+                        ? "No updates are available yet."
+                        : "No matching updates found."}
             </p>
             {adminUpdatesSnapshot.error && (
                 <p className="mb-3 text-sm text-red-700" role="alert">
@@ -135,7 +197,7 @@ export default function UpdatesPage() {
                             <article className="flex flex-col gap-4 rounded-lg border border-lightest-green bg-white p-4 sm:flex-row">
                                 <div className="shrink-0 rounded bg-lightest-green px-4 py-3 sm:w-1/4 sm:px-5 sm:py-4 md:px-7">
                                     <p className="text-xs font-bold text-darker-green">
-                                        {update.sourceType === "Admin-created update" ? "ADMIN UPDATE" : "SAMPLE LOG"}
+                                        {update.sourceType === "Admin-created update" ? "ADMIN UPDATE" : update.sourceType.toUpperCase()}
                                     </p>
                                     <time className="mt-2 block font-bold uppercase" dateTime={update.date}>
                                         <span className="block text-4xl sm:text-5xl">{update.date.slice(-2)}</span>
@@ -167,7 +229,7 @@ export default function UpdatesPage() {
                                         </button>
                                     </div>
                                     <p className="text-xs font-bold text-darker-green">
-                                        {update.id} · {jurisdiction} · {update.event}
+                                        {update.id} · {update.event}
                                     </p>
                                     <p className="mt-2 max-w-md text-sm text-gray-600">{update.description}</p>
                                     <button aria-label={`Read ${update.title}`} className="button-dark mt-3 text-sm max-md:min-h-11" onClick={() => readUpdate(update)} type="button">
@@ -175,17 +237,12 @@ export default function UpdatesPage() {
                                     </button>
                                     <p className="mt-2 text-sm font-bold">{update.status}</p>
                                     <p className="mt-2 text-xs text-gray-600">Source type: {update.sourceType}</p>
-                                    <p className="mt-1 text-xs text-gray-600">{sampleNotice}</p>
                                 </div>
                             </article>
                         </li>
                     );
                 })}
             </ul>
-
-            <p className="mt-7 text-center text-xs text-gray-600">
-                Updates are stored in this browser for this prototype.
-            </p>
 
             {pageCount > 0 && (
                 <div aria-label="Updates pagination" className="mt-6 flex items-center justify-center gap-2 text-sm" role="group">
@@ -216,12 +273,11 @@ export default function UpdatesPage() {
                 {selectedUpdate && (
                     <div className="mt-3 space-y-2 text-sm">
                         <p className="font-semibold text-darker-green">
-                            {selectedUpdate.id} · {jurisdiction} · {selectedUpdate.event}
+                            {selectedUpdate.id} · {selectedUpdate.event}
                         </p>
                         <p>{selectedUpdate.description}</p>
                         <p className="font-semibold">{selectedUpdate.status}</p>
                         <p>Source type: {selectedUpdate.sourceType}</p>
-                        <p className="text-gray-600">{sampleNotice}</p>
                     </div>
                 )}
                 <form className="mt-4" method="dialog">

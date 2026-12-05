@@ -7,7 +7,7 @@ import { navItems } from '@/lib/navItems';
 
 const footerLinks = navItems.filter(({ href }) => href !== "/");
 
-const footerLinkClass = "inline-flex min-h-11 items-center sm:min-h-8 rounded-sm underline focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500";
+const footerLinkClass = "inline-flex min-h-11 items-center sm:min-h-8 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500";
 
 export function Footer() {
     const pathname = usePathname();
@@ -28,10 +28,10 @@ export function Footer() {
                     <Link aria-current={pathname === "/privacy" ? "page" : undefined} className={footerLinkClass} href="/privacy">Privacy Policy</Link>
                     <Link aria-current={pathname === "/terms" ? "page" : undefined} className={footerLinkClass} href="/terms">Terms of Service</Link>
                 </div>
-                <div className="flex flex-col gap-2 sm:ml-auto sm:max-w-md sm:items-end sm:text-right">
-                    <p className="text-lg font-semibold text-title">
+                <div className="flex flex-col gap-2 sm:ml-auto sm:min-w-0 sm:flex-1 sm:items-stretch sm:text-right">
+                    <h3 className="font-semibold text-title">
                         Electric Vehicle Battery Lifecycle Index
-                    </p>
+                    </h3>
                     <p className="text-xs">2026 &nbsp;&copy;&nbsp;
                         New Jersey Institute of Technology
                         Department of Chemistry and Environmental Science
