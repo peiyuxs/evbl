@@ -88,3 +88,13 @@ class Bookmark(BaseModel):
     bookmark_id: PyObjectId | None = None
     policy_id: PyObjectId
     user_id: PyObjectId
+
+
+class Updates(BaseModel):
+    model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
+
+    update_id: PyObjectId | None = None
+    user_id: PyObjectId
+    update_title: str
+    update_text: str
+    update_date: str

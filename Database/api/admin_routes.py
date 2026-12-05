@@ -113,6 +113,34 @@ async def add_summary(request: Request):
     _raise_for_upstream_error(response)
     return {"message": f"Summary added by user {login.user_id}"}
 
+
+@admin_router.post("/admin/add_update", tags=["Update Management"])
+async def add_update(request: Request):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/updates"
+    response = requests.post(request_url, json=await request.json())
+    _raise_for_upstream_error(response)
+    return {"message": f"Update added by user {login.user_id}"}
+
+
+@admin_router.put("/admin/update_update/{update_id}", tags=["Update Management"])
+async def update_update(request: Request, update_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/updates/{update_id}"
+    response = requests.put(request_url, json=await request.json())
+    _raise_for_upstream_error(response)
+    return {"message": f"Update {update_id} updated by user {login.user_id}"}
+
+
+@admin_router.delete("/admin/delete_update/{update_id}", tags=["Update Management"])
+async def delete_update(request: Request, update_id: str):
+    login = await VerifyAdmin(request)
+    request_url = f"{environ.get('EVBL_URL')}/updates/{update_id}"
+    response = requests.delete(request_url)
+    _raise_for_upstream_error(response)
+    return {"message": f"Update {update_id} deleted by user {login.user_id}"}
+
+
 @admin_router.post("/admin/convert_policy", tags=["Policy Management"])
 async def convert_policy_endpoint_admin(request: Request, policy_id: str, usecase: str):
     login = await VerifyAdmin(request)
